@@ -35,24 +35,24 @@ export function PromoClient({ promos, products }: { promos: Promo[]; products: P
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-fg">Promociones</h1>
+          <h1 className="font-display text-3xl font-bold text-fg">Promociones</h1>
           <p className="text-sm text-fg-muted">Se muestran en el sitio público cuando están activas.</p>
         </div>
         <button type="button" className={btnPrimary} onClick={() => setEdit("new")}><Plus className="h-4 w-4" /> Nueva promoción</button>
       </div>
       <ErrorNote message={err} />
       {promos.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-border p-8 text-center text-fg-muted">Aún no hay promociones.</p>
+        <p className="rounded-[20px] border border-dashed border-border p-8 text-center text-fg-muted">Aún no hay promociones.</p>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {promos.map((p) => (
-            <li key={p.id} className={cn("overflow-hidden rounded-2xl border border-border bg-surface", !p.activa && "opacity-60")}>
+            <li key={p.id} className={cn("overflow-hidden rounded-[20px] border border-border bg-surface", !p.activa && "opacity-60")}>
               <div className="relative h-36 bg-surface-2">
                 {p.imagenUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.imagenUrl} alt={p.titulo} className="h-full w-full object-cover" />
                 ) : <div className="flex h-full items-center justify-center text-fg-muted"><ImageOff className="h-8 w-8" aria-hidden /></div>}
-                {p.etiqueta && <span className="absolute left-2 top-2 rounded-full bg-yellow px-3 py-1 text-xs font-bold text-brown">{p.etiqueta}</span>}
+                {p.etiqueta && <span className="absolute left-2 top-2 rounded-full bg-yellow px-3 py-1 text-[13px] font-bold text-brown">{p.etiqueta}</span>}
               </div>
               <div className="space-y-2 p-4">
                 <h3 className="font-bold text-fg">{p.titulo}</h3>
@@ -60,7 +60,7 @@ export function PromoClient({ promos, products }: { promos: Promo[]; products: P
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1">
                     <Switch checked={p.activa} disabled={busyId === p.id} onChange={(v) => toggle(p, v)} label={p.activa ? `Desactivar ${p.titulo}` : `Activar ${p.titulo}`} />
-                    <span className="text-xs font-semibold text-fg-muted">{p.activa ? "Activa" : "Inactiva"}</span>
+                    <span className="text-[13px] font-semibold text-fg-muted">{p.activa ? "Activa" : "Inactiva"}</span>
                   </div>
                   <div className="flex">
                     <button type="button" className="min-h-11 rounded-xl px-3 text-sm font-semibold text-red hover:bg-surface-2" onClick={() => setEdit(p)}>Editar</button>

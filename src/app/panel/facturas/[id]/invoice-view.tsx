@@ -64,13 +64,13 @@ export function InvoiceView({ data, empresa, qr, canVoid }: { data: Data; empres
         {toast && <p role="status" className="rounded-xl bg-sky/30 p-3 font-semibold text-brown">{toast}</p>}
       </div>
 
-      <article className="relative overflow-hidden rounded-2xl border border-border bg-white p-6 text-brown shadow-sm sm:p-8 print:border-0 print:shadow-none">
+      <article className="relative overflow-hidden rounded-[20px] border border-border bg-white p-6 text-brown shadow-sm sm:p-8 print:border-0 print:shadow-none">
         {anulada && (
           <div aria-hidden className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
             <span className="-rotate-25 select-none rounded-xl border-8 border-red/50 px-6 py-2 text-6xl font-black tracking-widest text-red/40 sm:text-8xl">ANULADA</span>
           </div>
         )}
-        <p className="mb-4 rounded-lg bg-surface-2 p-2 text-center text-xs font-semibold text-brown-light print:border print:border-black">
+        <p className="mb-4 rounded-lg bg-surface-2 p-2 text-center text-[13px] font-semibold text-brown-light print:border print:border-black">
           Comprobante interno de demostración — sin validez tributaria (no SRI)
         </p>
         <header className="flex items-start justify-between gap-4">
@@ -83,7 +83,7 @@ export function InvoiceView({ data, empresa, qr, canVoid }: { data: Data; empres
             {empresa.telefono && <p className="text-sm">Tel: {empresa.telefono}</p>}
           </div>
           <div className="text-right">
-            <p className="text-xs uppercase text-brown-light">Factura</p>
+            <p className="text-[13px] uppercase text-brown-light">Factura</p>
             <p className="text-xl font-bold">{formatInvoiceNumber(data.numero)}</p>
             <p className="text-sm">{formatDateTime(data.createdAt)}</p>
           </div>
@@ -141,7 +141,7 @@ export function InvoiceView({ data, empresa, qr, canVoid }: { data: Data; empres
 
       {open && (
         <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="anular-t">
-          <div className="w-full max-w-md space-y-3 rounded-2xl bg-surface p-5">
+          <div className="w-full max-w-md space-y-3 rounded-[20px] bg-surface p-5">
             <h2 id="anular-t" className="text-xl font-bold">Anular factura {formatInvoiceNumber(data.numero)}</h2>
             <p className="text-sm text-fg-muted">Al anular, el stock de los insumos consumidos por esta venta volverá al inventario. Esta acción no se puede deshacer.</p>
             <div>

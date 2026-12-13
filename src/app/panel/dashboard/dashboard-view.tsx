@@ -86,12 +86,12 @@ function HourChart({ byHour }: { byHour: Data["byHour"] }) {
                   className="w-full rounded-t-md bg-red transition-[height] duration-500 hover:opacity-80 dark:bg-yellow"
                   style={{ height: h.totalCents > 0 ? `${Math.max((h.totalCents / max) * 100, 3)}%` : "2px", opacity: h.totalCents > 0 ? 1 : 0.35 }}
                 />
-                <span className="text-[10px] tabular-nums text-fg-muted sm:text-xs" aria-hidden="true">{h.hour}</span>
+                <span className="text-[13px] tabular-nums text-fg-muted sm:text-[13px]" aria-hidden="true">{h.hour}</span>
               </div>
             ))}
           </div>
-          <p className="mt-1 text-xs text-fg-muted">Horas del día (8–21). Pasa el cursor o enfoca una barra para ver el detalle.</p>
-          {outsideCents > 0 && <p className="mt-1 text-xs text-fg-muted">Fuera de este horario: {formatMoney(outsideCents)}.</p>}
+          <p className="mt-1 text-[13px] text-fg-muted">Horas del día (8–21). Pasa el cursor o enfoca una barra para ver el detalle.</p>
+          {outsideCents > 0 && <p className="mt-1 text-[13px] text-fg-muted">Fuera de este horario: {formatMoney(outsideCents)}.</p>}
           <table className="sr-only">
             <caption>Ventas por hora de hoy</caption>
             <thead><tr><th>Hora</th><th>Ventas</th><th>Total</th></tr></thead>
@@ -197,7 +197,7 @@ function Helado({ data, isAdmin }: { data: Data; isAdmin: boolean }) {
         {h ? (
           <>
             {h.imagenUrl && (
-              <Image src={h.imagenUrl} alt={h.nombre} width={160} height={160} className="size-32 shrink-0 rounded-2xl object-cover sm:size-40" />
+              <Image src={h.imagenUrl} alt={h.nombre} width={160} height={160} className="size-32 shrink-0 rounded-[20px] object-cover sm:size-40" />
             )}
             <div>
               <h2 className="text-sm font-bold uppercase tracking-wide">Helado del día</h2>
@@ -246,7 +246,7 @@ function Sparkline({ days }: { days: Day[] }) {
             <polyline points={pts.map((p) => p.join(",")).join(" ")} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
             {pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i === 6 ? 4.5 : 3} fill="currentColor" />)}
           </svg>
-          <div className="mt-1 flex justify-between text-[11px] text-fg-muted" aria-hidden="true">
+          <div className="mt-1 flex justify-between text-[13px] text-fg-muted" aria-hidden="true">
             <span>{label(days[0])}</span><span>Hoy: {formatMoney(days[6].totalCents)}</span>
           </div>
           <table className="sr-only">

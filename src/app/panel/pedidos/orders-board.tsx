@@ -95,7 +95,7 @@ export function OrdersBoard() {
             {COLS.map((c) => {
               const list = orders.filter((o) => o.estadoPedido === c.key);
               return (
-                <div key={c.key} className={cn("rounded-2xl border border-border bg-surface-2 p-3", tab !== c.key && "hidden md:block")}>
+                <div key={c.key} className={cn("rounded-[20px] border border-border bg-surface-2 p-3", tab !== c.key && "hidden md:block")}>
                   <h2 className={cn("mb-3 flex items-center justify-between rounded-xl px-3 py-2 text-lg font-bold", c.head)}>
                     {c.label}<span>{list.length}</span>
                   </h2>
@@ -106,7 +106,7 @@ export function OrdersBoard() {
                         return (
                           <motion.li key={o.id} layout initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
                             transition={{ type: "spring", stiffness: 350, damping: 30 }}
-                            className="rounded-2xl border border-border bg-surface p-4 shadow-sm">
+                            className="rounded-[20px] border border-border bg-surface p-4 shadow-sm">
                             <div className="flex items-baseline justify-between">
                               <span className="text-3xl font-black">Turno #{o.turno}</span>
                               <span className={cn("text-sm font-semibold", c.key === "preparando" && mins(o.createdAt) >= 10 ? "text-red" : "text-fg-muted")}>{mins(o.createdAt)} min</span>
@@ -122,7 +122,7 @@ export function OrdersBoard() {
                       })}
                     </AnimatePresence>
                   </ul>
-                  {list.length === 0 && <p className="py-6 text-center text-sm text-fg-muted">Sin pedidos</p>}
+                  {list.length === 0 && <p className="py-6 text-center text-[15px] text-fg-muted">Sin pedidos por ahora</p>}
                 </div>
               );
             })}

@@ -49,16 +49,16 @@ export function SettingsForm({ values, ivaPercent }: { values: Record<string, st
   return (
     <form onSubmit={save} className="max-w-2xl space-y-6" noValidate>
       <div>
-        <h1 className="text-2xl font-bold text-fg">Ajustes</h1>
+        <h1 className="font-display text-3xl font-bold text-fg">Ajustes</h1>
         <p className="text-sm text-fg-muted">Impuestos e información del local.</p>
       </div>
-      <section className="space-y-3 rounded-2xl border border-border bg-surface p-5">
+      <section className="space-y-3 rounded-[20px] border border-border bg-surface p-5">
         <h2 className="font-bold text-fg">Impuestos</h2>
         <Field label="IVA (%)" htmlFor="s-iva" hint="Por defecto 15% (Ecuador). Se aplica a las nuevas ventas; las facturas emitidas no cambian.">
           <input id="s-iva" inputMode="decimal" className={inputCls + " max-w-40"} value={iva} onChange={(e) => setIva(e.target.value)} />
         </Field>
       </section>
-      <section className="space-y-3 rounded-2xl border border-border bg-surface p-5">
+      <section className="space-y-3 rounded-[20px] border border-border bg-surface p-5">
         <h2 className="font-bold text-fg">Información del local</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {FIELDS.map((f) => (

@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
-import { IceCream, Minus, Plus, Search, ShoppingBag, Trash2, X } from "lucide-react";
+import { AnimatePresence, animate, motion, useReducedMotion } from "framer-motion";
+import { IceCream, Minus, Plus, Search, SearchX, ShoppingBag, Trash2, X } from "lucide-react";
 import { computeTotals, formatMoney } from "@/domain/pricing";
 import { cn } from "@/lib/cn";
 import { PaySheet, type CustomerPayload, type DiscountPayload, type SaleOk } from "./pay-sheet";
 import { Ticket } from "./ticket";
+import { EmptyState } from "../empty-state";
 
 export type PosCategory = { id: number; nombre: string };
 export type PosProduct = {
@@ -27,6 +28,31 @@ function dollarsToCents(text: string): number | null {
   if (!/^\d+(\.\d{0,2})?$/.test(t)) return null;
   return Math.round(parseFloat(t) * 100);
 }
+
+/** Cifra animada (count-up) para importes en centavos. */
+function AnimatedMoney({ cents, className }: { cents: number; className?: string }) {
+  const reduce = useReducedMotion();
+  const [shown, setShown] = useState(cents);
+  const prev = useRef(cents);
+  useEffect(() => {
+    if (reduce) { prev.current = cents; setShown(cents); return; }
+    const c = animate(prev.current, cents, { duration: 0.4, ease: "easeOut", onUpdate: (v) => setShown(Math.round(v)) });
+    prev.current = cents;
+    return () => c.stop();
+  }, [cents, reduce]);
+  return <span className={cn("tabular-nums", className)} aria-label={formatMoney(cents)}><span aria-hidden>{formatMoney(shown)}</span></span>;
+}
+
+/** Insignia con cantidad de ítems que rebota con resorte al cambiar. */
+function CountBadge({ n, className }: { n: number; className?: string }) {
+  if (n <= 0) return null;
+  return (
+    <motion.span key={n} initial={{ scale: 1.5 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 14 }}
+      className={cn("inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-red px-2 text-[13px] font-bold tabular-nums text-white", className)}>{n}</motion.span>
+  );
+}
+
+type Flight = { key: number; src: string | null; from: DOMRect; to: { x: number; y: number } };
 
 function ProductImage({ src, alt }: { src: string | null; alt: string }) {
   const [failed, setFailed] = useState(false);
@@ -70,6 +96,9 @@ export function PosClient({
   const [payOpen, setPayOpen] = useState(false);
   const [sale, setSale] = useState<SaleOk | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [flights, setFlights] = useState<Flight[]>([]);
+  const reduceMotion = useReducedMotion();
+  const flightKey = useRef(0);
 
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
 
@@ -104,7 +133,22 @@ export function PosClient({
     [byId, flash],
   );
 
-  const add = useCallback((id: number) => setQty(id, (cart[id] ?? 0) + 1), [cart, setQty]);
+  const add = useCallback(
+    (id: number, from?: HTMLElement | null) => {
+      const p = byId.get(id);
+      if (from && p && !reduceMotion && (cart[id] ?? 0) + 1 <= Math.min(99, p.maxQty)) {
+        const thumb = from.querySelector("[data-thumb]") as HTMLElement | null;
+        const targets = Array.from(document.querySelectorAll<HTMLElement>("[data-cart-target]")).filter((t) => t.offsetParent !== null);
+        const t = targets[0]?.getBoundingClientRect();
+        if (thumb && t) {
+          const f = thumb.getBoundingClientRect();
+          setFlights((x) => [...x, { key: ++flightKey.current, src: p.imagenUrl, from: f, to: { x: t.left + t.width / 2, y: t.top + t.height / 2 } }]);
+        }
+      }
+      setQty(id, (cart[id] ?? 0) + 1);
+    },
+    [cart, setQty, byId, reduceMotion],
+  );
 
   // Atajo "/" para enfocar la búsqueda
   useEffect(() => {
@@ -198,6 +242,7 @@ export function PosClient({
       setCustomer={setCustomer}
       customerError={customerError}
       canCharge={canCharge}
+      itemCount={itemCount}
       onCharge={() => setPayOpen(true)}
       onClear={() => setCart({})}
     />
@@ -207,7 +252,7 @@ export function PosClient({
     <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_400px]">
       <section aria-label="Productos" className="min-w-0 pb-24 md:pb-0">
         <div className="sticky top-0 z-20 -mx-4 -mt-4 space-y-2 bg-surface-2/95 px-4 pb-3 pt-4 backdrop-blur sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6 lg:-mx-8 lg:-mt-8 lg:px-8 lg:pt-8">
-          <h1 className="font-display text-2xl font-bold">Punto de venta</h1>
+          <h1 className="font-display text-3xl font-bold">Punto de venta</h1>
           <div className="relative">
             <label htmlFor="pos-search" className="sr-only">
               Buscar producto
@@ -243,7 +288,7 @@ export function PosClient({
                   aria-selected={active}
                   onClick={() => setCatId(c.id)}
                   className={cn(
-                    "h-11 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors",
+                    "press h-11 shrink-0 rounded-full border px-4 text-[15px] font-semibold transition-colors",
                     active ? "border-red bg-red text-white" : "border-border bg-surface text-fg hover:bg-surface-2",
                   )}
                 >
@@ -255,9 +300,17 @@ export function PosClient({
         </div>
 
         {visible.length === 0 ? (
-          <p className="mt-8 text-center text-fg-muted" role="status">
-            No hay productos que coincidan.
-          </p>
+          <EmptyState
+            className="mt-6"
+            icon={SearchX}
+            title="No hay productos que coincidan"
+            hint="Prueba con otro nombre o vuelve a ver todas las categorías."
+            action={
+              <button type="button" onClick={() => { setQuery(""); setCatId(null); }} className="press h-11 rounded-xl bg-red px-5 font-display font-bold text-white">
+                Ver todos los productos
+              </button>
+            }
+          />
         ) : (
           <ul className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fill,minmax(150px,1fr))]">
             {visible.map((p) => {
@@ -268,15 +321,15 @@ export function PosClient({
                   <button
                     type="button"
                     disabled={out}
-                    onClick={() => add(p.id)}
+                    onClick={(e) => add(p.id, e.currentTarget)}
                     aria-label={`${p.nombre}, ${formatMoney(p.precioCents)}${out ? ", agotado" : qty ? `, ${qty} en el pedido` : ""}`}
                     className={cn(
-                      "relative flex w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface text-left shadow-sm transition active:scale-[0.97]",
+                      "press relative flex w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface text-left shadow-sm transition-shadow",
                       out ? "opacity-60" : "hover:shadow-md",
                       qty > 0 && "ring-2 ring-red",
                     )}
                   >
-                    <div className="relative aspect-[4/3] w-full">
+                    <div data-thumb className="relative aspect-[4/3] w-full">
                       <ProductImage src={p.imagenUrl} alt="" />
                       {out && (
                         <span className="absolute inset-0 flex items-center justify-center bg-black/55 font-display text-lg font-bold text-white">
@@ -296,7 +349,7 @@ export function PosClient({
                       )}
                     </div>
                     <div className="flex min-h-[4.5rem] flex-col justify-between gap-1 p-3">
-                      <span className="line-clamp-2 text-sm font-semibold leading-tight">{p.nombre}</span>
+                      <span className="line-clamp-2 text-[15px] font-semibold leading-tight">{p.nombre}</span>
                       <span className="font-display text-lg font-bold">{formatMoney(p.precioCents)}</span>
                     </div>
                   </button>
@@ -318,12 +371,13 @@ export function PosClient({
         <button
           type="button"
           onClick={() => setCartOpen(true)}
-          className="flex h-14 w-full items-center justify-between rounded-xl bg-red px-5 font-display text-lg font-bold text-white"
+          className="press flex h-14 w-full items-center justify-between rounded-xl bg-red px-5 font-display text-lg font-bold text-white"
         >
-          <span className="flex items-center gap-2">
-            <ShoppingBag className="h-5 w-5" aria-hidden /> Ver pedido ({itemCount})
+          <span data-cart-target className="flex items-center gap-2">
+            <ShoppingBag className="size-5" aria-hidden /> Ver pedido
+            {itemCount > 0 && <motion.span key={itemCount} initial={{ scale: 1.5 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 14 }} className="inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-white px-2 text-[13px] font-bold tabular-nums text-red">{itemCount}</motion.span>}
           </span>
-          <span>{formatMoney(totals.totalCents)}</span>
+          <AnimatedMoney cents={totals.totalCents} />
         </button>
       </div>
 
@@ -359,6 +413,27 @@ export function PosClient({
           </motion.div>
         )}
       </AnimatePresence>
+
+      {flights.map((f) => (
+        <motion.div
+          key={f.key}
+          aria-hidden
+          className="pointer-events-none fixed z-[70] overflow-hidden rounded-xl bg-surface-2 shadow-xl"
+          style={{ left: f.from.left, top: f.from.top, width: f.from.width, height: f.from.height }}
+          initial={{ x: 0, y: 0, scale: 1, opacity: 0.95 }}
+          animate={{
+            x: f.to.x - (f.from.left + f.from.width / 2),
+            y: f.to.y - (f.from.top + f.from.height / 2),
+            scale: 0.12,
+            opacity: 0.4,
+          }}
+          transition={{ duration: 0.55, ease: [0.5, 0, 0.75, 0] }}
+          onAnimationComplete={() => setFlights((x) => x.filter((y) => y.key !== f.key))}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {f.src ? <img src={f.src} alt="" className="size-full object-cover" /> : <span className="grid size-full place-items-center text-fg-muted"><IceCream className="size-10" /></span>}
+        </motion.div>
+      ))}
 
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex justify-center md:bottom-6">
         <AnimatePresence>
@@ -412,6 +487,7 @@ function CartPanel(props: {
   setCustomer: (c: Customer) => void;
   customerError: string | null;
   canCharge: boolean;
+  itemCount: number;
   onCharge: () => void;
   onClear: () => void;
 }) {
@@ -422,18 +498,20 @@ function CartPanel(props: {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between pr-12 md:pr-0">
-        <h2 className="font-display text-xl font-bold">Pedido</h2>
+        <h2 data-cart-target className="flex items-center gap-2 font-display text-xl font-bold">Pedido <CountBadge n={props.itemCount} /></h2>
         {lines.length > 0 && (
-          <button type="button" onClick={props.onClear} className="h-11 px-2 text-sm font-semibold text-fg-muted underline">
+          <button type="button" onClick={props.onClear} className="press h-11 px-2 text-[15px] font-semibold text-fg-muted underline">
             Vaciar
           </button>
         )}
       </div>
 
       {lines.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border p-6 text-center text-fg-muted">
-          Toca un producto para agregarlo.
-        </p>
+        <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-border p-6 text-center">
+          <span className="grid size-14 place-items-center rounded-full bg-beige/30 text-brown-light dark:text-beige"><ShoppingBag className="size-6" aria-hidden /></span>
+          <p className="font-display text-lg font-bold">Tu pedido está vacío</p>
+          <p className="text-[15px] text-fg-muted">Toca un producto para agregarlo.</p>
+        </div>
       ) : (
         <ul className="divide-y divide-border">
           {lines.map(({ product: p, quantity }) => (
@@ -450,20 +528,20 @@ function CartPanel(props: {
                   type="button"
                   onClick={() => props.setQty(p.id, quantity - 1)}
                   aria-label={`Quitar una unidad de ${p.nombre}`}
-                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-border hover:bg-surface-2"
+                  className="press flex h-11 w-11 items-center justify-center rounded-xl border border-border hover:bg-surface-2"
                 >
-                  <Minus className="h-5 w-5" />
+                  <Minus className="size-5" />
                 </button>
-                <span className="w-8 text-center font-display text-lg font-bold" aria-live="polite">
+                <span className="w-8 text-center font-display text-lg font-bold tabular-nums" aria-live="polite">
                   {quantity}
                 </span>
                 <button
                   type="button"
                   onClick={() => props.setQty(p.id, quantity + 1)}
                   aria-label={`Agregar una unidad de ${p.nombre}`}
-                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-border hover:bg-surface-2"
+                  className="press flex h-11 w-11 items-center justify-center rounded-xl border border-border hover:bg-surface-2"
                 >
-                  <Plus className="h-5 w-5" />
+                  <Plus className="size-5" />
                 </button>
                 <button
                   type="button"
@@ -583,7 +661,7 @@ function CartPanel(props: {
         <Row k={`IVA (${iva})`} v={formatMoney(totals.ivaCents)} />
         <div className="flex items-baseline justify-between pt-2">
           <dt className="font-display text-lg font-bold">Total</dt>
-          <dd className="font-display text-4xl font-bold">{formatMoney(totals.totalCents)}</dd>
+          <dd className="font-display text-4xl font-bold"><AnimatedMoney cents={totals.totalCents} /></dd>
         </div>
       </dl>
 
@@ -591,9 +669,9 @@ function CartPanel(props: {
         type="button"
         disabled={!props.canCharge}
         onClick={props.onCharge}
-        className="h-14 w-full rounded-xl bg-red font-display text-xl font-bold text-white shadow transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+        className="press h-14 w-full rounded-xl bg-red font-display text-xl font-bold text-white shadow disabled:cursor-not-allowed disabled:opacity-40"
       >
-        Cobrar {formatMoney(totals.totalCents)}
+        Cobrar <AnimatedMoney cents={totals.totalCents} />
       </button>
       </div>
     </div>

@@ -32,7 +32,7 @@ export function Field({ label, htmlFor, children, hint }: { label: string; htmlF
     <div className="space-y-1">
       <label htmlFor={htmlFor} className="block text-sm font-semibold text-fg">{label}</label>
       {children}
-      {hint && <p className="text-xs text-fg-muted">{hint}</p>}
+      {hint && <p className="text-[13px] text-fg-muted">{hint}</p>}
     </div>
   );
 }
@@ -115,7 +115,7 @@ export function Dialog({ open, onClose, title, children }: { open: boolean; onCl
             role="dialog"
             aria-modal="true"
             aria-label={title}
-            className="relative w-full max-w-md rounded-2xl bg-surface p-5 shadow-2xl"
+            className="relative w-full max-w-md rounded-[20px] bg-surface p-5 shadow-2xl"
             initial={{ opacity: 0, scale: 0.95, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95 }}
@@ -185,10 +185,10 @@ export function ImageUpload({ value, onChange, id }: { value: string | null; onC
             {busy ? "Subiendo..." : value ? "Cambiar imagen" : "Subir imagen"}
           </label>
           <input id={id} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
-          {value && <button type="button" onClick={() => onChange(null)} className="block text-xs font-semibold text-red underline">Quitar imagen</button>}
+          {value && <button type="button" onClick={() => onChange(null)} className="block text-[13px] font-semibold text-red underline">Quitar imagen</button>}
         </div>
       </div>
-      <p className="text-xs text-fg-muted">JPG, PNG o WEBP, máx. 4 MB.</p>
+      <p className="text-[13px] text-fg-muted">JPG, PNG o WEBP, máx. 4 MB.</p>
       <ErrorNote message={err} />
     </div>
   );

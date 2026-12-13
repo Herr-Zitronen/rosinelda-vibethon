@@ -43,10 +43,10 @@ export function Ticket({ sale, onNew }: { sale: SaleOk; onNew: () => void }) {
         exit={{ scale: 0.9, opacity: 0 }}
         transition={{ type: "spring", stiffness: 300, damping: 20 }}
       >
-        <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.15, type: "spring", stiffness: 400, damping: 12 }} className="mx-auto w-fit text-green-600">
+        <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.15, type: "spring", stiffness: 400, damping: 12 }} className="pop-ring mx-auto w-fit rounded-full text-green-600">
           <CheckCircle2 className="h-10 w-10" aria-hidden />
         </motion.div>
-        <h2 id="ticket-title" className="mt-1 text-sm font-semibold uppercase tracking-wide text-fg-muted">
+        <h2 id="ticket-title" className="mt-1 text-sm font-semibold text-fg-muted">
           Venta registrada
         </h2>
         <p className="font-display text-6xl font-bold text-red dark:text-yellow">Turno #{sale.turno}</p>
@@ -83,7 +83,7 @@ export function Ticket({ sale, onNew }: { sale: SaleOk; onNew: () => void }) {
             ref={btnRef}
             type="button"
             onClick={onNew}
-            className="flex h-14 items-center justify-center gap-2 rounded-xl bg-red font-display text-lg font-bold text-white"
+            className="press flex h-14 items-center justify-center gap-2 rounded-xl bg-red font-display text-lg font-bold text-white"
           >
             <Plus className="h-5 w-5" aria-hidden /> Nueva venta
           </button>

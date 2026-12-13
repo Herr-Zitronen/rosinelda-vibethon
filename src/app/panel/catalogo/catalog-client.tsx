@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Plus, Search, Star, Trash2, ImageOff } from "lucide-react";
+import { Loader2, Plus, Search, Star, Trash2, ImageOff, IceCreamCone } from "lucide-react";
+import { EmptyState } from "../empty-state";
 import { formatMoney } from "@/domain/pricing";
 import { cn } from "@/lib/cn";
 import { api, btnGhost, btnPrimary, centsToDollars, dollarsToCents, ErrorNote, Field, ImageUpload, inputCls, Sheet, Switch, useToast } from "./ui";
@@ -59,7 +60,7 @@ export function CatalogClient({ products, categories, insumos, canEdit }: { prod
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-fg">Catálogo</h1>
+          <h1 className="font-display text-3xl font-bold text-fg">Catálogo</h1>
           <p className="text-sm text-fg-muted">{canEdit ? "Administra productos, precios y recetas." : "Consulta de productos (solo lectura)."}</p>
         </div>
         {canEdit && (
@@ -69,16 +70,16 @@ export function CatalogClient({ products, categories, insumos, canEdit }: { prod
         )}
       </div>
 
-      <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-border bg-surface p-3">
+      <div className="flex flex-wrap items-end gap-3 rounded-[20px] border border-border bg-surface p-3">
         <div className="min-w-48 flex-1">
-          <label htmlFor="cat-q" className="mb-1 block text-xs font-semibold text-fg-muted">Buscar</label>
+          <label htmlFor="cat-q" className="mb-1 block text-[13px] font-semibold text-fg-muted">Buscar</label>
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-muted" aria-hidden />
             <input id="cat-q" className={cn(inputCls, "pl-9")} placeholder="Nombre del producto" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
         </div>
         <div>
-          <label htmlFor="cat-f" className="mb-1 block text-xs font-semibold text-fg-muted">Categoría</label>
+          <label htmlFor="cat-f" className="mb-1 block text-[13px] font-semibold text-fg-muted">Categoría</label>
           <select id="cat-f" className={inputCls} value={cat} onChange={(e) => setCat(e.target.value)}>
             <option value="">Todas</option>
             {categories.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
@@ -93,11 +94,11 @@ export function CatalogClient({ products, categories, insumos, canEdit }: { prod
       <ErrorNote message={rowError} />
 
       {list.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-border p-8 text-center text-fg-muted">No hay productos que coincidan con los filtros.</p>
+        <EmptyState icon={IceCreamCone} title="No hay productos que coincidan" hint="Cambia la búsqueda o la categoría para ver más productos." />
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((p) => (
-            <li key={p.id} className={cn("flex gap-3 rounded-2xl border border-border bg-surface p-3", !p.activo && "opacity-60")}>
+            <li key={p.id} className={cn("flex gap-3 rounded-[20px] border border-border bg-surface p-3", !p.activo && "opacity-60")}>
               <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-surface-2">
                 {p.imagenUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -115,10 +116,10 @@ export function CatalogClient({ products, categories, insumos, canEdit }: { prod
                     </button>
                   ) : p.destacado ? <Star className="h-5 w-5 fill-yellow text-brown" aria-label="Destacado" /> : null}
                 </div>
-                <p className="text-xs text-fg-muted">{catName.get(p.categoryId)}</p>
+                <p className="text-[13px] text-fg-muted">{catName.get(p.categoryId)}</p>
                 <p className="font-display text-lg font-bold text-fg">{formatMoney(p.precioCents)}</p>
                 <div className="mt-auto flex items-center justify-between gap-2">
-                  {p.activo ? <span className="text-xs font-semibold text-fg-muted">Activo</span> : <span className="rounded-full bg-beige px-2 py-0.5 text-xs font-bold text-brown">Inactivo</span>}
+                  {p.activo ? <span className="text-[13px] font-semibold text-fg-muted">Activo</span> : <span className="rounded-full bg-beige px-2 py-0.5 text-[13px] font-bold text-brown">Inactivo</span>}
                   {canEdit && (
                     <div className="flex items-center gap-1">
                       {busyId === p.id && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
@@ -201,20 +202,20 @@ function ProductSheet({ id, initial, categories, insumos, onClose, onSaved }: { 
           <div className="flex items-center gap-2"><Switch checked={d.destacado} onChange={(v) => set("destacado", v)} label="Destacado" /><span className="text-sm font-semibold">Destacado</span></div>
         </div>
 
-        <fieldset className="space-y-2 rounded-2xl border border-border p-3">
+        <fieldset className="space-y-2 rounded-[20px] border border-border p-3">
           <legend className="px-1 text-sm font-bold text-fg">Receta (insumos por unidad vendida)</legend>
-          {d.recipe.length === 0 && <p className="text-xs text-fg-muted">Sin receta: no descontará inventario al vender.</p>}
+          {d.recipe.length === 0 && <p className="text-[13px] text-fg-muted">Sin receta: no descontará inventario al vender.</p>}
           {d.recipe.map((r, i) => (
             <div key={i} className="flex items-end gap-2">
               <div className="min-w-0 flex-1">
-                <label htmlFor={`r-i-${i}`} className="mb-1 block text-xs font-semibold text-fg-muted">Insumo</label>
+                <label htmlFor={`r-i-${i}`} className="mb-1 block text-[13px] font-semibold text-fg-muted">Insumo</label>
                 <select id={`r-i-${i}`} className={inputCls} value={r.insumoId} onChange={(e) => set("recipe", d.recipe.map((x, j) => (j === i ? { ...x, insumoId: e.target.value } : x)))}>
                   <option value="">Selecciona...</option>
                   {insumos.map((n) => <option key={n.id} value={n.id}>{n.nombre}</option>)}
                 </select>
               </div>
               <div className="w-28">
-                <label htmlFor={`r-c-${i}`} className="mb-1 block text-xs font-semibold text-fg-muted">Cantidad{unit(r.insumoId) && ` (${unit(r.insumoId)})`}</label>
+                <label htmlFor={`r-c-${i}`} className="mb-1 block text-[13px] font-semibold text-fg-muted">Cantidad{unit(r.insumoId) && ` (${unit(r.insumoId)})`}</label>
                 <input id={`r-c-${i}`} inputMode="numeric" className={inputCls} value={r.cantidad} onChange={(e) => set("recipe", d.recipe.map((x, j) => (j === i ? { ...x, cantidad: e.target.value } : x)))} />
               </div>
               <button type="button" aria-label="Quitar fila de receta" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-red hover:bg-surface-2" onClick={() => set("recipe", d.recipe.filter((_, j) => j !== i))}>
