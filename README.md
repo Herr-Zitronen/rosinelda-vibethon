@@ -235,6 +235,13 @@ npm run dev                     # http://localhost:3000
 npm test                        # 60 tests (dominio, servidor y rutas HTTP)
 ```
 
+**Calidad end-to-end** (Playwright + axe + Lighthouse, ver `e2e/` y `lighthouserc.json`):
+
+- `e2e/a11y.spec.ts`: axe (WCAG 2 A/AA) en `/`, `/menu`, `/sabores`, `/visitanos`, `/login` y `/panel/dashboard` (admin), en claro y oscuro; falla con violaciones *serious* o *critical*.
+- `e2e/responsive.spec.ts`: humo responsive en 390, 820 y 1440 px: status 200, un solo `h1`, sin desbordamiento horizontal ni errores de consola; adjunta capturas de página completa al reporte (sin comparación de píxeles).
+- Presupuesto Lighthouse (móvil) en `/` y `/menu`: accesibilidad >= 0.95 (error); rendimiento >= 0.8, buenas prácticas y SEO >= 0.9 (aviso).
+- Local: `npm run build && npm run e2e` (levanta `next start`; con `BASE_URL=https://...` prueba un despliegue sin servidor local) y `npm run lhci`. En CI corre como segundo job `e2e` y sube `playwright-report` y `.lighthouseci`.
+
 El seed genera el historial de ventas **con el mismo `checkout()` de producción**. Los datos de demostración pasan por las mismas reglas que una venta real.
 
 ### Prueba guiada para el jurado
