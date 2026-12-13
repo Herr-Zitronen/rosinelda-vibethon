@@ -204,7 +204,7 @@ export function PosClient({
   );
 
   return (
-    <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_360px] lg:grid-cols-[minmax(0,1fr)_400px]">
+    <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_400px]">
       <section aria-label="Productos" className="min-w-0 pb-24 md:pb-0">
         <div className="sticky top-0 z-20 -mx-4 -mt-4 space-y-2 bg-surface-2/95 px-4 pb-3 pt-4 backdrop-blur sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6 lg:-mx-8 lg:-mt-8 lg:px-8 lg:pt-8">
           <h1 className="font-display text-2xl font-bold">Punto de venta</h1>
@@ -259,7 +259,7 @@ export function PosClient({
             No hay productos que coincidan.
           </p>
         ) : (
-          <ul className="mt-2 grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
+          <ul className="mt-2 grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fill,minmax(150px,1fr))]">
             {visible.map((p) => {
               const qty = cart[p.id] ?? 0;
               const out = p.maxQty <= 0;
@@ -575,7 +575,8 @@ function CartPanel(props: {
         )}
       </fieldset>
 
-      <dl className="space-y-1 border-t border-border pt-3 text-sm">
+      <div className="sticky bottom-0 -mx-4 -mb-4 space-y-3 border-t border-border bg-surface px-4 pb-4 pt-3">
+      <dl className="space-y-1 text-sm">
         <Row k="Subtotal" v={formatMoney(totals.subtotalCents)} />
         <Row k="Descuento" v={totals.discountCents ? `− ${formatMoney(totals.discountCents)}` : formatMoney(0)} />
         <Row k="Base" v={formatMoney(totals.baseCents)} />
@@ -594,6 +595,7 @@ function CartPanel(props: {
       >
         Cobrar {formatMoney(totals.totalCents)}
       </button>
+      </div>
     </div>
   );
 }
