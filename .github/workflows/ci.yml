@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Typecheck · Tests · Build
+    runs-on: ubuntu-latest
+    env:
+      TURSO_DATABASE_URL: file:ci.db
+      SESSION_SECRET: ci-only-secret
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Unit + integration tests (libSQL)
+        run: npm test
+      - name: Migrate and seed a throwaway DB (smoke)
+        run: npm run db:migrate && npm run db:seed
+        env:
+          BLOB_READ_WRITE_TOKEN: ""
+      - name: Build
+        run: npm run build
