@@ -6,7 +6,8 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { Socials } from "./socials";
-import type { NavLink } from "./site-header";
+import type { NavLink } from "./routes";
+import { TransitionLink } from "./transition";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -46,7 +47,7 @@ export function SiteFooter({ settings, links }: { settings: Record<string, strin
           <ul className="space-y-1">
             {links.map((l) => (
               <li key={l.href}>
-                <a href={l.href} className="inline-flex min-h-11 items-center font-display text-lg text-white/90 transition hover:text-yellow">{l.label}</a>
+                <TransitionLink href={l.href} className="inline-flex min-h-11 items-center font-display text-lg text-white/90 transition hover:text-yellow">{l.label}</TransitionLink>
               </li>
             ))}
           </ul>
@@ -56,7 +57,7 @@ export function SiteFooter({ settings, links }: { settings: Record<string, strin
           <Socials settings={settings} tone="dark" />
         </div>
       </div>
-      <div className="border-t border-white/15">
+      <div className="border-t border-white/15 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-2 px-4 py-4 text-sm text-white/80 sm:px-[5vw] min-[1300px]:px-6">
           <p>© {new Date().getFullYear()} {nombre} · Ibarra, Ecuador · Desde 1988</p>
           <Link href="/login" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-yellow">Acceso personal</Link>

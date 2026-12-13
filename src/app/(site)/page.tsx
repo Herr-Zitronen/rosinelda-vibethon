@@ -1,0 +1,34 @@
+import type { Metadata } from "next";
+import art from "@/db/seed-images.json";
+import { Explore, EXPLORE_META } from "@/components/site/explore";
+import { Favorites } from "@/components/site/favorites";
+import { Hero } from "@/components/site/hero";
+import { HeroIntroGate } from "@/components/site/hero-intro-gate";
+import { cutoutOf } from "@/components/site/cutout";
+import { Marquee } from "@/components/site/marquee";
+import { Promos } from "@/components/site/promos";
+import { getSiteData } from "@/lib/site-data";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: { absolute: "La Rosinelda · Heladería, frutería y cafetería en Ibarra" } };
+
+const FALLBACK_CUTS = [art["cutout-copa-amor"], art["cutout-copa-rosinelda"], art["cutout-banana-split"], art["cutout-copa-tropical"]];
+
+export default async function Home() {
+  const { settings, categories, featured, promotions, ivaRateBp } = await getSiteData();
+  const allProducts = categories.flatMap((c) => c.products);
+  const heroPool = [...featured, ...allProducts].filter((p, i, a) => a.findIndex((q) => q.id === p.id) === i);
+  const cuts = heroPool.map(cutoutOf).filter((u): u is string => !!u);
+  const cards = EXPLORE_META.map((m, i) => ({ ...m, image: cuts[(i * 2) % Math.max(cuts.length, 1)] ?? FALLBACK_CUTS[i] }));
+
+  return (
+    <>
+      <HeroIntroGate />
+      <Hero slogan={settings.slogan ?? ""} products={heroPool} ivaRateBp={ivaRateBp} />
+      <Favorites items={featured} ivaRateBp={ivaRateBp} />
+      <Explore cards={cards} />
+      <Marquee />
+      <Promos items={promotions} />
+    </>
+  );
+}

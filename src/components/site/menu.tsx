@@ -7,7 +7,9 @@ import { priceLabel } from "./price";
 import Image from "next/image";
 import { cutoutOf } from "./kit";
 import { ProductVisual } from "./product-visual";
-import { SectionHeading } from "./reveal";
+import { productColor } from "./routes";
+import { TransitionLink } from "./transition";
+import { slugify } from "@/lib/slug";
 
 export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; ivaRateBp: number }) {
   const [active, setActive] = useState(categories[0]?.id);
@@ -15,12 +17,8 @@ export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; 
   if (!cat) return null;
 
   return (
-    <section id="menu" aria-label="Menú" className="scroll-mt-24 bg-surface-2 py-16 sm:py-24">
+    <section id="menu" aria-label="Carta" className="scroll-mt-24 bg-surface-2 pb-16 pt-4 sm:pb-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <SectionHeading kicker="Carta completa" title="Nuestro menú">
-          Elige una categoría y antójate. Precios incluyen IVA.
-        </SectionHeading>
-
         <div role="tablist" aria-label="Categorías del menú" className="-mx-4 mb-8 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0">
           {categories.map((c) => {
             const on = c.id === cat.id;
@@ -55,7 +53,7 @@ export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; 
               className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
             >
               {cat.products.map((p) => (
-                <li key={p.id} className="group flex flex-col overflow-hidden rounded-[28px] border border-border bg-surface shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+                <li key={p.id} className="group relative flex flex-col overflow-hidden rounded-[28px] border border-border bg-surface shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
                   <div className="relative aspect-[4/3] overflow-hidden">
                     {cutoutOf(p) ? (
                       <div className="absolute inset-0 bg-beige/40 p-4 dark:bg-yellow/10">
@@ -69,7 +67,16 @@ export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; 
                     </span>
                   </div>
                   <div className="flex flex-1 flex-col p-5">
-                    <h3 className="font-display text-xl text-brown dark:text-fg">{p.nombre}</h3>
+                    <h3 className="font-display text-xl text-brown dark:text-fg">
+                      <TransitionLink
+                        href={`/menu/${slugify(p.nombre)}`}
+                        color={productColor(p, cat)}
+                        label={p.nombre}
+                        className="after:absolute after:inset-0 after:content-[''] focus-visible:after:rounded-[28px] focus-visible:after:outline focus-visible:after:outline-[3px] focus-visible:after:outline-red"
+                      >
+                        {p.nombre}
+                      </TransitionLink>
+                    </h3>
                     {p.descripcion && <p className="mt-1 text-sm leading-relaxed text-fg-muted">{p.descripcion}</p>}
                   </div>
                 </li>
