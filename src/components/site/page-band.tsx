@@ -18,7 +18,7 @@ export function PageBand({
   const ink = inkFor(color);
   return (
     <>
-      <section className="grain" style={{ background: color, color: ink }} aria-labelledby="page-title">
+      <section className="grain relative" style={{ background: color, color: ink }} aria-labelledby="page-title">
         <div className="relative z-[2] mx-auto max-w-[1400px] px-4 pb-[clamp(40px,6vw,90px)] pt-[clamp(6.5rem,13vw,10rem)] sm:px-[4vw]">
           <SplitHeading id="page-title" text={title} className="font-display text-display" />
           {children && <p className="rise mt-5 max-w-[48ch] text-body" style={{ animationDelay: ".7s" }}>{children}</p>}

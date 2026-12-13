@@ -10,16 +10,31 @@ Reglas de detalle (botones, etiquetas, espaciado, copy): [`docs/ui-rules.md`](ui
   - Sobre amarillo, celeste, beige o crema el texto va en marrón; sobre rojo o marrón, en crema.
   - El amarillo nunca se usa como texto sobre fondo claro.
 
-## Color por página y por sabor (C2)
-| Ruta | Color | Tinta |
-|---|---|---|
-| `/` | escenas que rotan: rojo, amarillo, celeste, marrón | crema / marrón |
-| `/sabores` | rojo | crema |
-| `/menu` | amarillo | marrón |
-| `/menu/[slug]` | color del producto (`flavor-theme.ts`) | según el fondo |
-| `/arma-tu-helado` | celeste | marrón |
-| `/historia` | marrón | crema |
-| `/visitanos` | beige | marrón |
+## Sistema suizo (vigente desde el 13-dic)
+- **Grilla:** 12 columnas (`.grid-12`), texto alineado a la izquierda y en bandera (nunca justificado), con un máximo de 65ch.
+- **Escala:** tres tamaños de título en Myriad (display, H2 y H3); nada intermedio.
+- **Paleta por uso:**
+  - **Crema:** alrededor del 50% de la página; es el fondo de todo el cuerpo del sitio.
+  - **Café casi negro** (`--blk`, alrededor del 25%): bloques oscuros con texto crema.
+  - **Celeste y beige:** se alternan en las bandas.
+  - **Rojo** (menos del 5%): solo acción principal y precio.
+  - **Amarillo** (menos del 5%): solo etiquetas.
+  - El rojo y el amarillo nunca se tocan.
+- **Bloques:** un bloque oscuro junto a una foto real a sangre, con esquinas rectas. De aquí sale el peso "de prestigio".
+- **Grano:** sutil (opacidad .11), **por elemento**: `.grain` es ruido oscuro para fondos claros y `.grain-dark` es ruido claro para bloques oscuros. Sin modo de mezcla, porque `soft-light` no se ve sobre café. Nunca es una capa fija a pantalla completa ni va sobre fotos o texto pequeño.
+
+## Color por página (acento)
+El cuerpo de todas las páginas es crema. El color de cada página o sabor solo aparece en el encabezado de página (`PageBand`), en las bandas y en la cortina de goteo.
+
+| Ruta | Acento |
+|---|---|
+| `/` | sin acento (crema, con bloques café) |
+| `/sabores` | rojo |
+| `/menu` | amarillo |
+| `/menu/[slug]` | color del producto (`flavor-theme.ts`) |
+| `/arma-tu-helado` | celeste |
+| `/historia` | marrón |
+| `/visitanos` | beige |
 
 La transición entre páginas (goteo) usa el color de la página destino.
 
@@ -52,8 +67,20 @@ La transición entre páginas (goteo) usa el color de la página destino.
 - `Sticker`: etiqueta rotada, máximo una por tarjeta y solo si el dato existe (`destacado`, `etiqueta` de la promoción).
 
 ## Navegación
-- En escritorio, el logo, el tema, «Pedir» (B1) y «Menú», que abre un overlay rojo a pantalla completa en círculo desde el botón. Los enlaces ruedan al hacer hover.
-- En el celular hay un dock inferior con Inicio, Sabores, Menú y Visítanos, más una barra superior con el logo y «Menú».
+- **Escritorio:**
+  - Arriba van el logo, el tema, «Pedir» (B1) y «Menú».
+  - **Menú (M4 + M1):** al abrirlo, la página (`<main>` y el footer) se corre a un lado y debajo aparece un índice oscuro, rayado y numerado del 01 al 06. La copa de vista previa cambia al pasar el mouse por cada enlace.
+  - El header, el dock y el overlay de la transición quedan fuera del elemento que se mueve.
+  - Al abrir se detiene Lenis. Esc cierra, el foco queda atrapado en el menú y el botón lleva `aria-expanded`.
+  - Con reduced motion, el índice aparece sin el deslizamiento.
+- **Celular:** un dock inferior con Inicio, Sabores, Menú y Visítanos, más una barra superior con el logo y «Menú».
+
+## Secciones (Swiss)
+- **Banda (B1):** dos filas de sabores que aceleran y se inclinan (±8° como máximo) según la velocidad del scroll.
+- **Índice de sabores (B2):** una lista gigante sobre oscuro con la copa que sigue al cursor; en táctil, la copa aparece en la fila tocada.
+- **Títulos (E1):** suben línea por línea detrás de una máscara.
+- **Cifras (E2):** cuentan sobre un bloque oscuro. Productos y sabores salen de la BD; el año sale de la constante `FOUNDED`.
+- **De grilla a detalle (E3):** el tile crece con Flip hasta una tarjeta dentro de la página (un dialog que devuelve el foco), y «Ver detalle» lleva a `/menu/[slug]`.
 
 ## Imágenes
 - Se usan los recortes sin fondo (`products.imagen_recorte_url`) y, si falta, la foto en círculo. Todo pasa por `next/image` con `sizes`; solo la imagen LCP lleva `priority`.

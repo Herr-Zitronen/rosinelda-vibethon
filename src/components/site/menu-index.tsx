@@ -1,0 +1,225 @@
+"use client";
+import Image from "next/image";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import gsap from "gsap";
+import { useLenis } from "./motion/smooth-scroll";
+import type { NavLink } from "./routes";
+import { Socials } from "./socials";
+import { TransitionLink } from "./transition";
+
+const SHELL_ID = "page-shell";
+const isActive = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/"));
+
+type Fixed = { el: HTMLElement; top: string };
+
+/**
+ * Menú M4 + M1: la página (`#page-shell`: main y footer) se corre a un lado y debajo aparece un índice
+ * oscuro, rayado y numerado. El header, el dock y la cortina de transición quedan fuera del elemento que se mueve.
+ */
+export function MenuIndex({
+  open,
+  instant,
+  links,
+  previews,
+  pathname,
+  settings,
+  toggleRef,
+  onClose,
+}: {
+  open: boolean;
+  /** Cierre sin animar (al navegar la cortina ya cubre la pantalla). */
+  instant: boolean;
+  links: NavLink[];
+  /** Recorte por ruta (href -> src). */
+  previews: Record<string, string | null>;
+  pathname: string;
+  settings: Record<string, string>;
+  toggleRef: RefObject<HTMLButtonElement | null>;
+  onClose: () => void;
+}) {
+  const root = useRef<HTMLElement>(null);
+  const lenis = useLenis();
+  const lenisRef = useRef(lenis);
+  lenisRef.current = lenis;
+  const [active, setActive] = useState(0);
+  const [seen, setSeen] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const fixed = useRef<Fixed[]>([]);
+  const state = useRef<{ shell: HTMLElement | null; overflow: string; on: boolean }>({ shell: null, overflow: "", on: false });
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  /** Deshace todo lo que se hizo al abrir. Es idempotente. */
+  const release = (returnFocus: boolean) => {
+    const st = state.current;
+    if (!st.on) return;
+    st.on = false;
+    const shell = st.shell;
+    if (shell) {
+      gsap.killTweensOf(shell);
+      gsap.set(shell, { clearProps: "transform,transformOrigin,willChange" });
+      shell.removeAttribute("inert");
+      shell.removeAttribute("aria-hidden");
+      shell.style.boxShadow = "";
+    }
+    for (const f of fixed.current) f.el.style.top = f.top;
+    fixed.current = [];
+    document.body.style.overflow = st.overflow;
+    lenisRef.current?.start();
+    if (returnFocus) toggleRef.current?.focus({ preventScroll: true });
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setReduced(rm);
+    setSeen(true);
+    const shell = document.getElementById(SHELL_ID);
+    const el = root.current;
+    if (!shell || !el) return;
+    const st = state.current;
+    st.shell = shell;
+    st.on = true;
+    st.overflow = document.body.style.overflow;
+    const y = window.scrollY;
+
+    lenisRef.current?.stop();
+    document.body.style.overflow = "hidden";
+    shell.setAttribute("inert", "");
+    shell.setAttribute("aria-hidden", "true");
+
+    const ctx = gsap.context(() => {
+      if (rm) {
+        // Sin deslizamiento: el índice cubre la página y aparece de golpe.
+        gsap.set(el, { opacity: 1 });
+        return;
+      }
+      // Un elemento con transform pasa a ser el bloque contenedor de sus hijos fixed (pines de ScrollTrigger):
+      // se les suma el scroll actual para que no salten.
+      fixed.current = [];
+      shell.querySelectorAll<HTMLElement>("*").forEach((n) => {
+        const cs = getComputedStyle(n);
+        if (cs.position !== "fixed" || cs.top === "auto") return;
+        fixed.current.push({ el: n, top: n.style.top });
+        n.style.top = `${parseFloat(cs.top) + y}px`;
+      });
+      const wide = window.matchMedia("(min-width: 768px)").matches;
+      gsap.set(shell, { transformOrigin: `100% ${y + window.innerHeight / 2}px`, willChange: "transform" });
+      // Borde visible: la mitad café del hero se funde con el índice si no.
+      shell.style.boxShadow = "0 0 0 1px rgba(255,244,227,.4), 40px 0 90px rgba(0,0,0,.55)";
+      gsap.to(shell, { xPercent: wide ? -58 : -100, scale: wide ? 0.9 : 1, duration: 0.9, ease: "expo.out" });
+      gsap.fromTo(".mi-in", { yPercent: 110 }, { yPercent: 0, duration: 1, ease: "expo.out", stagger: 0.06, delay: 0.2 });
+      gsap.fromTo(".mi-fade", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out", delay: 0.4, stagger: 0.08 });
+    }, el);
+
+    el.querySelector<HTMLElement>("a[href]")?.focus({ preventScroll: true });
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const dock = Array.from(document.querySelectorAll<HTMLElement>("nav[aria-label='Navegación rápida'] a"));
+      const list = [toggleRef.current, ...Array.from(el.querySelectorAll<HTMLElement>("a[href]")), ...dock].filter(
+        (n): n is HTMLElement => !!n && n.offsetParent !== null,
+      );
+      if (list.length === 0) return;
+      const i = list.indexOf(document.activeElement as HTMLElement);
+      e.preventDefault();
+      const next = i === -1 ? 0 : (i + (e.shiftKey ? -1 : 1) + list.length) % list.length;
+      list[next].focus();
+    };
+    document.addEventListener("keydown", onKey);
+
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      ctx.kill();
+      // Cierre: animar la vuelta y recién entonces liberar; si se navega, liberar de inmediato.
+      if (instantRef.current || rm || !st.shell) {
+        release(!instantRef.current);
+        return;
+      }
+      const s = st.shell;
+      gsap.to(s, { xPercent: 0, scale: 1, duration: 0.55, ease: "power3.inOut", onComplete: () => release(true) });
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const instantRef = useRef(instant);
+  instantRef.current = instant;
+
+  // Si el componente se desmonta abierto, deja la página en su sitio.
+  useEffect(() => () => release(false), []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <nav
+      ref={root}
+      id="menu-index"
+      aria-label="Menú principal"
+      inert={!open}
+      className={`grain grain-dark fixed inset-0 bg-blk text-[#FFF4E3] ${open ? "visible" : "invisible"} ${reduced ? "z-[45]" : "z-0"}`}
+      style={reduced && !open ? { opacity: 0 } : undefined}
+    >
+      <div className="relative z-[2] flex h-full flex-col overflow-y-auto pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-[5.5rem] md:pb-8 md:pt-[6.5rem]">
+        <div className="grid-12 min-h-0 flex-1 px-4 sm:px-[4vw]">
+          <ul className="col-span-4 self-center md:col-[6/span_7] lg:col-[6/span_4]">
+            {links.map((l, i) => {
+              const on = isActive(pathname, l.href);
+              return (
+                <li key={l.href} className="overflow-hidden border-t border-[#FFF4E3]/25 last:border-b">
+                  <span className="mi-in block">
+                    <TransitionLink
+                      href={l.href}
+                      aria-current={on ? "page" : undefined}
+                      onClick={() => l.href === pathname && onCloseRef.current()}
+                      onPointerEnter={() => setActive(i)}
+                      onFocus={() => setActive(i)}
+                      className="group/row flex min-h-14 items-baseline gap-4 py-2 font-display text-h3 leading-tight"
+                    >
+                      <span aria-hidden className="w-7 shrink-0 font-sans text-label tabular-nums opacity-60">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span className={`transition-[transform,color] duration-300 ease-out-expo group-hover/row:translate-x-2 group-focus-visible/row:translate-x-2 group-hover/row:text-yellow group-focus-visible/row:text-yellow ${on ? "text-yellow" : ""}`}>
+                        {l.label}
+                      </span>
+                    </TransitionLink>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <div aria-hidden className="relative hidden lg:col-[10/span_3] lg:block">
+            {seen &&
+              links.map((l, i) => {
+                const src = previews[l.href];
+                if (!src) return null;
+                return (
+                  <Image
+                    key={l.href}
+                    src={src}
+                    alt=""
+                    fill
+                    sizes="22vw"
+                    className={`object-contain drop-shadow-[0_24px_24px_rgba(0,0,0,.45)] transition-[opacity,transform] duration-500 ease-pop motion-reduce:transition-none ${
+                      i === active ? "translate-y-0 scale-100 opacity-100" : "translate-y-3 scale-90 opacity-0"
+                    }`}
+                  />
+                );
+              })}
+          </div>
+        </div>
+        <div className="mi-fade grid-12 mt-6 px-4 text-sm leading-relaxed sm:px-[4vw]">
+          <div className="col-span-4 flex flex-wrap items-end justify-between gap-x-10 gap-y-4 border-t border-[#FFF4E3]/25 pt-5 md:col-[6/span_7]">
+            <div className="space-y-1">
+              {settings.direccion && <p>{settings.direccion}</p>}
+              {settings.horario && <p className="text-[#FFF4E3]/85">{settings.horario}</p>}
+            </div>
+            <Socials settings={settings} tone="dark" />
+          </div>
+        </div>
+      </div>
+    </nav>
+  );
+}

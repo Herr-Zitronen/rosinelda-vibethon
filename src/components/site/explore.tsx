@@ -1,7 +1,8 @@
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { CONTAINER, SECTION_Y } from "./layout";
-import { COLORS, CREAM } from "./routes";
+import { COLORS, CREAM, FOUNDED } from "./routes";
+import { SectionHeading } from "./motion/split-heading";
 import { TransitionLink } from "./transition";
 
 export type ExploreCard = { href: string; title: string; text: string; color: string; ink: string; image: string | null };
@@ -10,7 +11,7 @@ export const EXPLORE_META = [
   { href: "/sabores", title: "Sabores", text: "Todos nuestros helados artesanales.", color: COLORS.red, ink: CREAM },
   { href: "/menu", title: "Menú", text: "Copas, frutas, bebidas y más.", color: COLORS.yellow, ink: COLORS.brown },
   { href: "/arma-tu-helado", title: "Arma tu helado", text: "Elige base, sabores y toppings.", color: COLORS.sky, ink: COLORS.brown },
-  { href: "/historia", title: "Historia", text: "Desde 1988 en Ibarra.", color: COLORS.brown, ink: CREAM },
+  { href: "/historia", title: "Historia", text: `Desde ${FOUNDED} en Ibarra.`, color: COLORS.brown, ink: CREAM },
 ] as const;
 
 /** Bloque "Explora": 4 tarjetas grandes de color hacia las demás páginas. */
@@ -18,9 +19,7 @@ export function Explore({ cards }: { cards: ExploreCard[] }) {
   return (
     <section aria-labelledby="explora-titulo" className={`bg-bg ${SECTION_Y}`}>
       <div className={CONTAINER}>
-        <h2 id="explora-titulo" className="font-display text-h2 text-brown dark:text-fg">
-          Explora
-        </h2>
+        <SectionHeading id="explora-titulo" text="Explora" className="font-display text-h2 text-brown dark:text-fg" />
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 sm:gap-6">
           {cards.map((c) => (
             <li key={c.href}>

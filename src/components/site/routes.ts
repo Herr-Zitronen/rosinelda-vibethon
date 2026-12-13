@@ -12,6 +12,8 @@ export const COLORS = {
   beige: "#D9C090",
 } as const;
 export const CREAM = "#FFF4E0";
+/** Año de apertura de la heladería. */
+export const FOUNDED = 1988;
 
 export const NAV_LINKS: NavLink[] = [
   { href: "/", label: "Inicio" },

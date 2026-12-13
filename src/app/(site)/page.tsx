@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import art from "@/db/seed-images.json";
 import { Explore, EXPLORE_META } from "@/components/site/explore";
 import { Favorites } from "@/components/site/favorites";
+import { FlavorIndex } from "@/components/site/flavor-index";
 import { Hero } from "@/components/site/hero";
 import { HeroIntroGate } from "@/components/site/hero-intro-gate";
 import { cutoutOf } from "@/components/site/cutout";
@@ -30,6 +31,7 @@ export default async function Home() {
       <HeroIntroGate />
       <Hero slogan={settings.slogan ?? ""} products={heroPool} ivaRateBp={ivaRateBp} />
       <Favorites items={featured} ivaRateBp={ivaRateBp} colors={favColors} />
+      <FlavorIndex flavors={flavors} ivaRateBp={ivaRateBp} title="Nuestros sabores" />
       <Explore cards={cards} />
       <Marquee words={marqueeWords} />
       <Promos items={promotions} />

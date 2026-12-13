@@ -12,7 +12,8 @@
   --brand-sky: #7dcbe3;
   --brand-white: #ffffff;
 
-  --bg: #ffffff;
+  --blk: #1e120a; /* café casi negro: bloques oscuros */
+  --bg: #fff4e3; /* crema: fondo del cuerpo del sitio */
   --surface: #ffffff;
   --surface-2: #fbf6ec; /* beige muy suave derivado de #D9C090 */
   --fg: #61340e;
@@ -30,6 +31,7 @@
 }
 
 @theme inline {
+  --color-blk: var(--blk);
   --color-brown: var(--brand-brown);
   --color-cream: #fff4e0;
   --color-brown-light: var(--brand-brown-light);
@@ -95,12 +97,23 @@ h1, h2, h3, h4, .font-display, button, nav { font-family: var(--font-display); }
   body { background: #fff !important; color: #000 !important; }
 }
 
-/* Grano sutil para bandas de color (opcional, estático). */
-.grain { position: relative; isolation: isolate; }
-.grain::after {
-  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  opacity: .06; mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+/* Grano por elemento (docs/design-system.md). El elemento debe estar posicionado (relative, absolute o fixed);
+   el contenido que no deba cubrirse lleva z-[2]. Nunca una capa fija a pantalla completa. */
+@layer components {
+  /* Grano sutil por elemento: ruido oscuro sobre fondos claros, claro sobre oscuros (.grain-dark). Sin blend: soft-light no se ve sobre café. */
+  .grain { isolation: isolate; }
+  .grain::after {
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    opacity: .11; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.2 -.6'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); background-size: 160px 160px;
+  }
+  .grain-dark::after { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 2.2 -.6'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); }
+}
+
+/* Grilla de 12 columnas (4 en celular) con calles que crecen con la pantalla. */
+@layer components {
+  .grid-12 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 16px; }
+  @media (min-width: 768px) { .grid-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 20px; } }
+  @media (min-width: 1280px) { .grid-12 { column-gap: 28px; } }
 }
 
 /* Entrada de títulos de página (espera a que la cortina se retire). */

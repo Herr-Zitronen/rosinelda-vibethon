@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Socials } from "./socials";
-import type { NavLink } from "./routes";
+import { FOUNDED, type NavLink } from "./routes";
 import { TransitionLink } from "./transition";
 
 const CTA_BASE =
@@ -60,7 +60,7 @@ export function SiteFooter({ settings, links }: { settings: Record<string, strin
         </div>
         <div className="border-t border-cream/15">
           <div className="flex flex-wrap items-center justify-between gap-2 px-6 py-4 text-label text-cream/80 sm:px-[clamp(24px,5vw,72px)]">
-            <p>© {new Date().getFullYear()} {nombre} · Ibarra, Ecuador · Desde 1988</p>
+            <p>© {new Date().getFullYear()} {nombre} · Ibarra, Ecuador · Desde {FOUNDED}</p>
             <Link href="/login" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-yellow">Acceso personal</Link>
           </div>
         </div>

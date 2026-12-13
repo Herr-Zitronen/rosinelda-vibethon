@@ -11,6 +11,9 @@ import { TransitionLink } from "./transition";
 /** Una sola esquina redondeada por baldosa; rota según la posición. */
 const CORNERS = ["rounded-tl-[40px]", "rounded-tr-[40px]", "rounded-br-[40px]", "rounded-bl-[40px]"];
 
+const OVERLAY =
+  "after:absolute after:inset-0 after:z-[3] after:content-[''] focus-visible:after:outline focus-visible:after:outline-[3px] focus-visible:after:-outline-offset-4 focus-visible:after:outline-red";
+
 /**
  * Baldosa de producto sin marco: recorte, nombre y precio, y un círculo como pista de acción.
  * Hover: un disco de color detrás y la imagen sube (se mueve el interior, no la baldosa).
@@ -26,6 +29,7 @@ export function ProductTile({
   affordance = "arrow",
   sticker,
   className,
+  onOpen,
 }: {
   p: PublicProduct;
   ivaRateBp: number;
@@ -37,11 +41,13 @@ export function ProductTile({
   /** Solo si los datos lo piden (p. ej. producto destacado). */
   sticker?: string;
   className?: string;
+  /** Si se pasa, el tile abre una tarjeta en la página (botón) en vez de navegar. */
+  onOpen?: (tile: HTMLElement, trigger: HTMLElement) => void;
 }) {
   const cut = cutoutOf(p);
   const Icon = affordance === "plus" ? Plus : ArrowUpRight;
   return (
-    <div className={cn("group relative isolate flex h-full flex-col overflow-hidden", CORNERS[index % CORNERS.length], className)}>
+    <div data-tile className={cn("group relative isolate flex h-full flex-col overflow-hidden", CORNERS[index % CORNERS.length], className)}>
       <div className="relative aspect-[5/4] sm:aspect-square">
         <span
           aria-hidden
@@ -59,14 +65,20 @@ export function ProductTile({
       <div className="flex items-end justify-between gap-3 px-5 pb-5 pt-1">
         <div className="min-w-0">
           <h3 className="text-h3 text-brown dark:text-fg">
-            <TransitionLink
-              href={href}
-              color={color}
-              label={p.nombre}
-              className="after:absolute after:inset-0 after:z-[3] after:content-[''] focus-visible:after:outline focus-visible:after:outline-[3px] focus-visible:after:-outline-offset-4 focus-visible:after:outline-red"
-            >
-              {p.nombre}
-            </TransitionLink>
+            {onOpen ? (
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={(e) => onOpen(e.currentTarget.closest("[data-tile]") as HTMLElement, e.currentTarget)}
+                className={cn(OVERLAY, "text-left")}
+              >
+                {p.nombre}
+              </button>
+            ) : (
+              <TransitionLink href={href} color={color} label={p.nombre} className={OVERLAY}>
+                {p.nombre}
+              </TransitionLink>
+            )}
           </h3>
           <p className="mt-1 font-display text-cta tabular-nums text-red dark:text-yellow">{priceLabel(p.precioCents, ivaRateBp)}</p>
         </div>
