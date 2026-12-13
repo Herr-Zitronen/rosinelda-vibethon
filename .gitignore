@@ -49,3 +49,8 @@ next-env.d.ts
 
 .vercel
 .env*
+
+playwright-report/
+test-results/
+.lighthouseci/
+scripts/_forensics*

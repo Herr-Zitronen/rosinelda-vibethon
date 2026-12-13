@@ -34,3 +34,42 @@ jobs:
           BLOB_READ_WRITE_TOKEN: ""
       - name: Build
         run: npm run build
+
+  e2e:
+    name: E2E · Accesibilidad · Lighthouse
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TURSO_DATABASE_URL: file:ci.db
+      SESSION_SECRET: ci-only-secret
+      NEXT_TELEMETRY_DISABLED: 1
+      BLOB_READ_WRITE_TOKEN: ""
+      E2E_STRICT: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Migrate and seed
+        run: npm run db:migrate && npm run db:seed
+      - name: Build
+        run: npm run build
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: E2E (a11y + responsive)
+        run: npm run e2e
+      - name: Lighthouse budget
+        run: npx lhci autorun
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-reports
+          path: |
+            playwright-report
+            .lighthouseci
+          if-no-files-found: ignore
+          retention-days: 7

@@ -12,7 +12,9 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.mts",
     "db:seed": "tsx scripts/seed.mts",
-    "images:prepare": "tsx scripts/prepare-images.mts"
+    "images:prepare": "tsx scripts/prepare-images.mts",
+    "e2e": "playwright test",
+    "lhci": "lhci autorun"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -35,8 +37,10 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/eslintrc": "^3",
     "@imgly/background-removal-node": "^1.4.5",
+    "@lhci/cli": "^0.15.1",
     "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4",
     "@types/bcryptjs": "^2.4.6",
