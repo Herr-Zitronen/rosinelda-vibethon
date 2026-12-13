@@ -10,7 +10,7 @@ function Row({ icon, label, children }: { icon: ReactNode; label: string; childr
       <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-yellow text-brown [&_svg]:size-5">{icon}</span>
       <div className="min-w-0">
         <p className="font-display text-lg text-brown dark:text-fg">{label}</p>
-        <div className="text-[17px] leading-[1.6] text-fg-muted">{children}</div>
+        <div className="text-body text-fg-muted">{children}</div>
       </div>
     </li>
   );
@@ -22,9 +22,9 @@ export function Visit({ settings }: { settings: Record<string, string> }) {
   return (
     <section id="visitanos" aria-label="Visítanos" className={`scroll-mt-20 bg-bg ${SECTION_Y}`}>
       <div className={CONTAINER}>
-        <SectionTitle kicker="Te esperamos" title="Visítanos" />
+        <SectionTitle title="Visítanos" />
         <div className="mt-12 grid gap-8 lg:grid-cols-2">
-          <ul className="space-y-6 rounded-[28px] bg-surface p-6 shadow-[0_24px_48px_-28px_rgba(61,32,8,.35)] ring-1 ring-border sm:p-8">
+          <ul className="space-y-6 rounded-[28px] bg-surface-2 p-6 sm:p-8">
             {direccion && <Row icon={<MapPin strokeWidth={sw} aria-hidden />} label="Dirección">{direccion}</Row>}
             {horario && <Row icon={<Clock strokeWidth={sw} aria-hidden />} label="Horario">{horario}</Row>}
             {telefono && (
@@ -40,7 +40,7 @@ export function Visit({ settings }: { settings: Record<string, string> }) {
             <li><Socials settings={settings} /></li>
           </ul>
           {maps_query && (
-            <div className="h-80 overflow-hidden rounded-[28px] bg-surface-2 shadow-[0_24px_48px_-28px_rgba(61,32,8,.45)] ring-1 ring-border lg:h-full lg:min-h-[26rem]">
+            <div className="h-80 overflow-hidden rounded-[28px] bg-surface-2 lg:h-full lg:min-h-[26rem]">
               <iframe
                 title={`Mapa de ubicación de ${settings.nombre_local ?? "nuestro local"}`}
                 src={`https://www.google.com/maps?q=${encodeURIComponent(maps_query)}&output=embed`}

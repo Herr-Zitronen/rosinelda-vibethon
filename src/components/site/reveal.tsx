@@ -17,13 +17,3 @@ export function Reveal({ children, delay = 0, className }: { children: ReactNode
     </motion.div>
   );
 }
-
-export function SectionHeading({ kicker, title, children }: { kicker: string; title: string; children?: ReactNode }) {
-  return (
-    <Reveal className="mx-auto mb-10 max-w-2xl text-center">
-      <span className="inline-block rounded-full bg-yellow px-4 py-1 font-display text-sm text-brown">{kicker}</span>
-      <h2 className="mt-3 font-display text-3xl text-brown dark:text-fg sm:text-5xl">{title}</h2>
-      {children ? <p className="mt-3 text-fg-muted">{children}</p> : null}
-    </Reveal>
-  );
-}

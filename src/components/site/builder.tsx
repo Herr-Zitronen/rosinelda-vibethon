@@ -160,7 +160,7 @@ export function Builder({
     <section id="arma-tu-helado" aria-label="Arma tu helado" className={`relative scroll-mt-20 overflow-hidden bg-sky/25 dark:bg-surface ${SECTION_Y}`}>
       <div aria-hidden className="absolute -left-24 top-10 size-72 rounded-full bg-yellow/60 dark:bg-yellow/10" />
       <div className={`${CONTAINER} relative`}>
-        <SectionTitle kicker="Hazlo a tu gusto" title="Arma tu helado">
+        <SectionTitle title="Arma tu helado">
           Elige base, hasta {MAX_FLAVORS} sabores y toppings. Mira cómo cae cada bola y el precio se actualiza al instante.
         </SectionTitle>
 
@@ -243,7 +243,7 @@ export function Builder({
           </div>
 
           <aside aria-label="Resumen de tu helado" className="lg:sticky lg:top-24 lg:self-start">
-            <div className="overflow-hidden rounded-[28px] bg-surface shadow-xl ring-1 ring-border">
+            <div className="overflow-hidden rounded-[28px] bg-surface ring-1 ring-border">
               <div className="relative grid h-[22rem] place-items-center bg-yellow/40 p-4 dark:bg-yellow/10">
                 <div aria-hidden className="absolute size-60 rounded-full bg-sky/60" />
                 <div className="relative h-[20rem] w-full max-w-[16rem]">

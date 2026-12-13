@@ -31,6 +31,7 @@
 
 @theme inline {
   --color-brown: var(--brand-brown);
+  --color-cream: #fff4e0;
   --color-brown-light: var(--brand-brown-light);
   --color-beige: var(--brand-beige);
   --color-red: var(--brand-red);
@@ -45,7 +46,18 @@
   --font-sans: var(--font-open-sans), "Open Sans", system-ui, sans-serif;
   --font-display: var(--font-myriad), "Myriad Pro", var(--font-open-sans), sans-serif;
   --radius-card: 1.25rem;
+  --ease-out-expo: cubic-bezier(.22, 1, .36, 1);
+  --ease-out-soft: cubic-bezier(.215, .61, .355, 1);
+  --ease-pop: cubic-bezier(.34, 1.45, .64, 1);
 }
+
+/* Roles tipográficos del sitio público (docs/design-system.md). */
+@utility text-display { font-size: clamp(2.75rem, 7vw, 7rem); line-height: .95; letter-spacing: -0.02em; text-wrap: balance; }
+@utility text-h2 { font-size: clamp(2rem, 4.5vw, 4rem); line-height: 1; letter-spacing: -0.02em; text-wrap: balance; }
+@utility text-h3 { font-size: clamp(1.5rem, 1.25rem + 1vw, 2.25rem); line-height: 1.1; text-wrap: balance; }
+@utility text-body { font-size: 1.0625rem; line-height: 1.6; text-wrap: pretty; }
+@utility text-cta { font-size: 1.0625rem; }
+@utility text-label { font-size: .8125rem; line-height: 1.2; }
 
 html { color-scheme: light; }
 html.dark { color-scheme: dark; }
@@ -97,4 +109,11 @@ h1, h2, h3, h4, .font-display, button, nav { font-family: var(--font-display); }
 @keyframes rosi-float { 0%,100% { transform: translateY(0) rotate(var(--r,6deg)); } 50% { transform: translateY(-14px) rotate(calc(var(--r,6deg) + 2deg)); } }
 .float { animation: rosi-float 6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .rise, .float { animation: none; } }
+/* Titular dividido por letras: oculto hasta que GSAP lo parte; si el JS falla se muestra solo a los 1.6 s. */
+@keyframes rosi-show { to { opacity: 1; } }
+.split-pending { opacity: 0; animation: rosi-show 0s linear 1.6s forwards; }
+@media (prefers-reduced-motion: reduce) { .split-pending { opacity: 1; animation: none; } }
 
+
+/* Máscaras de SplitText: aire vertical para que no recorten acentos ni colas de letras. */
+.sh-char-mask, .sh-word-mask { padding-block: .14em; margin-block: -.14em; }

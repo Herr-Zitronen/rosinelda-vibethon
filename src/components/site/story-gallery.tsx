@@ -132,7 +132,7 @@ export function StoryGallery({ products, settings }: { products: PublicProduct[]
             <div
               key={i}
               role="listitem"
-              className="w-[min(78vw,420px)] shrink-0 snap-start overflow-hidden rounded-[28px] bg-surface shadow-[0_30px_50px_-30px_rgba(61,32,8,.5)] dark:bg-surface"
+              className="w-[min(78vw,420px)] shrink-0 snap-start overflow-hidden rounded-[28px] bg-surface-2"
             >
               <div className="relative aspect-[4/3] overflow-hidden bg-beige/40">
                 {p ? <ProductVisual src={p.imagenUrl} alt="" seed={p.id} sizes="(min-width:861px) 420px, 78vw" /> : <ProductVisual src={null} alt="" seed={i} sizes="420px" />}

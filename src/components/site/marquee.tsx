@@ -6,18 +6,19 @@ import { useGSAP } from "@gsap/react";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const WORDS = ["helados artesanales", "frutas de la sierra", "café de altura", "desde 1988", "Ibarra"];
-
 const CSS = `
 @keyframes rosi-marquee{to{transform:translateX(-50%)}}
 .rosi-marquee-track{animation:rosi-marquee 28s linear infinite;will-change:transform}
 @media (prefers-reduced-motion:reduce){.rosi-marquee-track{animation-play-state:paused}}
 `;
 
-/** Banda marrón con texto infinito; acelera un poco con la velocidad del scroll. */
-export function Marquee() {
+/** Banda marrón con palabras que alternan contorno y relleno, separadas por ✱; acelera con la velocidad del scroll. */
+export function Marquee({ words }: { words: string[] }) {
   const root = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
+  const base = words.slice(0, 10);
+  // Cantidad par: el contorno y el relleno siguen alternando al cerrar el bucle.
+  const list = base.length % 2 ? [...base, ...base] : base;
 
   useGSAP(
     () => {
@@ -48,19 +49,19 @@ export function Marquee() {
       });
       return () => mm.revert();
     },
-    { scope: root },
+    { scope: root, dependencies: [list.length] },
   );
 
-  const items = [...WORDS, ...WORDS];
+  if (list.length === 0) return null;
   return (
     <div ref={root} aria-hidden="true" className="overflow-hidden whitespace-nowrap bg-brown py-[22px] text-yellow">
       <style>{CSS}</style>
-      <div ref={track} className="rosi-marquee-track flex w-max font-display text-[clamp(28px,5vw,56px)] leading-tight">
+      <div ref={track} className="rosi-marquee-track flex w-max font-display text-h2 uppercase">
         {[0, 1].map((half) =>
-          items.slice(half * WORDS.length, (half + 1) * WORDS.length).map((w, i) => (
+          list.map((w, i) => (
             <span key={`${half}-${i}`} className="flex items-center pr-[clamp(24px,3vw,40px)]">
-              {w}
-              <span className="ml-[clamp(24px,3vw,40px)] text-[.6em] text-sky">✦</span>
+              <span className={i % 2 ? "text-transparent [-webkit-text-stroke:2px_currentColor]" : undefined}>{w}</span>
+              <span className="ml-[clamp(24px,3vw,40px)] text-[.6em] text-sky">✱</span>
             </span>
           )),
         )}

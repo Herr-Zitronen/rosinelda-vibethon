@@ -102,7 +102,7 @@ export function SiteHeader({
               aria-expanded={mounted && !closing}
               aria-haspopup="dialog"
               aria-controls="menu-overlay"
-              className="press inline-flex min-h-12 items-center gap-2.5 rounded-full bg-brown px-5 font-display text-[17px] leading-none text-[#FFF4E0] ring-2 ring-[#FFF4E0]/60 transition hover:bg-brown-light"
+              className="press inline-flex min-h-12 items-center gap-2.5 rounded-full bg-brown px-5 font-display text-cta leading-none text-[#FFF4E0] ring-2 ring-[#FFF4E0]/60 transition hover:bg-brown-light"
             >
               Menú
               <MenuIcon className="size-5" strokeWidth={1.75} aria-hidden />
@@ -120,7 +120,7 @@ export function SiteHeader({
                 key={href}
                 href={href}
                 aria-current={on ? "page" : undefined}
-                className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full font-display text-[11.5px] leading-none transition-colors ${on ? "bg-white/10 text-yellow" : "text-[#FFF4E0]/85 hover:text-white"}`}
+                className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full font-display text-label transition-colors ${on ? "bg-white/10 text-yellow" : "text-[#FFF4E0]/85 hover:text-white"}`}
               >
                 <Icon className="size-5" strokeWidth={1.75} aria-hidden />
                 {label}
@@ -249,7 +249,7 @@ function MenuOverlay({
           ref={closeBtn}
           type="button"
           onClick={onClose}
-          className="press inline-flex min-h-12 items-center gap-2.5 rounded-full bg-[#FFF4E0] px-5 font-display text-[17px] leading-none text-brown transition hover:bg-white"
+          className="press inline-flex min-h-12 items-center gap-2.5 rounded-full bg-[#FFF4E0] px-5 font-display text-cta leading-none text-brown transition hover:bg-white"
         >
           Cerrar
           <X className="size-5" strokeWidth={1.75} aria-hidden />

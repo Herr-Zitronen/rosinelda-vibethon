@@ -16,10 +16,10 @@ export default function NotFound() {
             <Image src={art["cutout-copa-payaso"]} alt="" fill priority sizes="340px" className="object-contain" />
           </div>
         </div>
-        <h1 className="mt-6 font-display text-[clamp(1.75rem,4vw,3rem)] leading-tight">
+        <h1 className="mt-6 font-display text-h2">
           <span className="sr-only">Error 404. </span>Se nos derritió esta página.
         </h1>
-        <p className="mt-3 max-w-[40ch] text-lg">No encontramos lo que buscabas, pero el helado sigue en su punto.</p>
+        <p className="mt-3 max-w-[40ch] text-body">No encontramos lo que buscabas, pero el helado sigue en su punto.</p>
         <ButtonLink href="/" className="mt-8" color="#7DCBE3" label="Inicio">Volver al inicio</ButtonLink>
       </div>
     </main>

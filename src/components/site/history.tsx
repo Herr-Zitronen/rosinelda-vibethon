@@ -22,7 +22,7 @@ export function History({ nombre, direccion, photos }: { nombre: string; direcci
         <div className="grid grid-cols-2 gap-4" aria-label="Galería">
           {photos.slice(0, 4).map((p, i) => (
             <Reveal key={p.src} delay={i * 0.1} className={i % 2 ? "mt-8" : ""}>
-              <div className={`relative aspect-[4/5] overflow-hidden rounded-3xl border-[6px] border-white shadow-xl transition hover:rotate-0 dark:border-surface ${tilt[i]}`}>
+              <div className={`relative aspect-[4/5] overflow-hidden rounded-3xl border-[6px] border-white dark:border-surface ${tilt[i]}`}>
                 <Image src={p.src} alt={p.alt} fill sizes="(min-width:1024px) 280px, 45vw" className="object-cover" />
               </div>
             </Reveal>

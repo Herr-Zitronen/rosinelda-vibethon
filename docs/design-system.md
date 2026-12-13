@@ -24,6 +24,7 @@ Reglas de detalle (botones, etiquetas, espaciado, copy): [`docs/ui-rules.md`](ui
 La transición entre páginas (goteo) usa el color de la página destino.
 
 ## Tipografía
+- Roles en `globals.css`: `text-display`, `text-h2`, `text-h3`, `text-body`, `text-cta` y `text-label`. No se usan tamaños arbitrarios (`text-[Npx]`) en el sitio; si falta un rol, se agrega aquí y en `globals.css`.
 - Display: `clamp(2.75rem, 7vw, 7rem)`, interlineado .95 y tracking -0.02em. Lleva `text-balance`.
 - H2: `clamp(2rem, 4.5vw, 4rem)`. H3: 1.5–2.25rem.
 - Cuerpo: 17–18px con interlineado 1.6 y un máximo de 65ch. Ningún texto baja de 13px.
@@ -42,6 +43,13 @@ La transición entre páginas (goteo) usa el color de la página destino.
 - Con `prefers-reduced-motion` se muestran los estados finales, sin pin, sin entrada y sin cortina.
 - **Entrada (portada):** solo en la primera visita de la sesión (`HeroIntroGate` + `sessionStorage`). La bola del cono se llena, «ROSINELDA» crece hasta su lugar y queda detrás de la copa. Si el JS falla, se retira sola a los 6 s.
 - **Cortina de goteo:** cubre en unos 0,6 s, navega y revela en unos 0,7 s. Atrás y adelante del navegador no se animan.
+
+- Tokens: `src/components/site/motion/tokens.ts` (`EASE`, `GSAP_EASE` y `DUR`) y sus equivalentes CSS (`ease-out-expo`, `ease-out-soft` y `ease-pop`). Ninguna curva ni duración se escribe a mano.
+- Títulos de página: `SplitHeading` (SplitText con máscara, por letra en escritorio y por palabra en el celular).
+
+## Productos
+- `ProductTile`: sin marco de tarjeta, con una esquina de 40px que rota según la posición. Al pasar el mouse, un disco amarillo crece detrás y la imagen sube; la caja no se mueve. Todo el tile es un solo enlace.
+- `Sticker`: etiqueta rotada, máximo una por tarjeta y solo si el dato existe (`destacado`, `etiqueta` de la promoción).
 
 ## Navegación
 - En escritorio, el logo, el tema, «Pedir» (B1) y «Menú», que abre un overlay rojo a pantalla completa en círculo desde el botón. Los enlaces ruedan al hacer hover.
