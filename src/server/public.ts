@@ -10,6 +10,7 @@ export type PublicProduct = {
   descripcion: string;
   precioCents: number;
   imagenUrl: string | null;
+  imagenRecorteUrl: string | null;
   destacado: boolean;
 };
 export type PublicCategory = {
@@ -29,6 +30,7 @@ export type PublicPromotion = {
 export type PublicData = {
   categories: PublicCategory[];
   featured: PublicProduct[];
+  flavors: PublicProduct[];
   promotions: PublicPromotion[];
   settings: Record<string, string>;
   ivaRateBp: number;
@@ -46,6 +48,7 @@ export async function getPublicData(db: DB): Promise<PublicData> {
         descripcion: products.descripcion,
         precioCents: products.precioCents,
         imagenUrl: products.imagenUrl,
+        imagenRecorteUrl: products.imagenRecorteUrl,
         destacado: products.destacado,
       })
       .from(products)
@@ -73,6 +76,11 @@ export async function getPublicData(db: DB): Promise<PublicData> {
   return {
     categories: result,
     featured: result.flatMap((c) => c.products).filter((p) => p.destacado),
+    // Los sabores de color intenso abren la escena: el goteo celeste de la portada contrasta sobre ellos.
+    flavors: result
+      .filter((c) => c.tipo === "sabor")
+      .flatMap((c) => c.products)
+      .sort((a, b) => flavorRank(a.nombre) - flavorRank(b.nombre)),
     promotions: promos.map((p) => ({
       id: p.id,
       titulo: p.titulo,
@@ -83,4 +91,11 @@ export async function getPublicData(db: DB): Promise<PublicData> {
     settings,
     ivaRateBp,
   };
+}
+
+const FLAVOR_ORDER = ["mora", "maracuy", "chocolate", "coco", "fresa", "naranjilla", "ron", "vainilla"];
+function flavorRank(nombre: string): number {
+  const n = nombre.toLowerCase();
+  const i = FLAVOR_ORDER.findIndex((k) => n.includes(k));
+  return i === -1 ? FLAVOR_ORDER.length : i;
 }

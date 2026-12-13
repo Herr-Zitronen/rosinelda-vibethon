@@ -1,0 +1,70 @@
+"use client";
+import { useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+const WORDS = ["helados artesanales", "frutas de la sierra", "café de altura", "desde 1988", "Ibarra"];
+
+const CSS = `
+@keyframes rosi-marquee{to{transform:translateX(-50%)}}
+.rosi-marquee-track{animation:rosi-marquee 28s linear infinite;will-change:transform}
+@media (prefers-reduced-motion:reduce){.rosi-marquee-track{animation-play-state:paused}}
+`;
+
+/** Banda marrón con texto infinito; acelera un poco con la velocidad del scroll. */
+export function Marquee() {
+  const root = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const anim = track.current?.getAnimations()[0];
+        if (!anim) return;
+        let rate = 1;
+        let target = 1;
+        const st = ScrollTrigger.create({
+          start: 0,
+          end: "max",
+          onUpdate: (self) => {
+            target = 1 + Math.min(Math.abs(self.getVelocity()) / 500, 5);
+          },
+        });
+        const tick = () => {
+          target += (1 - target) * 0.04;
+          rate += (target - rate) * 0.1;
+          anim.playbackRate = rate;
+        };
+        gsap.ticker.add(tick);
+        return () => {
+          gsap.ticker.remove(tick);
+          st.kill();
+          anim.playbackRate = 1;
+        };
+      });
+      return () => mm.revert();
+    },
+    { scope: root },
+  );
+
+  const items = [...WORDS, ...WORDS];
+  return (
+    <div ref={root} aria-hidden="true" className="overflow-hidden whitespace-nowrap bg-brown py-[22px] text-yellow">
+      <style>{CSS}</style>
+      <div ref={track} className="rosi-marquee-track flex w-max font-display text-[clamp(28px,5vw,56px)] leading-tight">
+        {[0, 1].map((half) =>
+          items.slice(half * WORDS.length, (half + 1) * WORDS.length).map((w, i) => (
+            <span key={`${half}-${i}`} className="flex items-center pr-[clamp(24px,3vw,40px)]">
+              {w}
+              <span className="ml-[clamp(24px,3vw,40px)] text-[.6em] text-sky">✦</span>
+            </span>
+          )),
+        )}
+      </div>
+    </div>
+  );
+}

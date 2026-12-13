@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/cn";
 import type { PublicCategory } from "@/server/public";
 import { priceLabel } from "./price";
+import Image from "next/image";
+import { cutoutOf } from "./kit";
 import { ProductVisual } from "./product-visual";
 import { SectionHeading } from "./reveal";
 
@@ -53,10 +55,16 @@ export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; 
               className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
             >
               {cat.products.map((p) => (
-                <li key={p.id} className="group flex flex-col overflow-hidden rounded-card border border-border bg-surface shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+                <li key={p.id} className="group flex flex-col overflow-hidden rounded-[28px] border border-border bg-surface shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
                   <div className="relative aspect-[4/3] overflow-hidden">
-                    <ProductVisual src={p.imagenUrl} alt={p.nombre} seed={p.id} sizes="(min-width:1024px) 360px, (min-width:640px) 45vw, 100vw" />
-                    <span className="absolute bottom-3 right-3 rounded-full bg-yellow px-3 py-1 font-display text-lg text-brown shadow">
+                    {cutoutOf(p) ? (
+                      <div className="absolute inset-0 bg-beige/40 p-4 dark:bg-yellow/10">
+                        <Image src={cutoutOf(p)!} alt={p.nombre} fill sizes="(min-width:1024px) 360px, (min-width:640px) 45vw, 100vw" className="object-contain p-3 drop-shadow-[0_12px_12px_rgba(61,32,8,.25)]" />
+                      </div>
+                    ) : (
+                      <ProductVisual src={p.imagenUrl} alt={p.nombre} seed={p.id} sizes="(min-width:1024px) 360px, (min-width:640px) 45vw, 100vw" />
+                    )}
+                    <span className="absolute bottom-3 right-3 rounded-full bg-yellow px-3 py-1 font-display text-lg tabular-nums text-brown shadow">
                       {priceLabel(p.precioCents, ivaRateBp)}
                     </span>
                   </div>

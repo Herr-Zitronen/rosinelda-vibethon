@@ -20,7 +20,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       onClick={toggle}
       aria-label={dark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
       aria-pressed={dark}
-      className={cn("relative grid size-11 place-items-center rounded-full border border-border bg-surface text-fg transition hover:bg-surface-2", className)}
+      className={cn("press relative grid size-11 place-items-center rounded-full border transition", className ?? "border-border bg-surface text-fg hover:bg-surface-2")}
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.span key={dark ? "moon" : "sun"} initial={{ rotate: -90, scale: 0, opacity: 0 }} animate={{ rotate: 0, scale: 1, opacity: 1 }} exit={{ rotate: 90, scale: 0, opacity: 0 }} transition={{ type: "spring", stiffness: 300, damping: 20 }}>
