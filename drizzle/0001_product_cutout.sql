@@ -1,0 +1,1 @@
+ALTER TABLE `products` ADD `imagen_recorte_url` text;

@@ -15,6 +15,7 @@ const patchSchema = z.object({
   categoryId: z.number().int().positive().optional(),
   precioCents: z.number().int().min(0).max(10_000_000).optional(),
   imagenUrl: urlOrNull.optional(),
+  imagenRecorteUrl: urlOrNull.optional(),
   activo: z.boolean().optional(),
   destacado: z.boolean().optional(),
   recipe: recipeSchema.optional(),

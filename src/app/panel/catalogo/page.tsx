@@ -24,6 +24,7 @@ export default async function CatalogoPage() {
     descripcion: p.descripcion,
     precioCents: p.precioCents,
     imagenUrl: p.imagenUrl,
+    imagenRecorteUrl: p.imagenRecorteUrl,
     activo: p.activo,
     destacado: p.destacado,
     recipe: rec.filter((r) => r.productId === p.id).map((r) => ({ insumoId: r.insumoId, cantidad: r.cantidad })),

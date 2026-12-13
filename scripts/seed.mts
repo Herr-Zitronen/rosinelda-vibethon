@@ -103,7 +103,7 @@ productos.push(
 
 const prodRows = await db.insert(s.products).values(productos.map((p) => ({
   categoryId: cat(p.cat), nombre: p.nombre, descripcion: p.desc, precioCents: p.precio,
-  imagenUrl: img[p.slug] ?? null, destacado: p.destacado ?? false, createdAt: now, updatedAt: now,
+  imagenUrl: img[p.slug] ?? null, imagenRecorteUrl: img["cutout-" + p.slug] ?? null, destacado: p.destacado ?? false, createdAt: now, updatedAt: now,
 }))).returning();
 const pid = (slug: string) => prodRows[productos.findIndex((p) => p.slug === slug)].id;
 await db.insert(s.recipeItems).values(productos.flatMap((p) => p.receta.map(([n, c]) => ({ productId: pid(p.slug), insumoId: I(n), cantidad: c }))));

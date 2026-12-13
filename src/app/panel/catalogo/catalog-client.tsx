@@ -9,13 +9,13 @@ import { api, btnGhost, btnPrimary, centsToDollars, dollarsToCents, ErrorNote, F
 
 export type ProductRow = {
   id: number; categoryId: number; nombre: string; descripcion: string; precioCents: number;
-  imagenUrl: string | null; activo: boolean; destacado: boolean; recipe: { insumoId: number; cantidad: number }[];
+  imagenUrl: string | null; imagenRecorteUrl: string | null; activo: boolean; destacado: boolean; recipe: { insumoId: number; cantidad: number }[];
 };
 type Cat = { id: number; nombre: string };
 type Ins = { id: number; nombre: string; unidad: string };
-type Draft = { nombre: string; descripcion: string; categoryId: string; precio: string; imagenUrl: string | null; activo: boolean; destacado: boolean; recipe: { insumoId: string; cantidad: string }[] };
+type Draft = { nombre: string; descripcion: string; categoryId: string; precio: string; imagenUrl: string | null; imagenRecorteUrl: string | null; activo: boolean; destacado: boolean; recipe: { insumoId: string; cantidad: string }[] };
 
-const emptyDraft = (cat: number | undefined): Draft => ({ nombre: "", descripcion: "", categoryId: String(cat ?? ""), precio: "", imagenUrl: null, activo: true, destacado: false, recipe: [] });
+const emptyDraft = (cat: number | undefined): Draft => ({ nombre: "", descripcion: "", categoryId: String(cat ?? ""), precio: "", imagenUrl: null, imagenRecorteUrl: null, activo: true, destacado: false, recipe: [] });
 
 export function CatalogClient({ products, categories, insumos, canEdit }: { products: ProductRow[]; categories: Cat[]; insumos: Ins[]; canEdit: boolean }) {
   const router = useRouter();
@@ -51,7 +51,7 @@ export function CatalogClient({ products, categories, insumos, canEdit }: { prod
   function openEdit(p: ProductRow) {
     setSheet({
       id: p.id,
-      draft: { nombre: p.nombre, descripcion: p.descripcion, categoryId: String(p.categoryId), precio: centsToDollars(p.precioCents), imagenUrl: p.imagenUrl, activo: p.activo, destacado: p.destacado, recipe: p.recipe.map((r) => ({ insumoId: String(r.insumoId), cantidad: String(r.cantidad) })) },
+      draft: { nombre: p.nombre, descripcion: p.descripcion, categoryId: String(p.categoryId), precio: centsToDollars(p.precioCents), imagenUrl: p.imagenUrl, imagenRecorteUrl: p.imagenRecorteUrl, activo: p.activo, destacado: p.destacado, recipe: p.recipe.map((r) => ({ insumoId: String(r.insumoId), cantidad: String(r.cantidad) })) },
     });
   }
 
@@ -164,7 +164,7 @@ function ProductSheet({ id, initial, categories, insumos, onClose, onSaved }: { 
     if (new Set(recipe.map((r) => r.insumoId)).size !== recipe.length) return setErr("Hay insumos repetidos en la receta");
     setSaving(true);
     try {
-      const body = { nombre: d.nombre.trim(), descripcion: d.descripcion.trim(), categoryId: Number(d.categoryId), precioCents, imagenUrl: d.imagenUrl, activo: d.activo, destacado: d.destacado, recipe };
+      const body = { nombre: d.nombre.trim(), descripcion: d.descripcion.trim(), categoryId: Number(d.categoryId), precioCents, imagenUrl: d.imagenUrl, imagenRecorteUrl: d.imagenRecorteUrl, activo: d.activo, destacado: d.destacado, recipe };
       await api(id ? `/api/products/${id}` : "/api/products", id ? "PATCH" : "POST", body);
       onSaved();
     } catch (e2) {
@@ -191,6 +191,10 @@ function ProductSheet({ id, initial, categories, insumos, onClose, onSaved }: { 
         <div>
           <span className="mb-1 block text-sm font-semibold text-fg">Imagen</span>
           <ImageUpload id="p-img" value={d.imagenUrl} onChange={(u) => set("imagenUrl", u)} />
+        </div>
+        <div>
+          <span className="mb-1 block text-sm font-semibold text-fg">Imagen recortada (PNG/WebP sin fondo)</span>
+          <ImageUpload id="p-img-recorte" value={d.imagenRecorteUrl} onChange={(u) => set("imagenRecorteUrl", u)} />
         </div>
         <div className="flex flex-wrap gap-6">
           <div className="flex items-center gap-2"><Switch checked={d.activo} onChange={(v) => set("activo", v)} label="Activo" /><span className="text-sm font-semibold">Activo</span></div>

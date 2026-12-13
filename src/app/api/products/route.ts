@@ -31,6 +31,7 @@ const createSchema = z.object({
   categoryId: z.number().int().positive(),
   precioCents: z.number().int().min(0).max(10_000_000),
   imagenUrl: urlOrNull.optional(),
+  imagenRecorteUrl: urlOrNull.optional(),
   activo: z.boolean().default(true),
   destacado: z.boolean().default(false),
   recipe: recipeSchema.default([]),
@@ -52,7 +53,7 @@ export async function POST(req: Request) {
   const now = new Date();
   const [row] = await db
     .insert(products)
-    .values({ categoryId: d.categoryId, nombre: d.nombre, descripcion: d.descripcion, precioCents: d.precioCents, imagenUrl: d.imagenUrl ?? null, activo: d.activo, destacado: d.destacado, createdAt: now, updatedAt: now })
+    .values({ categoryId: d.categoryId, nombre: d.nombre, descripcion: d.descripcion, precioCents: d.precioCents, imagenUrl: d.imagenUrl ?? null, imagenRecorteUrl: d.imagenRecorteUrl ?? null, activo: d.activo, destacado: d.destacado, createdAt: now, updatedAt: now })
     .returning();
   if (d.recipe.length) {
     try {

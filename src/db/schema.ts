@@ -34,6 +34,7 @@ export const products = sqliteTable(
     descripcion: text("descripcion").notNull().default(""),
     precioCents: integer("precio_cents").notNull(),
     imagenUrl: text("imagen_url"),
+    imagenRecorteUrl: text("imagen_recorte_url"),
     activo: integer("activo", { mode: "boolean" }).notNull().default(true),
     destacado: integer("destacado", { mode: "boolean" }).notNull().default(false),
     createdAt: createdAt(),
