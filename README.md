@@ -32,6 +32,7 @@ Aplicación web para **La Rosinelda**, heladería, frutería y cafetería de Iba
 | Base de datos | **Turso** (libSQL) + **Drizzle ORM** | Esquema tipado, migraciones versionadas en `drizzle/` y `batch()` atómico para las ventas |
 | Imágenes | **Vercel Blob** | Fotos oficiales del Drive optimizadas a WebP con `sharp` (`scripts/prepare-images.mts`), más las subidas desde el panel |
 | UI | Tailwind CSS v4, framer-motion, lucide-react | Tokens de marca en `src/app/globals.css` y animaciones del Vibe Pack |
+| Motion del sitio | **GSAP + ScrollTrigger** y **Lenis** | Storytelling con scroll (secciones fijadas, scrub) y scroll suave; GSAP es gratuito desde la 3.13 y Lenis es MIT |
 | Validación | Zod | Toda entrada de la API se valida en el servidor |
 | Autenticación | JWT firmado (`jose`) en cookie httpOnly + bcrypt | Sin servicios externos; los roles se verifican en **cada** route handler y en el middleware |
 | Tests | Vitest sobre libSQL real (archivo temporal) | Los tests usan el mismo motor que Turso, no mocks |
@@ -48,6 +49,33 @@ La app no consume APIs externas: todos los datos salen de su propio backend. El 
   1. **Menú lateral animado** en el panel. Se colapsa con un resorte en escritorio y se abre como drawer arrastrable en el celular.
   2. **Modo oscuro** con transición animada, en toda la app.
   3. **Parallax** en la portada del sitio público.
+
+## Diseño y motion: "El Cono Eterno"
+
+El sitio público cuenta la historia de la heladería mientras se hace scroll. Todo el contenido de negocio (productos, precios, sabores, promociones, horarios) sale de la base de datos; solo el arte decorativo es estático.
+
+1. **Portada.** La Copa Rosinelda recortada flota sobre celeste. Al hacer scroll gira y se acerca, otras tres copas orbitan a distinta velocidad y el titular aparece línea por línea. Un divisor SVG que "gotea" da paso a la siguiente sección.
+2. **Sabores fijados.** La sección se queda fija y cada sabor de la base tiñe el fondo y la bola del cono con su color (mora rojo, maracuyá amarillo, coco celeste, chocolate marrón).
+3. **1988 → hoy.** Galería horizontal con la historia del local.
+4. **Favoritos.** Tarjetas con inclinación 3D que siguen al mouse, con el producto recortado y el precio con IVA.
+5. **Arma tu helado.** Las bolas elegidas caen con un resorte y se apilan en el cono, con el precio en vivo.
+6. **Marquesina**, promociones con revelado por `clip-path`, mapa y horarios, y un pie de página marrón con borde que gotea.
+
+Las fotos del producto se recortaron con un modelo de eliminación de fondo que corre en local (`scripts/cutout-images.mts`) y se guardan en Vercel Blob. Cada producto tiene un campo opcional `imagen_recorte_url` que se puede editar desde el catálogo.
+
+**Principios de motion**
+
+- Lenis + ScrollTrigger se encargan del scroll; framer-motion, del estado y el hover de los componentes. Cada librería tiene un solo trabajo.
+- Solo se animan `transform`, `opacity` y `clip-path`. Las entradas usan `cubic-bezier(.22,1,.36,1)` de 600 a 900 ms, y las microinteracciones de 150 a 250 ms.
+- Con `prefers-reduced-motion` se muestran los estados finales, sin secciones fijadas. En pantallas táctiles el scroll es nativo y se fijan menos secciones.
+
+**Escala tipográfica e iconos (Apple HIG)**
+
+- H1 `clamp(2.75rem,7vw,7rem)` con interlineado .95. El texto corrido va de 17 a 18 px con interlineado 1.6.
+- Los precios usan cifras tabulares.
+- Iconos de 20 px en línea y de 24 px en la navegación, con trazo 1.75. Las áreas táctiles miden al menos 44 px.
+
+**El panel** tiene transiciones entre páginas (fade de 200 ms). En el POS, el producto vuela al carrito, el contador rebota y el total se anima. Los estados vacíos son consistentes y el login tiene una composición de marca.
 
 ## Mapa de la base de datos
 
