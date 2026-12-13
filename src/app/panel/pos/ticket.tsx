@@ -46,6 +46,7 @@ export function Ticket({ sale, onNew }: { sale: SaleOk; onNew: () => void }) {
         <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.15, type: "spring", stiffness: 400, damping: 12 }} className="pop-ring mx-auto w-fit rounded-full text-green-600">
           <CheckCircle2 className="h-10 w-10" aria-hidden />
         </motion.div>
+        <p role="status" className="sr-only">Venta registrada. Turno {sale.turno}. Total {formatMoney(total)}.</p>
         <h2 id="ticket-title" className="mt-1 text-sm font-semibold text-fg-muted">
           Venta registrada
         </h2>
@@ -77,7 +78,7 @@ export function Ticket({ sale, onNew }: { sale: SaleOk; onNew: () => void }) {
             href={`/panel/facturas/${sale.invoiceId}`}
             className="flex h-12 items-center justify-center gap-2 rounded-xl border border-border font-semibold hover:bg-surface-2"
           >
-            <FileText className="h-5 w-5" aria-hidden /> Ver / imprimir factura
+            <FileText className="h-5 w-5" aria-hidden /> Ver o imprimir factura
           </Link>
           <button
             ref={btnRef}

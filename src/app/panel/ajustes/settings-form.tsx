@@ -21,6 +21,13 @@ const FIELDS: { key: string; label: string; textarea?: boolean }[] = [
   { key: "tiktok", label: "TikTok" },
 ];
 
+const ATTRS: Record<string, React.InputHTMLAttributes<HTMLInputElement>> = {
+  telefono: { type: "tel", inputMode: "tel", autoComplete: "off" },
+  whatsapp: { type: "tel", inputMode: "tel", autoComplete: "off" },
+  email: { type: "email", inputMode: "email", autoComplete: "off", spellCheck: false },
+  ruc: { inputMode: "numeric", autoComplete: "off" },
+};
+
 export function SettingsForm({ values, ivaPercent }: { values: Record<string, string>; ivaPercent: string }) {
   const router = useRouter();
   const toast = useToast();
@@ -55,7 +62,7 @@ export function SettingsForm({ values, ivaPercent }: { values: Record<string, st
       <section className="space-y-3 rounded-[20px] border border-border bg-surface p-5">
         <h2 className="font-bold text-fg">Impuestos</h2>
         <Field label="IVA (%)" htmlFor="s-iva" hint="Por defecto 15% (Ecuador). Se aplica a las nuevas ventas; las facturas emitidas no cambian.">
-          <input id="s-iva" inputMode="decimal" className={inputCls + " max-w-40"} value={iva} onChange={(e) => setIva(e.target.value)} />
+          <input id="s-iva" inputMode="decimal" autoComplete="off" className={inputCls + " max-w-40"} value={iva} onChange={(e) => setIva(e.target.value)} />
         </Field>
       </section>
       <section className="space-y-3 rounded-[20px] border border-border bg-surface p-5">
@@ -67,7 +74,7 @@ export function SettingsForm({ values, ivaPercent }: { values: Record<string, st
                 {f.textarea ? (
                   <textarea id={`s-${f.key}`} rows={3} maxLength={300} className={inputCls + " py-2"} value={v[f.key]} onChange={(e) => setV({ ...v, [f.key]: e.target.value })} />
                 ) : (
-                  <input id={`s-${f.key}`} maxLength={300} className={inputCls} value={v[f.key]} onChange={(e) => setV({ ...v, [f.key]: e.target.value })} />
+                  <input id={`s-${f.key}`} maxLength={300} {...ATTRS[f.key]} className={inputCls} value={v[f.key]} onChange={(e) => setV({ ...v, [f.key]: e.target.value })} />
                 )}
               </Field>
             </div>
@@ -75,7 +82,7 @@ export function SettingsForm({ values, ivaPercent }: { values: Record<string, st
         </div>
       </section>
       <ErrorNote message={err} />
-      <button type="submit" className={btnPrimary} disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}{busy ? "Guardando..." : "Guardar cambios"}</button>
+      <button type="submit" className={btnPrimary} disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}{busy ? "Guardando…" : "Guardar ajustes"}</button>
       {toast.node}
     </form>
   );

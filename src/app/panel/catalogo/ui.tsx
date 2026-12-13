@@ -49,7 +49,7 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
       className="inline-flex min-h-11 min-w-11 items-center justify-center disabled:opacity-60"
     >
       <span className={cn("relative h-6 w-11 rounded-full transition-colors", checked ? "bg-red" : "bg-beige")}>
-        <span className={cn("absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all", checked ? "left-[22px]" : "left-0.5")} />
+        <span className={cn("absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-[left]", checked ? "left-[22px]" : "left-0.5")} />
       </span>
     </button>
   );
@@ -88,7 +88,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
             <header className="flex items-center justify-between border-b border-border px-5 py-4">
               <h2 className="text-lg font-bold text-fg">{title}</h2>
               <button type="button" onClick={onClose} aria-label="Cerrar" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl hover:bg-surface-2">
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" aria-hidden />
               </button>
             </header>
             <div className="flex-1 overflow-y-auto p-5">{children}</div>
@@ -181,11 +181,11 @@ export function ImageUpload({ value, onChange, id }: { value: string | null; onC
         </div>
         <div className="space-y-2">
           <label htmlFor={id} className={cn(btnGhost, "cursor-pointer", busy && "pointer-events-none opacity-60")}>
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
-            {busy ? "Subiendo..." : value ? "Cambiar imagen" : "Subir imagen"}
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ImagePlus className="h-4 w-4" aria-hidden />}
+            {busy ? "Subiendo…" : value ? "Cambiar imagen" : "Subir imagen"}
           </label>
           <input id={id} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ""; }} />
-          {value && <button type="button" onClick={() => onChange(null)} className="block text-[13px] font-semibold text-red underline">Quitar imagen</button>}
+          {value && <button type="button" onClick={() => onChange(null)} className="inline-flex min-h-11 items-center text-[13px] font-semibold text-red underline">Quitar imagen</button>}
         </div>
       </div>
       <p className="text-[13px] text-fg-muted">JPG, PNG o WEBP, máx. 4 MB.</p>

@@ -75,7 +75,7 @@ export function CatalogClient({ products, categories, insumos, canEdit }: { prod
           <label htmlFor="cat-q" className="mb-1 block text-[13px] font-semibold text-fg-muted">Buscar</label>
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-muted" aria-hidden />
-            <input id="cat-q" className={cn(inputCls, "pl-9")} placeholder="Nombre del producto" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input id="cat-q" type="search" autoComplete="off" className={cn(inputCls, "pl-9")} placeholder="Nombre del producto" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
         </div>
         <div>
@@ -124,7 +124,7 @@ export function CatalogClient({ products, categories, insumos, canEdit }: { prod
                     <div className="flex items-center gap-1">
                       {busyId === p.id && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
                       <Switch checked={p.activo} disabled={busyId === p.id} label={p.activo ? `Desactivar ${p.nombre}` : `Activar ${p.nombre}`} onChange={(v) => quick(p, { activo: v })} />
-                      <button type="button" className="min-h-11 rounded-xl px-3 text-sm font-semibold text-red hover:bg-surface-2" onClick={() => openEdit(p)}>Editar</button>
+                      <button type="button" className="min-h-11 rounded-xl px-3 text-sm font-semibold text-red hover:bg-surface-2" onClick={() => openEdit(p)} aria-label={`Editar ${p.nombre}`}>Editar</button>
                     </div>
                   )}
                 </div>
@@ -186,7 +186,7 @@ function ProductSheet({ id, initial, categories, insumos, onClose, onSaved }: { 
             </select>
           </Field>
           <Field label="Precio (USD)" htmlFor="p-precio" hint="Ej. 3.50">
-            <input id="p-precio" inputMode="decimal" className={inputCls} value={d.precio} onChange={(e) => set("precio", e.target.value)} />
+            <input id="p-precio" inputMode="decimal" autoComplete="off" className={inputCls} value={d.precio} onChange={(e) => set("precio", e.target.value)} />
           </Field>
         </div>
         <div>
@@ -210,16 +210,16 @@ function ProductSheet({ id, initial, categories, insumos, onClose, onSaved }: { 
               <div className="min-w-0 flex-1">
                 <label htmlFor={`r-i-${i}`} className="mb-1 block text-[13px] font-semibold text-fg-muted">Insumo</label>
                 <select id={`r-i-${i}`} className={inputCls} value={r.insumoId} onChange={(e) => set("recipe", d.recipe.map((x, j) => (j === i ? { ...x, insumoId: e.target.value } : x)))}>
-                  <option value="">Selecciona...</option>
+                  <option value="">Selecciona un insumo…</option>
                   {insumos.map((n) => <option key={n.id} value={n.id}>{n.nombre}</option>)}
                 </select>
               </div>
               <div className="w-28">
                 <label htmlFor={`r-c-${i}`} className="mb-1 block text-[13px] font-semibold text-fg-muted">Cantidad{unit(r.insumoId) && ` (${unit(r.insumoId)})`}</label>
-                <input id={`r-c-${i}`} inputMode="numeric" className={inputCls} value={r.cantidad} onChange={(e) => set("recipe", d.recipe.map((x, j) => (j === i ? { ...x, cantidad: e.target.value } : x)))} />
+                <input id={`r-c-${i}`} inputMode="numeric" autoComplete="off" className={inputCls} value={r.cantidad} onChange={(e) => set("recipe", d.recipe.map((x, j) => (j === i ? { ...x, cantidad: e.target.value } : x)))} />
               </div>
               <button type="button" aria-label="Quitar fila de receta" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-red hover:bg-surface-2" onClick={() => set("recipe", d.recipe.filter((_, j) => j !== i))}>
-                <Trash2 className="h-4 w-4" />
+                <Trash2 className="h-4 w-4" aria-hidden />
               </button>
             </div>
           ))}
@@ -229,7 +229,7 @@ function ProductSheet({ id, initial, categories, insumos, onClose, onSaved }: { 
         <ErrorNote message={err} />
         <div className="flex justify-end gap-2 pt-2">
           <button type="button" className={btnGhost} onClick={onClose} disabled={saving}>Cancelar</button>
-          <button type="submit" className={btnPrimary} disabled={saving}>{saving && <Loader2 className="h-4 w-4 animate-spin" />}{saving ? "Guardando..." : "Guardar"}</button>
+          <button type="submit" className={btnPrimary} disabled={saving}>{saving && <Loader2 className="h-4 w-4 animate-spin" />}{saving ? "Guardando…" : "Guardar producto"}</button>
         </div>
       </form>
     </Sheet>

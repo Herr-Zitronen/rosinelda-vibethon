@@ -63,8 +63,8 @@ export function PromoClient({ promos, products }: { promos: Promo[]; products: P
                     <span className="text-[13px] font-semibold text-fg-muted">{p.activa ? "Activa" : "Inactiva"}</span>
                   </div>
                   <div className="flex">
-                    <button type="button" className="min-h-11 rounded-xl px-3 text-sm font-semibold text-red hover:bg-surface-2" onClick={() => setEdit(p)}>Editar</button>
-                    <button type="button" aria-label={`Eliminar ${p.titulo}`} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-red hover:bg-surface-2" onClick={() => setDel(p)}><Trash2 className="h-4 w-4" /></button>
+                    <button type="button" className="min-h-11 rounded-xl px-3 text-sm font-semibold text-red hover:bg-surface-2" onClick={() => setEdit(p)} aria-label={`Editar ${p.titulo}`}>Editar</button>
+                    <button type="button" aria-label={`Eliminar ${p.titulo}`} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-red hover:bg-surface-2" onClick={() => setDel(p)}><Trash2 className="h-4 w-4" aria-hidden /></button>
                   </div>
                 </div>
               </div>
@@ -121,13 +121,13 @@ function PromoSheet({ promo, products, onClose, onSaved }: { promo: Promo | null
               {products.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
             </select>
           </Field>
-          <Field label="Orden" htmlFor="pr-o"><input id="pr-o" inputMode="numeric" className={inputCls} value={orden} onChange={(e) => setOrden(e.target.value)} /></Field>
+          <Field label="Orden" htmlFor="pr-o"><input id="pr-o" inputMode="numeric" autoComplete="off" className={inputCls} value={orden} onChange={(e) => setOrden(e.target.value)} /></Field>
         </div>
         <div className="flex items-center gap-2"><Switch checked={activa} onChange={setActiva} label="Activa" /><span className="text-sm font-semibold">Activa</span></div>
         <ErrorNote message={err} />
         <div className="flex justify-end gap-2 pt-2">
           <button type="button" className={btnGhost} onClick={onClose} disabled={busy}>Cancelar</button>
-          <button type="submit" className={btnPrimary} disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}{busy ? "Guardando..." : "Guardar"}</button>
+          <button type="submit" className={btnPrimary} disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}{busy ? "Guardando…" : "Guardar promoción"}</button>
         </div>
       </form>
     </Sheet>
@@ -154,7 +154,7 @@ function DeleteDialog({ promo, onClose, onDeleted }: { promo: Promo; onClose: ()
       <ErrorNote message={err} />
       <div className="mt-3 flex justify-end gap-2">
         <button type="button" className={btnGhost} onClick={onClose} disabled={busy}>Cancelar</button>
-        <button type="button" className={btnPrimary} onClick={go} disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Eliminar</button>
+        <button type="button" className={btnPrimary} onClick={go} disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}Eliminar promoción</button>
       </div>
     </Dialog>
   );

@@ -61,7 +61,7 @@ export function Sidebar({ rol, nombre }: { rol: Role; nombre: string }) {
                 )}
               >
                 {active && (
-                  <motion.span layoutId="nav-active" className="absolute inset-0 rounded-xl bg-red shadow-lg shadow-black/20" transition={{ type: "spring", stiffness: 420, damping: 32 }} />
+                  <motion.span layoutId="nav-active" className="absolute inset-0 rounded-xl bg-red" transition={{ type: "spring", stiffness: 420, damping: 32 }} />
                 )}
                 <Icon className="relative size-6 shrink-0" aria-hidden />
                 {!compact && <span className="relative truncate">{item.label}</span>}
@@ -86,7 +86,7 @@ export function Sidebar({ rol, nombre }: { rol: Role; nombre: string }) {
       )}
       <div className={cn("flex items-center gap-2", compact ? "flex-col" : "px-2")}>
         <ThemeToggle className="border-white/20 bg-white/10 text-white hover:bg-white/20" />
-        <button onClick={logout} className="grid size-11 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Cerrar sesión" title="Cerrar sesión">
+        <button type="button" onClick={logout} className="grid size-11 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Cerrar sesión" title="Cerrar sesión">
           <LogOut className="size-5" aria-hidden />
         </button>
       </div>
@@ -97,7 +97,7 @@ export function Sidebar({ rol, nombre }: { rol: Role; nombre: string }) {
     <>
       {/* Barra superior móvil */}
       <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-brown px-4 text-white lg:hidden">
-        <button onClick={() => setOpen(true)} className="grid size-11 place-items-center rounded-full hover:bg-white/10" aria-label="Abrir menú" aria-expanded={open}>
+        <button type="button" onClick={() => setOpen(true)} className="grid size-11 place-items-center rounded-full hover:bg-white/10" aria-label="Abrir menú" aria-expanded={open}>
           <Menu className="size-6" aria-hidden />
         </button>
         <Image src="/brand/rosinelda-logo.svg" alt="La Rosinelda" width={44} height={46} className="rounded-full bg-white p-0.5" priority />
@@ -108,7 +108,7 @@ export function Sidebar({ rol, nombre }: { rol: Role; nombre: string }) {
       <AnimatePresence>
         {open && (
           <>
-            <motion.div className="no-print fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} />
+            <motion.div className="no-print fixed inset-0 z-40 bg-black/50 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} />
             <motion.aside
               role="dialog" aria-modal="true" aria-label="Menú principal"
               className="no-print fixed inset-y-0 left-0 z-50 flex w-72 flex-col gap-6 bg-brown p-5 lg:hidden"
@@ -118,7 +118,7 @@ export function Sidebar({ rol, nombre }: { rol: Role; nombre: string }) {
             >
               <div className="flex items-center justify-between">
                 <Image src="/brand/rosinelda-logo.svg" alt="La Rosinelda" width={64} height={66} className="rounded-full bg-white p-1" priority />
-                <button onClick={() => setOpen(false)} className="grid size-11 place-items-center rounded-full text-white hover:bg-white/10" aria-label="Cerrar menú"><X className="size-6" aria-hidden /></button>
+                <button type="button" onClick={() => setOpen(false)} className="grid size-11 place-items-center rounded-full text-white hover:bg-white/10" aria-label="Cerrar menú"><X className="size-6" aria-hidden /></button>
               </div>
               <nav aria-label="Secciones del panel">{nav(false)}</nav>
               {footer(false)}
@@ -136,7 +136,7 @@ export function Sidebar({ rol, nombre }: { rol: Role; nombre: string }) {
           <Link href="/panel/pos" aria-label="Inicio del panel" className="flex items-center gap-3">
             <Image src="/brand/rosinelda-logo.svg" alt="La Rosinelda" width={collapsed ? 48 : 60} height={collapsed ? 50 : 62} className="rounded-full bg-white p-1" priority />
           </Link>
-          <button onClick={toggleCollapsed} className="grid size-10 place-items-center rounded-full text-beige hover:bg-white/10 hover:text-white" aria-label={collapsed ? "Expandir menú" : "Contraer menú"}>
+          <button type="button" onClick={toggleCollapsed} className="grid size-11 place-items-center rounded-full text-beige hover:bg-white/10 hover:text-white" aria-label={collapsed ? "Expandir menú" : "Contraer menú"}>
             {collapsed ? <PanelLeftOpen className="size-5" aria-hidden /> : <PanelLeftClose className="size-5" aria-hidden />}
           </button>
         </div>

@@ -54,10 +54,10 @@ export function InvoiceView({ data, empresa, qr, canVoid }: { data: Data; empres
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <div className="no-print flex flex-wrap gap-2">
-        <button onClick={() => router.push("/panel/facturas")} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface px-4 font-semibold"><ArrowLeft className="size-4" aria-hidden />Volver</button>
-        <button onClick={() => window.print()} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brown px-4 font-semibold text-white"><Printer className="size-4" aria-hidden />Imprimir</button>
+        <button type="button" onClick={() => router.push("/panel/facturas")} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface px-4 font-semibold"><ArrowLeft className="size-4" aria-hidden />Volver a facturas</button>
+        <button type="button" onClick={() => window.print()} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brown px-4 font-semibold text-white"><Printer className="size-4" aria-hidden />Imprimir factura</button>
         {canVoid && !anulada && (
-          <button onClick={() => { setOpen(true); setErr(null); }} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-red px-4 font-semibold text-white"><Ban className="size-4" aria-hidden />Anular factura</button>
+          <button type="button" onClick={() => { setOpen(true); setErr(null); }} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-red px-4 font-semibold text-white"><Ban className="size-4" aria-hidden />Anular factura</button>
         )}
       </div>
       <div aria-live="polite" className="no-print">
@@ -83,7 +83,7 @@ export function InvoiceView({ data, empresa, qr, canVoid }: { data: Data; empres
             {empresa.telefono && <p className="text-sm">Tel: {empresa.telefono}</p>}
           </div>
           <div className="text-right">
-            <p className="text-[13px] uppercase text-brown-light">Factura</p>
+            <p className="text-[13px] text-brown-light">Factura</p>
             <p className="text-xl font-bold">{formatInvoiceNumber(data.numero)}</p>
             <p className="text-sm">{formatDateTime(data.createdAt)}</p>
           </div>
@@ -151,8 +151,8 @@ export function InvoiceView({ data, empresa, qr, canVoid }: { data: Data; empres
             </div>
             <div aria-live="polite">{err && <p role="alert" className="text-sm font-semibold text-red">{err}</p>}</div>
             <div className="flex justify-end gap-2">
-              <button onClick={() => setOpen(false)} disabled={busy} className="min-h-11 rounded-xl border border-border px-4 font-semibold">Cancelar</button>
-              <button onClick={anular} disabled={busy} className="min-h-11 rounded-xl bg-red px-4 font-semibold text-white disabled:opacity-60">{busy ? "Anulando…" : "Confirmar anulación"}</button>
+              <button type="button" onClick={() => setOpen(false)} disabled={busy} className="min-h-11 rounded-xl border border-border px-4 font-semibold">Cancelar</button>
+              <button type="button" onClick={anular} disabled={busy} className="min-h-11 rounded-xl bg-red px-4 font-semibold text-white disabled:opacity-60">{busy ? "Anulando…" : `Anular factura ${formatInvoiceNumber(data.numero)}`}</button>
             </div>
           </div>
         </div>

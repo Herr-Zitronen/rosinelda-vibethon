@@ -284,6 +284,7 @@ export function PosClient({
               return (
                 <button
                   key={c.id ?? "all"}
+                  type="button"
                   role="tab"
                   aria-selected={active}
                   onClick={() => setCatId(c.id)}
@@ -406,7 +407,7 @@ export function PosClient({
                 aria-label="Cerrar pedido"
                 className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface-2"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" aria-hidden />
               </button>
               {cartPanel("m")}
             </motion.div>
@@ -435,6 +436,7 @@ export function PosClient({
         </motion.div>
       ))}
 
+      <p className="sr-only" role="status" aria-live="polite">{itemCount > 0 ? `Pedido: ${itemCount} ${itemCount === 1 ? "artículo" : "artículos"}, total ${formatMoney(totals.totalCents)}` : ""}</p>
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex justify-center md:bottom-6">
         <AnimatePresence>
           {notice && (
@@ -501,7 +503,7 @@ function CartPanel(props: {
         <h2 data-cart-target className="flex items-center gap-2 font-display text-xl font-bold">Pedido <CountBadge n={props.itemCount} /></h2>
         {lines.length > 0 && (
           <button type="button" onClick={props.onClear} className="press h-11 px-2 text-[15px] font-semibold text-fg-muted underline">
-            Vaciar
+            Vaciar pedido
           </button>
         )}
       </div>
@@ -530,7 +532,7 @@ function CartPanel(props: {
                   aria-label={`Quitar una unidad de ${p.nombre}`}
                   className="press flex h-11 w-11 items-center justify-center rounded-xl border border-border hover:bg-surface-2"
                 >
-                  <Minus className="size-5" />
+                  <Minus className="size-5" aria-hidden />
                 </button>
                 <span className="w-8 text-center font-display text-lg font-bold tabular-nums" aria-live="polite">
                   {quantity}
@@ -541,7 +543,7 @@ function CartPanel(props: {
                   aria-label={`Agregar una unidad de ${p.nombre}`}
                   className="press flex h-11 w-11 items-center justify-center rounded-xl border border-border hover:bg-surface-2"
                 >
-                  <Plus className="size-5" />
+                  <Plus className="size-5" aria-hidden />
                 </button>
                 <button
                   type="button"
@@ -549,7 +551,7 @@ function CartPanel(props: {
                   aria-label={`Eliminar ${p.nombre} del pedido`}
                   className="ml-auto flex h-11 w-11 items-center justify-center rounded-lg text-red hover:bg-surface-2"
                 >
-                  <Trash2 className="h-5 w-5" />
+                  <Trash2 className="h-5 w-5" aria-hidden />
                 </button>
               </div>
             </li>
@@ -566,6 +568,7 @@ function CartPanel(props: {
                 key={m}
                 type="button"
                 aria-pressed={props.discMode === m}
+                aria-label={m === "percent" ? "Descuento en porcentaje" : "Descuento en dólares"}
                 onClick={() => {
                   props.setDiscMode(m);
                   props.setDiscText("");
@@ -582,6 +585,7 @@ function CartPanel(props: {
           <input
             id={`${idp}-disc`}
             inputMode="decimal"
+            autoComplete="off"
             value={props.discText}
             onChange={(e) => props.setDiscText(e.target.value)}
             placeholder={props.discMode === "percent" ? "0 a 100" : "0.00"}
@@ -618,6 +622,7 @@ function CartPanel(props: {
               <input
                 id={`${idp}-ced`}
                 inputMode="numeric"
+                autoComplete="off"
                 maxLength={13}
                 value={customer.identificacion}
                 onChange={(e) => setCustomer({ ...customer, identificacion: e.target.value.replace(/\D/g, "") })}
@@ -629,6 +634,7 @@ function CartPanel(props: {
               <input
                 id={`${idp}-nom`}
                 value={customer.nombre}
+                autoComplete="off"
                 maxLength={120}
                 onChange={(e) => setCustomer({ ...customer, nombre: e.target.value })}
                 className={inputCls}
@@ -639,6 +645,9 @@ function CartPanel(props: {
               <input
                 id={`${idp}-mail`}
                 type="email"
+                inputMode="email"
+                autoComplete="off"
+                spellCheck={false}
                 value={customer.email}
                 onChange={(e) => setCustomer({ ...customer, email: e.target.value })}
                 className={inputCls}

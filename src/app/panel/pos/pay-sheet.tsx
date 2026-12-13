@@ -146,7 +146,7 @@ export function PaySheet({
           aria-label="Cerrar cobro"
           className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface-2 disabled:opacity-40"
         >
-          <X className="h-5 w-5" />
+          <X className="h-5 w-5" aria-hidden />
         </button>
         <h2 id="pay-title" className="font-display text-2xl font-bold">
           Cobrar
@@ -185,6 +185,7 @@ export function PaySheet({
               <input
                 id="pay-recv"
                 inputMode="decimal"
+                autoComplete="off"
                 autoFocus
                 value={received}
                 onChange={(e) => setReceived(e.target.value)}
@@ -202,6 +203,7 @@ export function PaySheet({
                     key={b.l}
                     type="button"
                     onClick={() => setReceived((b.c / 100).toFixed(2))}
+                    aria-label={b.l === "Exacto" ? `Recibido exacto, ${formatMoney(b.c)}` : `Recibido ${formatMoney(b.c)}`}
                     className="h-12 rounded-lg border border-border font-semibold hover:bg-surface-2"
                   >
                     {b.l}
@@ -250,6 +252,7 @@ export function PaySheet({
               <input
                 id="pay-ref"
                 autoComplete="off"
+                spellCheck={false}
                 autoFocus
                 maxLength={20}
                 value={ref}

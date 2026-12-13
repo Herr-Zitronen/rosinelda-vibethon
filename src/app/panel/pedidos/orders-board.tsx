@@ -74,7 +74,7 @@ export function OrdersBoard() {
       <div aria-live="polite">
         {error && (
           <div role="alert" className="mb-4 rounded-xl border border-red/40 bg-red/10 p-3 font-semibold text-red">
-            {error} <button onClick={load} className="ml-2 min-h-11 underline">Reintentar</button>
+            {error} <button type="button" onClick={load} className="ml-2 min-h-11 underline">Reintentar carga</button>
           </div>
         )}
       </div>
@@ -85,7 +85,7 @@ export function OrdersBoard() {
         <>
           <div role="tablist" aria-label="Estado del pedido" className="mb-4 grid grid-cols-3 gap-2 md:hidden">
             {COLS.map((c) => (
-              <button key={c.key} role="tab" aria-selected={tab === c.key} onClick={() => setTab(c.key)}
+              <button key={c.key} type="button" role="tab" aria-selected={tab === c.key} onClick={() => setTab(c.key)}
                 className={cn("min-h-11 rounded-xl px-2 text-sm font-bold", tab === c.key ? c.head : "border border-border bg-surface")}>
                 {c.label} ({orders.filter((o) => o.estadoPedido === c.key).length})
               </button>
@@ -115,7 +115,7 @@ export function OrdersBoard() {
                               {o.items.map((i, k) => <li key={k}><span className="font-bold">{i.cantidad}×</span> {i.nombre}</li>)}
                             </ul>
                             {next && (
-                              <button onClick={() => move(o, next.to)} className="mt-3 min-h-11 w-full rounded-xl bg-red px-4 font-semibold text-white">{next.label}</button>
+                              <button type="button" onClick={() => move(o, next.to)} className="mt-3 min-h-11 w-full rounded-xl bg-red px-4 font-semibold text-white">{next.label}</button>
                             )}
                           </motion.li>
                         );

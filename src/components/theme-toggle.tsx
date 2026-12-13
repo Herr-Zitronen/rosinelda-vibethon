@@ -24,7 +24,7 @@ export function ThemeToggle({ className }: { className?: string }) {
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.span key={dark ? "moon" : "sun"} initial={{ rotate: -90, scale: 0, opacity: 0 }} animate={{ rotate: 0, scale: 1, opacity: 1 }} exit={{ rotate: 90, scale: 0, opacity: 0 }} transition={{ type: "spring", stiffness: 300, damping: 20 }}>
-          {dark ? <Moon className="size-5" aria-hidden /> : <Sun className="size-5 text-red" aria-hidden />}
+          {dark ? <Moon className="size-5" aria-hidden /> : <Sun className={cn("size-5", className ? "text-yellow" : "text-red")} aria-hidden />}
         </motion.span>
       </AnimatePresence>
     </button>

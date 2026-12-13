@@ -66,7 +66,7 @@ export function InvoicesClient() {
         <div className="relative flex-1">
           <label htmlFor="q" className="sr-only">Buscar facturas</label>
           <Search className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-fg-muted" aria-hidden />
-          <input id="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Número, cliente o identificación"
+          <input id="q" type="search" autoComplete="off" spellCheck={false} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Número, cliente o identificación"
             className="min-h-11 w-full rounded-xl border border-border bg-surface pl-10 pr-3" />
         </div>
         <div>
@@ -84,7 +84,7 @@ export function InvoicesClient() {
         {error && (
           <div role="alert" className="rounded-xl border border-red/40 bg-red/10 p-4 text-red">
             {error}{" "}
-            <button onClick={() => load()} className="min-h-11 font-semibold underline">Reintentar</button>
+            <button type="button" onClick={() => load()} className="min-h-11 font-semibold underline">Reintentar carga</button>
           </div>
         )}
       </div>
@@ -138,9 +138,9 @@ export function InvoicesClient() {
             ))}
           </ul>
           <nav className="mt-4 flex items-center justify-between" aria-label="Paginación">
-            <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="min-h-11 rounded-xl border border-border bg-surface px-4 disabled:opacity-40">Anterior</button>
+            <button type="button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="min-h-11 rounded-xl border border-border bg-surface px-4 disabled:opacity-40">Página anterior</button>
             <span className="text-sm text-fg-muted">Página {data.page} de {pages} · {data.total} facturas</span>
-            <button disabled={page >= pages} onClick={() => setPage((p) => p + 1)} className="min-h-11 rounded-xl border border-border bg-surface px-4 disabled:opacity-40">Siguiente</button>
+            <button type="button" disabled={page >= pages} onClick={() => setPage((p) => p + 1)} className="min-h-11 rounded-xl border border-border bg-surface px-4 disabled:opacity-40">Página siguiente</button>
           </nav>
         </div>
       ) : null}

@@ -200,7 +200,7 @@ function Helado({ data, isAdmin }: { data: Data; isAdmin: boolean }) {
               <Image src={h.imagenUrl} alt={h.nombre} width={160} height={160} className="size-32 shrink-0 rounded-[20px] object-cover sm:size-40" />
             )}
             <div>
-              <h2 className="text-sm font-bold uppercase tracking-wide">Helado del día</h2>
+              <h2 className="font-display text-lg font-bold">Helado del día</h2>
               <p className="font-display text-3xl font-bold">{h.nombre}</p>
               <p className="mt-1 font-semibold">{h.cantidad} {h.cantidad === 1 ? "unidad vendida" : "unidades vendidas"} en los últimos 7 días</p>
               <p className="mt-2 text-sm">Calculado con los sabores más vendidos de los últimos 7 días.</p>
@@ -208,7 +208,7 @@ function Helado({ data, isAdmin }: { data: Data; isAdmin: boolean }) {
           </>
         ) : (
           <div>
-            <h2 className="text-sm font-bold uppercase tracking-wide">Helado del día</h2>
+            <h2 className="font-display text-lg font-bold">Helado del día</h2>
             <p className="mt-1">Aún no hay ventas de sabores en los últimos 7 días para elegirlo.</p>
           </div>
         )}

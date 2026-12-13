@@ -59,7 +59,7 @@ export function InventoryClient({ insumos, canEdit }: { insumos: Insumo[]; canEd
       {tab === "stock" ? (
         <div className="overflow-x-auto rounded-[20px] border border-border bg-surface">
           <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="bg-surface-2 text-[13px] uppercase text-fg-muted">
+            <thead className="bg-surface-2 text-[13px] text-fg-muted">
               <tr>
                 <th className="p-3">Insumo</th><th className="p-3">Unidad</th><th className="p-3 text-right">Stock</th><th className="p-3 text-right">Mínimo</th><th className="p-3">Nivel</th><th className="p-3">Estado</th>
                 {canEdit && <th className="p-3"><span className="sr-only">Acciones</span></th>}
@@ -86,7 +86,7 @@ export function InventoryClient({ insumos, canEdit }: { insumos: Insumo[]; canEd
                           <span className="rounded-full bg-red px-2 py-0.5 text-[13px] font-bold text-white">Bajo</span>
                           <p className="mt-1 text-[13px] text-fg-muted">Sugerencia de reposición: {suggestion(i)} {i.unidad}</p>
                         </div>
-                      ) : <span className="rounded-full bg-sky px-2 py-0.5 text-[13px] font-bold text-brown">OK</span>}
+                      ) : <span className="rounded-full bg-sky px-2 py-0.5 text-[13px] font-bold text-brown">Suficiente</span>}
                     </td>
                     {canEdit && (
                       <td className="p-3">
@@ -158,7 +158,7 @@ function History({ insumos }: { insumos: Insumo[] }) {
       ) : (
         <div className="overflow-x-auto rounded-[20px] border border-border bg-surface">
           <table className="w-full min-w-[820px] text-left text-sm">
-            <thead className="bg-surface-2 text-[13px] uppercase text-fg-muted">
+            <thead className="bg-surface-2 text-[13px] text-fg-muted">
               <tr><th className="p-3">Fecha</th><th className="p-3">Insumo</th><th className="p-3">Tipo</th><th className="p-3 text-right">Cantidad</th><th className="p-3">Venta</th><th className="p-3">Usuario</th><th className="p-3">Nota</th></tr>
             </thead>
             <tbody>
@@ -168,7 +168,7 @@ function History({ insumos }: { insumos: Insumo[] }) {
                   <td className="p-3 font-semibold">{m.insumoNombre}</td>
                   <td className="p-3"><span className={cn("rounded-full px-2 py-0.5 text-[13px] font-bold", TIPO_CLS[m.tipo])}>{TIPO_LABEL[m.tipo]}</span></td>
                   <td className={cn("p-3 text-right tabular-nums font-semibold", m.cantidad < 0 ? "text-red" : "text-fg")}>{m.cantidad > 0 ? "+" : ""}{m.cantidad} {m.unidad}</td>
-                  <td className="p-3 font-mono text-[13px]">{m.saleId ? m.saleId.slice(0, 8) : "—"}</td>
+                  <td className="p-3 text-[13px]">{m.saleId ? m.saleId.slice(0, 8) : "—"}</td>
                   <td className="p-3">{m.userNombre ?? "—"}</td>
                   <td className="p-3 text-fg-muted">{m.nota ?? "—"}</td>
                 </tr>
@@ -236,22 +236,22 @@ function InsumoModal({ modal, onClose, onDone }: { modal: NonNullable<Modal>; on
           <>
             <p className="text-sm text-fg-muted">Stock actual: {modal.insumo.stock} {modal.insumo.unidad}</p>
             <Field label={modal.kind === "ingreso" ? `Cantidad a ingresar (${modal.insumo.unidad})` : `Cantidad (+ suma, - resta) (${modal.insumo.unidad})`} htmlFor="m-cant">
-              <input id="m-cant" inputMode="numeric" className={inputCls} value={cantidad} onChange={(e) => setCantidad(e.target.value)} autoFocus />
+              <input id="m-cant" inputMode="numeric" autoComplete="off" className={inputCls} value={cantidad} onChange={(e) => setCantidad(e.target.value)} autoFocus />
             </Field>
-            <Field label="Nota" htmlFor="m-nota"><input id="m-nota" className={inputCls} maxLength={200} value={nota} onChange={(e) => setNota(e.target.value)} /></Field>
+            <Field label="Nota" htmlFor="m-nota"><input id="m-nota" autoComplete="off" className={inputCls} maxLength={200} value={nota} onChange={(e) => setNota(e.target.value)} /></Field>
           </>
         ) : (
           <>
-            <Field label="Nombre" htmlFor="i-nombre"><input id="i-nombre" className={inputCls} maxLength={80} value={nombre} onChange={(e) => setNombre(e.target.value)} autoFocus /></Field>
+            <Field label="Nombre" htmlFor="i-nombre"><input id="i-nombre" autoComplete="off" className={inputCls} maxLength={80} value={nombre} onChange={(e) => setNombre(e.target.value)} autoFocus /></Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Unidad" htmlFor="i-unidad">
                 <select id="i-unidad" className={inputCls} value={unidad} onChange={(e) => setUnidad(e.target.value)}>
                   <option value="g">g (gramos)</option><option value="ml">ml (mililitros)</option><option value="u">u (unidades)</option>
                 </select>
               </Field>
-              <Field label="Stock mínimo" htmlFor="i-min"><input id="i-min" inputMode="numeric" className={inputCls} value={minimo} onChange={(e) => setMinimo(e.target.value)} /></Field>
-              <Field label="Costo unitario (USD)" htmlFor="i-costo"><input id="i-costo" inputMode="decimal" className={inputCls} value={costo} onChange={(e) => setCosto(e.target.value)} /></Field>
-              {modal.kind === "new" && <Field label="Stock inicial" htmlFor="i-stock"><input id="i-stock" inputMode="numeric" className={inputCls} value={stockIni} onChange={(e) => setStockIni(e.target.value)} /></Field>}
+              <Field label="Stock mínimo" htmlFor="i-min"><input id="i-min" inputMode="numeric" autoComplete="off" className={inputCls} value={minimo} onChange={(e) => setMinimo(e.target.value)} /></Field>
+              <Field label="Costo unitario (USD)" htmlFor="i-costo"><input id="i-costo" inputMode="decimal" autoComplete="off" className={inputCls} value={costo} onChange={(e) => setCosto(e.target.value)} /></Field>
+              {modal.kind === "new" && <Field label="Stock inicial" htmlFor="i-stock"><input id="i-stock" inputMode="numeric" autoComplete="off" className={inputCls} value={stockIni} onChange={(e) => setStockIni(e.target.value)} /></Field>}
             </div>
             {modal.kind === "edit" && <p className="text-[13px] text-fg-muted">Costo actual: {formatMoney(modal.insumo.costoCents)}. El stock solo cambia con ingresos o ajustes.</p>}
           </>
@@ -259,7 +259,7 @@ function InsumoModal({ modal, onClose, onDone }: { modal: NonNullable<Modal>; on
         <ErrorNote message={err} />
         <div className="flex justify-end gap-2 pt-2">
           <button type="button" className={btnGhost} onClick={onClose} disabled={busy}>Cancelar</button>
-          <button type="submit" className={btnPrimary} disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}{busy ? "Guardando..." : "Guardar"}</button>
+          <button type="submit" className={btnPrimary} disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}{busy ? "Guardando…" : "Guardar insumo"}</button>
         </div>
       </form>
     </Dialog>
