@@ -270,8 +270,10 @@ export function Builder({
                 </p>
                 {wa ? (
                   <a
-                    href={ready ? wa : undefined}
+                    href={wa}
                     aria-disabled={!ready}
+                    tabIndex={ready ? undefined : -1}
+                    onClick={(e) => { if (!ready) e.preventDefault(); }}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={cn("mt-3 flex min-h-12 items-center justify-center gap-2 rounded-full bg-red px-6 font-display text-lg text-white shadow-[0_10px_24px_-8px_rgba(187,31,52,.6)] transition active:scale-[.97]", ready ? "hover:brightness-110" : "pointer-events-none opacity-50")}

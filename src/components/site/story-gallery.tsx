@@ -129,7 +129,7 @@ export function StoryGallery({ products, settings }: { products: PublicProduct[]
         {hitos.map((h, i) => {
           const p = withPhoto.length ? withPhoto[i % withPhoto.length] : null;
           return (
-            <article
+            <div
               key={i}
               role="listitem"
               className="w-[min(78vw,420px)] shrink-0 snap-start overflow-hidden rounded-[28px] bg-surface shadow-[0_30px_50px_-30px_rgba(61,32,8,.5)] dark:bg-surface"
@@ -142,7 +142,7 @@ export function StoryGallery({ products, settings }: { products: PublicProduct[]
                 <h3 className="mt-2 font-display text-2xl leading-tight text-brown dark:text-fg">{h.titulo}</h3>
                 {h.texto && <p className="mt-2 text-base leading-relaxed text-fg-muted">{h.texto}</p>}
               </div>
-            </article>
+            </div>
           );
         })}
       </div>

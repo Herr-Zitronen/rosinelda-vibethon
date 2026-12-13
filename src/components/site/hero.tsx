@@ -54,6 +54,7 @@ function Cut({ p, sizes, priority, rounded }: { p: PublicProduct; sizes: string;
       fill
       sizes={sizes}
       priority={priority}
+      fetchPriority={priority ? "high" : undefined}
       className={circle ? "rounded-full object-cover" : "object-contain"}
     />
   );
@@ -109,7 +110,7 @@ export function Hero({
                 { x: (i: number) => ORBITS[i % 3].x, y: (i: number) => ORBITS[i % 3].y, rotate: (i: number) => ORBITS[i % 3].rot, opacity: 0, ...lazy },
                 0,
               )
-              .fromTo(q("#hero-titulo .split-line > span"), { yPercent: 0, opacity: 1 }, { yPercent: -40, opacity: 0, stagger: 0.05, ...lazy }, 0)
+              .fromTo(q("#hero-titulo .split-line"), { yPercent: 0, opacity: 1 }, { yPercent: -40, opacity: 0, stagger: 0.05, ...lazy }, 0)
               .fromTo(q("[data-fade]"), { opacity: 1, y: 0 }, { opacity: 0, y: -30, ...lazy }, 0);
             dots.forEach((el) => tl.fromTo(el, { yPercent: 0 }, { yPercent: Number(el.dataset.speed) * 200, ...lazy }, 0));
           } else {

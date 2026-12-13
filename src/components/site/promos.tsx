@@ -15,20 +15,21 @@ export function Promos({ items }: { items: PublicPromotion[] }) {
         <SectionTitle kicker="Aprovecha" title="Promociones" />
         <div className="mt-12 grid gap-6 md:grid-cols-3">
           {items.map((p, i) => (
-            <motion.article
+            <motion.div
               key={p.id}
-              initial={reduce ? false : { clipPath: "circle(0% at 50% 40%)" }}
-              whileInView={{ clipPath: "circle(100% at 50% 40%)" }}
+              initial={reduce ? false : "hidden"}
+              whileInView="show"
               viewport={{ once: true, margin: "-80px" }}
+            >
+            <motion.article
+              variants={{ hidden: { clipPath: "circle(0% at 50% 40%)" }, show: { clipPath: "circle(100% at 50% 40%)" } }}
               transition={{ duration: 1.1, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }}
               className="overflow-hidden rounded-[28px] bg-surface shadow-[0_24px_48px_-28px_rgba(61,32,8,.45)] ring-1 ring-border"
             >
               <div className="relative aspect-[16/10] overflow-hidden">
                 <motion.div
                   className="absolute inset-0"
-                  initial={reduce ? false : { scale: 1.18 }}
-                  whileInView={{ scale: 1 }}
-                  viewport={{ once: true, margin: "-80px" }}
+                  variants={{ hidden: { scale: 1.18 }, show: { scale: 1 } }}
                   transition={{ duration: 1.6, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }}
                 >
                   <ProductVisual src={p.imagenUrl} alt={p.titulo} seed={p.id + 1} sizes="(min-width:768px) 380px, 100vw" />
@@ -42,6 +43,7 @@ export function Promos({ items }: { items: PublicPromotion[] }) {
                 <p className="mt-2 text-[17px] leading-[1.6] text-fg-muted">{p.descripcion}</p>
               </div>
             </motion.article>
+            </motion.div>
           ))}
         </div>
       </div>
