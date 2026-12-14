@@ -57,7 +57,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           )}
           <p className="price-plate text-[clamp(1.75rem,3.4vw,2.75rem)]">{priceLabel(product.precioCents, data.ivaRateBp)}</p>
           {agotado ? (
-            <span aria-disabled="true" className="inline-flex min-h-12 cursor-not-allowed items-center border-2 border-brown px-6 py-3 font-display text-cta text-brown opacity-80">
+            <span aria-disabled="true" className="inline-flex min-h-12 cursor-not-allowed items-center border-2 border-ink px-6 py-3 font-display text-cta text-brown opacity-80">
               Vuelve pronto
             </span>
           ) : (

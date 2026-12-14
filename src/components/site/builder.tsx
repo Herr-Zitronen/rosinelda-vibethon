@@ -10,7 +10,7 @@ import { RollNumber } from "./order/roll-number";
 
 const MAX_FLAVORS = 3;
 const chip =
-  "inline-flex min-h-12 cursor-pointer items-center gap-2 border-2 border-brown px-4 text-left font-display text-base font-bold transition-colors duration-200 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-red";
+  "inline-flex min-h-12 cursor-pointer items-center gap-2 border-2 border-ink px-4 text-left font-display text-base font-bold transition-colors duration-200 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-red";
 const on = "text-white shadow-[3px_3px_0_var(--ink)]";
 const off = "text-brown hover:bg-beige/40";
 
@@ -62,7 +62,7 @@ function Chip({ selected, dimmed, onClick, children }: { selected: boolean; dimm
       onClick={press}
       className={cn(chip, "relative overflow-hidden bg-white", selected ? on : off, dimmed && "cursor-not-allowed opacity-45 hover:bg-white")}
     >
-      <span ref={ink} aria-hidden className="absolute inset-0 origin-left scale-x-0 bg-brown" />
+      <span ref={ink} aria-hidden className="absolute inset-0 origin-left scale-x-0 bg-ink" />
       <span className="relative z-[1] inline-flex items-center gap-2">{children}</span>
     </button>
   );

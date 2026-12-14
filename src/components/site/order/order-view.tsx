@@ -86,9 +86,9 @@ export function OrderView({
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_380px] lg:items-start">
       <div>
-        <div role="group" aria-label="Cómo pedir" className="mb-6 inline-flex border-2 border-brown">
+        <div role="group" aria-label="Cómo pedir" className="mb-6 inline-flex border-2 border-ink">
           {([["carta", "De la carta"], ["arma", "Arma tu helado"]] as const).map(([k, label]) => (
-            <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)} className={cn(seg, tab === k ? "bg-brown text-white" : "bg-white text-brown")}>{label}</button>
+            <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)} className={cn(seg, tab === k ? "bg-ink text-white" : "bg-white text-brown")}>{label}</button>
           ))}
         </div>
 
@@ -107,7 +107,7 @@ export function OrderView({
                   <div className="flex flex-1 items-end justify-between gap-3 p-3">
                     <div className="min-w-0">
                       <p className="font-display text-lg leading-tight text-brown">{p.nombre}</p>
-                      <p className="mt-2 inline-block border-2 border-brown bg-white px-2 py-0.5 font-display tabular-nums text-red shadow-[3px_3px_0_#61340E]">{priceLabel(p.precioCents, ivaRateBp)}</p>
+                      <p className="mt-2 inline-block border-2 border-ink bg-white px-2 py-0.5 font-display tabular-nums text-red shadow-[3px_3px_0_#2A1608]">{priceLabel(p.precioCents, ivaRateBp)}</p>
                       {p.agotado && <p className="text-sm text-fg-muted">Agotado por hoy</p>}
                     </div>
                     <AddToOrder id={p.id} nombre={p.nombre} priceCents={p.precioCents} disabled={p.agotado} />
@@ -142,7 +142,7 @@ export function OrderView({
                   <div className="min-w-0">
                     <p className="text-brown">{l.nombre}</p>
                     {l.detalle && <small className="block text-sm text-brown-light">{l.detalle}</small>}
-                    <div className="mt-1 inline-flex items-center border border-brown">
+                    <div className="mt-1 inline-flex items-center border border-ink">
                       <button type="button" aria-label={`Quitar uno de ${l.nombre}`} onClick={() => inc(l.key, -1)} className="size-8 text-brown">−</button>
                       <span className="min-w-6 text-center tabular-nums">{l.q}</span>
                       <button type="button" aria-label={`Sumar uno de ${l.nombre}`} onClick={() => inc(l.key, 1)} className="size-8 text-brown">+</button>

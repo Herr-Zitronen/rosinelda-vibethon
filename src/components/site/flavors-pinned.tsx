@@ -123,7 +123,7 @@ export function FlavorsPinned({ flavors, ivaRateBp }: { flavors: PublicProduct[]
       </div>
 
       {/* Móvil y "reducir movimiento": carrusel horizontal con snap */}
-      <div className="flex min-[861px]:motion-safe:hidden flex-col bg-brown py-10">
+      <div className="flex min-[861px]:motion-safe:hidden flex-col bg-ink py-10">
         <h2 className="sr-only">Nuestros sabores</h2>
         <ul
           tabIndex={0}

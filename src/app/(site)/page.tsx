@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Favorites } from "@/components/site/favorites";
-import { FlavorIndex } from "@/components/site/flavor-index";
+import { Marquee } from "@/components/site/marquee";
 import { Hero } from "@/components/site/hero";
 import { HeroIntroGate } from "@/components/site/hero-intro-gate";
 import { cutoutOf } from "@/components/site/cutout";
@@ -32,7 +32,7 @@ export default async function Home() {
       <Hero slogan={settings.slogan ?? ""} products={heroPool} ivaRateBp={ivaRateBp} />
       <Favorites items={featured} ivaRateBp={ivaRateBp} colors={favColors} />
       <Vitrina heladoDelDia={heladoProduct} flavors={flavors} horario={parseHorario(settings.horario)} fallbackCut={heroPool.map(cutoutOf).filter(Boolean)[1] ?? ctaCut} />
-      <FlavorIndex id="sabores" flavors={flavors} ivaRateBp={ivaRateBp} title="Nuestros sabores" />
+      <Marquee words={flavors.map((f) => f.nombre.replace(/^bolas?\s+de\s+/i, ""))} cutouts={heroPool.map(cutoutOf).filter((u): u is string => !!u).slice(0, 6)} />
       <Promos items={promotions} />
       <CtaOrder cut={ctaCut} lines={ticketLines} />
     </>

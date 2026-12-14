@@ -38,11 +38,12 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             Saltar al contenido
           </a>
           <SiteHeader nombre={nombre} settings={settings} previews={previews} />
-          <div id="page-shell" className="relative bg-bg">
-            <main id="contenido" tabIndex={-1} className="outline-none">
+          {/* Hoja blanca con esquinas inferiores redondeadas (excepción de marca solo aquí) sobre un pie sticky que se revela al final. */}
+          <div id="page-shell" className="relative bg-ink">
+            <main id="contenido" tabIndex={-1} className="relative z-10 rounded-b-[32px] bg-bg outline-none [overflow:clip] md:rounded-b-[64px]">
               {children}
             </main>
-            <SiteFooter settings={settings} links={NAV_LINKS} cutout={pool[1]?.src ?? pool[0]?.src ?? null} />
+            <SiteFooter settings={settings} links={NAV_LINKS} />
           </div>
         </TransitionProvider>
       </SmoothScroll>

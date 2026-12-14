@@ -91,7 +91,7 @@ El cuerpo de todas las páginas es blanco. El color de cada página o sabor solo
 - **Celular:** un dock inferior con Inicio, Menú, Pedido y Visítanos, más una barra superior con el logo, «Pedir» y «Menú».
 
 ## Secciones (Swiss)
-- **Índice de sabores (B2):** lista gigante sobre casi negro. Al pasar o tocar, la fila se llena con el color del sabor desde la izquierda, el nombre avanza 16px y aparece el precio. Sin elementos que sigan al cursor. Inactivos en blanco al 70% como mínimo.
+- **Índice de sabores (B2):** en /menu, lista gigante sobre casi negro. Al pasar o tocar, la fila se llena con el color del sabor desde la izquierda, el nombre avanza 16px y aparece el precio. Sin elementos que sigan al cursor. Inactivos en blanco al 70% como mínimo.
 - **Títulos (E1):** suben línea por línea detrás de una máscara, en todos los tamaños de pantalla (`SplitHeading`).
 - **Sin cifras ni año:** no hay contadores ni año de fundación, porque no hay un dato verificado.
 - **De grilla a detalle (E3):** el tile crece con Flip hasta una tarjeta dentro de la página (un dialog que devuelve el foco), y «Ver detalle» lleva a `/menu/[slug]`.
@@ -110,3 +110,8 @@ El cuerpo de todas las páginas es blanco. El color de cada página o sabor solo
 - `npm run e2e`: accesibilidad con axe y revisión responsive en 390, 820 y 1440.
 - `npm run lhci`: presupuesto de Lighthouse.
 - Antes de un PR de interfaz se revisa contra `docs/ui-rules.md`.
+
+## Cambios finales (13-dic noche)
+- Portada: la marquesina con velocidad (`marquee.tsx`) sobre celeste reemplaza el índice de sabores: dos filas opuestas, nombres rellenos y en contorno alternados, recortes entre nombres, inclinación por velocidad del scroll.
+- Acento oscuro principal: marrón casi negro `--ink #2A1608` en botones-placa, bloques y bordes de fichas; `#61340E` queda para texto.
+- Pie estilo hoja: `<main>` es una hoja blanca con esquinas inferiores redondeadas (única excepción a las esquinas rectas) que sube y revela el pie sticky en ink (solo desde md).

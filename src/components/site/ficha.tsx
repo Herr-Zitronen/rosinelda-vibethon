@@ -162,7 +162,7 @@ export function Ficha({
         </div>
         <span
           aria-hidden
-          className="grid size-12 shrink-0 place-items-center border-2 border-ink bg-white text-brown shadow-[3px_3px_0_#2A1608] transition-colors duration-200 group-hover:bg-brown group-hover:text-white"
+          className="grid size-12 shrink-0 place-items-center border-2 border-ink bg-white text-brown shadow-[3px_3px_0_#2A1608] transition-colors duration-200 group-hover:bg-ink group-hover:text-white"
         >
           <Icon className="size-6" />
         </span>

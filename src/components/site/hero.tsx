@@ -289,7 +289,7 @@ export function Hero({
                   href={`/menu/${slugify(p.nombre)}`}
                   color={COLORS.yellow}
                   label={p.nombre}
-                  className="flex min-h-14 items-center gap-3 border-2 border-brown bg-white py-1 pl-1 pr-4 text-brown transition-colors duration-200 hover:bg-beige focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-red"
+                  className="flex min-h-14 items-center gap-3 border-2 border-ink bg-white py-1 pl-1 pr-4 text-brown transition-colors duration-200 hover:bg-beige focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-red"
                 >
                   <span className="relative block size-12 shrink-0">
                     <Image src={cutOf(p)} alt="" fill sizes="48px" className="object-contain" />

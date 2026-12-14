@@ -126,14 +126,14 @@ h1, h2, h3, h4, .font-display, button, nav { font-family: var(--font-display); }
 
 /* Botón "Sello" (button.tsx): placa dura marrón que se levanta al hover, se hunde al presionar y mancha de café donde se toca. */
 @layer components {
-  .plate { position: relative; overflow: hidden; background: var(--brand-brown); color: #fff; border: 2px solid var(--brand-brown); box-shadow: 4px 4px 0 var(--brand-brown); transition: transform .2s cubic-bezier(.215,.61,.355,1), box-shadow .2s cubic-bezier(.215,.61,.355,1); }
-  .plate-sec { background: #fff; color: var(--brand-brown); }
+  .plate { position: relative; overflow: hidden; background: var(--color-ink, #2A1608); color: #fff; border: 2px solid var(--color-ink, #2A1608); box-shadow: 4px 4px 0 var(--color-ink, #2A1608); transition: transform .2s cubic-bezier(.215,.61,.355,1), box-shadow .2s cubic-bezier(.215,.61,.355,1); }
+  .plate-sec { background: #fff; color: var(--color-ink, #2A1608); }
   .plate > * { position: relative; z-index: 1; }
   .plate::before { content: ""; position: absolute; z-index: 0; left: var(--x, 50%); top: var(--y, 50%); width: 480px; height: 480px; margin: -240px 0 0 -240px; border-radius: 50%; background: var(--brand-brown-light); transform: scale(0); opacity: 0; pointer-events: none; }
   .plate-sec::before { background: var(--brand-beige); }
   .plate.ink::before { animation: plate-ink .6s cubic-bezier(.22,1,.36,1) forwards; }
-  .plate:hover:not(:disabled):not([aria-disabled="true"]), .plate:focus-visible { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--brand-brown); }
-  .plate:active:not(:disabled):not([aria-disabled="true"]) { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--brand-brown); transition-duration: .08s; }
+  .plate:hover:not(:disabled):not([aria-disabled="true"]), .plate:focus-visible { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--color-ink, #2A1608); }
+  .plate:active:not(:disabled):not([aria-disabled="true"]) { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--color-ink, #2A1608); transition-duration: .08s; }
   .plate:focus-visible { outline: 3px solid var(--brand-red); outline-offset: 4px; }
   .plate[aria-busy="true"] { cursor: progress; }
   .plate-arrow { transition: transform .25s cubic-bezier(.22,1,.36,1); }

@@ -1,6 +1,5 @@
 "use client";
 import { useMemo, type ReactNode } from "react";
-import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { parseHorario, openStatus } from "@/lib/open-hours";
 import { useOpenStatus } from "./live-strip";
@@ -33,21 +32,6 @@ export function FooterStatus({ horario }: { horario?: string }) {
       {st.open ? "Abierto ahora" : "Cerrado ahora"}
       <span className="font-normal text-white/80">· {st.label}</span>
     </p>
-  );
-}
-
-/** Recorte de producto que asoma sobre el borde superior y flota suavemente. */
-export function FooterCutout({ src }: { src: string }) {
-  const reduce = useReducedMotion();
-  return (
-    <motion.div
-      aria-hidden
-      className="pointer-events-none absolute right-[8%] top-0 z-10 w-[clamp(110px,16vw,220px)] -translate-y-[62%]"
-      animate={reduce ? undefined : { y: [0, -10, 0], rotate: [-3, 2, -3] }}
-      transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-    >
-      <Image src={src} alt="" width={440} height={440} sizes="220px" className="h-auto w-full drop-shadow-[0_10px_0_rgba(42,22,8,.35)]" />
-    </motion.div>
   );
 }
 

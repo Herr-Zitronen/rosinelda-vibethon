@@ -41,7 +41,7 @@ export default async function ComprobantePage({ params }: { params: Promise<{ to
     <div className="bg-bg px-4 py-12 sm:py-20">
       <article
         aria-label={`Comprobante ${formatInvoiceNumber(d.invoice.numero)}`}
-        className="mx-auto max-w-md border-2 border-brown bg-white p-6 text-brown shadow-[8px_8px_0_0_var(--color-brown)] sm:p-8"
+        className="mx-auto max-w-md border-2 border-ink bg-white p-6 text-brown shadow-[8px_8px_0_0_var(--color-brown)] sm:p-8"
       >
         <header className="flex items-start justify-between gap-4">
           <Image src="/brand/rosinelda-logo.svg" alt={st.nombre_local ?? "La Rosinelda"} width={64} height={67} style={{ height: "auto" }} />
@@ -66,7 +66,7 @@ export default async function ComprobantePage({ params }: { params: Promise<{ to
           </div>
         )}
 
-        <hr className="my-6 border-0 border-t-2 border-dotted border-brown" />
+        <hr className="my-6 border-0 border-t-2 border-dotted border-ink" />
 
         <ul className={anulada ? "space-y-3 opacity-70" : "space-y-3"}>
           {d.items.map((i) => (
@@ -81,7 +81,7 @@ export default async function ComprobantePage({ params }: { params: Promise<{ to
           ))}
         </ul>
 
-        <hr className="my-6 border-0 border-t-2 border-dotted border-brown" />
+        <hr className="my-6 border-0 border-t-2 border-dotted border-ink" />
 
         <dl className="space-y-2">
           <Row k="Subtotal" v={formatMoney(d.sale.subtotalCents)} />
@@ -90,7 +90,7 @@ export default async function ComprobantePage({ params }: { params: Promise<{ to
           <Row k="Total" v={formatMoney(d.sale.totalCents)} strong />
         </dl>
 
-        <hr className="my-6 border-0 border-t-2 border-dotted border-brown" />
+        <hr className="my-6 border-0 border-t-2 border-dotted border-ink" />
 
         <p className="text-body">
           Forma de pago: <strong>{METODO[d.invoice.metodoPago]}</strong>

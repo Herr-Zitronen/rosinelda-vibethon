@@ -25,7 +25,7 @@ export function SectionTitle({ title, label, meta, children, className }: { titl
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: DUR.enter, ease: EASE.expo }}
     >
-      <div className="flex items-baseline justify-between gap-4 border-t-2 border-brown min-h-3 pt-3 font-display text-label font-bold uppercase tracking-wide text-brown dark:border-fg dark:text-fg">
+      <div className="flex items-baseline justify-between gap-4 border-t-2 border-ink min-h-3 pt-3 font-display text-label font-bold uppercase tracking-wide text-brown dark:border-fg dark:text-fg">
         <span>{label}</span>
         {meta ? <span className="text-right tabular-nums">{meta}</span> : null}
       </div>

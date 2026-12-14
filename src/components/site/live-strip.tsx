@@ -20,7 +20,7 @@ export function LiveStrip({ range, initial, helado }: { range: OpenRange; initia
   return (
     <p
       aria-live="polite"
-      className="flex w-full items-stretch gap-x-4 overflow-hidden whitespace-nowrap border-y border-brown/25 bg-white pr-[max(4vw,16px)] text-label font-semibold text-brown"
+      className="flex w-full items-stretch gap-x-4 overflow-hidden whitespace-nowrap border-y border-ink/25 bg-white pr-[max(4vw,16px)] text-label font-semibold text-brown"
     >
       <span className={`flex shrink-0 items-center gap-2 px-[max(4vw,16px)] py-2 text-brown ${st.open ? "bg-sky" : "bg-beige"}`}>
         {st.open ? "Abierto ahora" : "Cerrado ahora"}

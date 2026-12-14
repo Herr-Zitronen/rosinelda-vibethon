@@ -130,7 +130,7 @@ export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; 
   return (
     <section id="menu" aria-label="Carta" className="scroll-mt-24 bg-bg pb-16 pt-4 sm:pb-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div role="group" aria-label="Categorías del menú" className="sticky top-[78px] z-10 -mx-4 mb-8 flex flex-wrap gap-2 bg-bg px-4 py-3 sm:mx-0 sm:px-0">
+        <div role="group" aria-label="Categorías del menú" className="relative z-10 mb-8 flex flex-wrap gap-2">
           {categories.map((c) => {
             const on = c.id === cat.id;
             return (
@@ -141,8 +141,8 @@ export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; 
                 aria-controls="menu-panel"
                 onClick={() => selectCategory(c.id)}
                 className={cn(
-                  "min-h-11 border-2 border-brown px-4 font-display text-[15px] font-bold uppercase tracking-wide transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-red",
-                  on ? "bg-brown text-white" : "bg-white text-brown hover:bg-beige/40",
+                  "min-h-11 border-2 border-ink px-4 font-display text-[15px] font-bold uppercase tracking-wide transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-red",
+                  on ? "bg-ink text-white" : "bg-white text-brown hover:bg-beige/40",
                 )}
               >
                 {c.nombre}
@@ -220,7 +220,7 @@ export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; 
               type="button"
               onClick={requestClose}
               aria-label="Cerrar"
-              className="absolute right-3 top-3 grid size-11 place-items-center bg-brown text-white hover:bg-brown-light focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-red"
+              className="absolute right-3 top-3 grid size-11 place-items-center bg-ink text-white hover:bg-ink-light focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-red"
             >
               <IconX className="size-5" />
             </button>
