@@ -28,7 +28,7 @@ export function SiteFooter({ settings, links: navLinks }: { settings: Record<str
   ].filter((s) => s.href);
 
   return (
-    <footer className="grain grain-dark relative md:sticky md:bottom-0 z-0 overflow-hidden bg-ink text-white">
+    <footer className="relative md:sticky md:bottom-0 z-0 overflow-hidden bg-ink text-white">
       <div className="mx-auto flex max-w-[1400px] flex-col gap-8 px-[clamp(16px,4vw,56px)] pb-8 pt-[clamp(72px,9vw,128px)]">
         <FooterCol index={0} className="flex flex-col items-start gap-5">
           <p className="max-w-[14ch] font-display text-[clamp(2.5rem,6vw,5.5rem)] leading-[.95]">Ven por una copa.</p>
