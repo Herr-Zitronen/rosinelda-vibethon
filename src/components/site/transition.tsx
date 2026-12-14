@@ -26,37 +26,15 @@ const TransitionCtx = createContext<Ctx | null>(null);
 
 CustomEase.create("tel-io", ".87,0,.13,1");
 CustomEase.create("tel-out", ".22,1,.36,1");
-CustomEase.create("tel-in", ".64,0,.78,0");
-
-/** Pendiente del borde de ataque (en % de alto) para el aspecto líquido (~3°). */
-const SLANT = 6;
-const enterClip = (t: number) => `polygon(0% ${t + SLANT * Math.min(t / 100, 1)}%, 100% ${t}%, 100% 100%, 0% 100%)`;
-const exitClip = (b: number) => `polygon(0% 0%, 100% 0%, 100% ${b}%, 0% ${b + SLANT * Math.max(Math.min(b / 100, 1), 0)}%)`;
-const HIDDEN = "polygon(0% 106%, 100% 100%, 100% 100%, 0% 100%)";
-
-function setChars(el: HTMLElement, text: string) {
-  el.replaceChildren(
-    ...Array.from(text).map((ch) => {
-      const mask = document.createElement("span");
-      mask.className = "tel-mask inline-block overflow-hidden align-bottom";
-      const c = document.createElement("span");
-      c.className = "tel-char inline-block";
-      c.textContent = ch === " " ? "\u00a0" : ch;
-      mask.appendChild(c);
-      return mask;
-    }),
-  );
-}
 
 export function TransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const lenis = useLenis();
   const root = useRef<HTMLDivElement>(null);
-  const accentEl = useRef<HTMLDivElement>(null);
-  const inkEl = useRef<HTMLDivElement>(null);
+  const scrimEl = useRef<HTMLDivElement>(null);
+  const sheetEl = useRef<HTMLDivElement>(null);
   const nameEl = useRef<HTMLSpanElement>(null);
-  const cutEl = useRef<HTMLImageElement>(null);
   const lineEl = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
   const waiting = useRef(false);
@@ -84,26 +62,16 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       requestAnimationFrame(() => {
         ScrollTrigger.refresh();
         const main = document.getElementById("contenido");
-        const chars = nameEl.current?.querySelectorAll(".tel-char") ?? [];
-        const ink = { b: 100 };
-        const accent = { b: 100 };
-        gsap.to(chars, { yPercent: -110, duration: 0.3, ease: "tel-in", stagger: 0.012 });
-        gsap.to(cutEl.current, { scale: 0.7, opacity: 0, duration: 0.25, ease: "tel-in" });
-        gsap.to(ink, { b: -SLANT, duration: 0.5, delay: 0.1, ease: "tel-io", onUpdate: () => { if (inkEl.current) inkEl.current.style.clipPath = exitClip(ink.b); } });
-        gsap.to(accent, {
-          b: -SLANT,
-          duration: 0.5,
-          delay: 0.18,
-          ease: "tel-io",
-          onUpdate: () => { if (accentEl.current) accentEl.current.style.clipPath = exitClip(accent.b); },
-          onComplete: finish,
-        });
+        const shell = document.getElementById("page-shell");
+        if (shell) gsap.set(shell, { clearProps: "transform,transformOrigin,willChange" });
+        const tl = gsap.timeline({ onComplete: finish });
+        tl.to(nameEl.current, { y: -12, opacity: 0, duration: 0.25, ease: "tel-out" }, 0)
+          .to(lineEl.current, { opacity: 0, duration: 0.2 }, 0)
+          .to(scrimEl.current, { opacity: 0, duration: 0.2 }, 0)
+          .to(sheetEl.current, { borderTopLeftRadius: 0, borderTopRightRadius: 0, duration: 0.3, ease: "tel-out" }, 0.2)
+          .to(sheetEl.current, { opacity: 0, duration: 0.35, ease: "power1.out" }, 0.25);
         if (main) {
-          gsap.fromTo(
-            main,
-            { clipPath: "inset(6% 0 0 0)", y: 24 },
-            { clipPath: "inset(0% 0 0 0)", y: 0, duration: 0.7, delay: 0.3, ease: "tel-out", clearProps: "clipPath,transform" },
-          );
+          gsap.fromTo(main, { y: 16 }, { y: 0, duration: 0.6, delay: 0.2, ease: "tel-out", clearProps: "transform" });
         }
       }),
     );
@@ -126,40 +94,31 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       busy.current = true;
       const meta = pageMeta(href, opts);
       const el = root.current!;
-      setChars(nameEl.current!, meta.name);
-      const chars = nameEl.current!.querySelectorAll(".tel-char");
-      const cut = cutEl.current!;
-      if (opts?.cutout) {
-        cut.src = opts.cutout;
-        cut.style.display = "block";
-      } else {
-        cut.removeAttribute("src");
-        cut.style.display = "none";
-      }
-      accentEl.current!.style.background = meta.color;
-      accentEl.current!.style.clipPath = HIDDEN;
-      inkEl.current!.style.clipPath = HIDDEN;
-      gsap.set(chars, { yPercent: 110 });
-      gsap.set(cut, { scale: 0.5, opacity: 0, rotate: -6 });
-      gsap.set(lineEl.current, { width: 0 });
+      const shell = document.getElementById("page-shell");
+      const wide = window.matchMedia("(min-width: 768px)").matches;
+      const radius = wide ? 48 : 32;
+      nameEl.current!.textContent = meta.name;
+      gsap.set(scrimEl.current, { opacity: 0 });
+      gsap.set(sheetEl.current, { yPercent: 100, opacity: 1, borderTopLeftRadius: radius, borderTopRightRadius: radius });
+      gsap.set(nameEl.current, { yPercent: 100, y: 0, opacity: 1 });
+      gsap.set(lineEl.current, { scaleX: 0, opacity: 1 });
       el.style.visibility = "visible";
       el.style.pointerEvents = "auto";
       lenisRef.current?.stop();
-      const accent = { t: 100 };
-      const ink = { t: 100 };
-      gsap
-        .timeline({
-          onComplete: () => {
-            waiting.current = true;
-            router.push(href);
-            failsafe.current = window.setTimeout(() => waiting.current && reveal(), 8000);
-          },
-        })
-        .to(accent, { t: 0, duration: 0.45, ease: "tel-io", onUpdate: () => { if (accentEl.current) accentEl.current.style.clipPath = enterClip(accent.t); } }, 0)
-        .to(ink, { t: 0, duration: 0.45, ease: "tel-io", onUpdate: () => { if (inkEl.current) inkEl.current.style.clipPath = enterClip(ink.t); } }, 0.09)
-        .to(chars, { yPercent: 0, duration: 0.45, ease: "tel-out", stagger: 0.018 }, 0.34)
-        .to(cut, { scale: 1, opacity: 1, rotate: 0, duration: 0.5, ease: "back.out(1.6)" }, 0.4)
-        .to(lineEl.current, { width: "100%", duration: 0.45, ease: "tel-out" }, 0.34);
+      const tl = gsap.timeline({
+        onComplete: () => {
+          waiting.current = true;
+          router.push(href);
+          failsafe.current = window.setTimeout(() => waiting.current && reveal(), 8000);
+        },
+      });
+      tl.to(scrimEl.current, { opacity: 0.55, duration: 0.65, ease: "tel-io" }, 0)
+        .to(sheetEl.current, { yPercent: 0, duration: 0.65, ease: "tel-io" }, 0)
+        .to(nameEl.current, { yPercent: 0, duration: 0.45, ease: "tel-out" }, 0.25)
+        .to(lineEl.current, { scaleX: 1, duration: 0.45, ease: "tel-out" }, 0.35);
+      if (shell) {
+        tl.to(shell, { scale: 0.965, y: -24, transformOrigin: "center top", duration: 0.65, ease: "tel-io" }, 0);
+      }
     },
     [reveal, router],
   );
@@ -174,7 +133,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
 
   useEffect(
     () => () => {
-      gsap.killTweensOf([nameEl.current, cutEl.current, lineEl.current]);
+      gsap.killTweensOf([scrimEl.current, sheetEl.current, nameEl.current, lineEl.current]);
       if (failsafe.current) window.clearTimeout(failsafe.current);
     },
     [],
@@ -185,15 +144,19 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   return (
     <TransitionCtx.Provider value={value}>
       {children}
-      <div ref={root} aria-hidden="true" className="pointer-events-none invisible fixed inset-0 z-[90]">
-        <div ref={accentEl} className="absolute inset-0" style={{ clipPath: HIDDEN }} />
-        <div ref={inkEl} className="absolute inset-0 grid place-items-center bg-ink px-4 text-center text-white" style={{ clipPath: HIDDEN }}>
-          <div className="flex items-center justify-center gap-[clamp(1rem,3vw,3rem)]">
-            <span ref={nameEl} className="block font-display text-[clamp(3.5rem,9vw,9.5rem)] font-bold leading-[1.02]" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img ref={cutEl} alt="" className="hidden h-[clamp(5rem,16vw,14rem)] w-auto object-contain" />
+      <div ref={root} aria-hidden="true" className="pointer-events-none invisible fixed inset-0 z-[90] overflow-hidden">
+        <div ref={scrimEl} className="absolute inset-0 bg-ink opacity-0" />
+        <div
+          ref={sheetEl}
+          className="absolute inset-0 grid place-items-center rounded-t-[32px] bg-white px-4 text-center text-ink shadow-[0_-24px_80px_rgba(42,22,8,0.35)] md:rounded-t-[48px]"
+          style={{ transform: "translateY(100%)" }}
+        >
+          <div className="flex flex-col items-center gap-4">
+            <span className="block overflow-hidden pb-2">
+              <span ref={nameEl} className="block font-display text-[clamp(2rem,5vw,3.75rem)] font-bold leading-[1.1]" />
+            </span>
+            <div ref={lineEl} className="h-0.5 w-24 origin-left bg-ink" style={{ transform: "scaleX(0)" }} />
           </div>
-          <div ref={lineEl} className="absolute bottom-0 left-0 h-1 w-0 bg-yellow" />
         </div>
       </div>
     </TransitionCtx.Provider>

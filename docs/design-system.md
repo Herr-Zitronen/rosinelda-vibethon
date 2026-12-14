@@ -68,7 +68,7 @@ El cuerpo de todas las páginas es blanco. El color de cada página o sabor solo
 - **Entrada «Telón con nombre»:** solo en la primera visita de la sesión (`HeroIntroGate` + `sessionStorage`). Un telón casi negro sube, «ROSINELDA» aparece por líneas y la copa cae con rebote; dura 1,3 s. No hay dibujos de conos.
 - **Portada «Capas que suben»:** la copa sube suave al hacer scroll, sin escalar ni girar; tres recortes reales a distintas profundidades, un riel con 3 favoritos y un bloque en la esquina.
 - **Progreso:** en /sabores, /menu e /historia, una copa en la esquina pasa de gris a color con el scroll (`scroll-cup.tsx`).
-- **Transición «Telón»** (`transition.tsx`): un panel casi negro sube con clip-path (0,5 s), el nombre de la página destino sube por máscara con una línea amarilla, se navega y el panel sale hacia arriba (0,6 s) mientras la página entra 24px. Mismo motivo que la intro. No hay goteo en ningún lugar. Atrás y adelante del navegador no se animan.
+- **Transición «Hoja»** (`transition.tsx`): la página actual se oscurece (velo casi negro al 55 %) y se aleja un poco (escala .965); una hoja blanca con esquinas superiores redondeadas sube con el nombre de la página destino; se navega, la hoja se aplana y se desvanece y la página nueva entra 16px. Sin paneles de color sólido. Atrás y adelante no se animan.
 
 - Tokens: `src/components/site/motion/tokens.ts` (`EASE`, `GSAP_EASE` y `DUR`) y sus equivalentes CSS (`ease-out-expo`, `ease-out-soft` y `ease-pop`). Ninguna curva ni duración se escribe a mano.
 - Títulos de página: `SplitHeading` (SplitText con máscara, por letra en escritorio y por palabra en el celular).
