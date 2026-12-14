@@ -17,7 +17,7 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 const show = (name: string) => name.replace(/^bolas?\s+de\s+/i, "");
 
 /**
- * Índice gigante de sabores sobre café casi negro. Hover, foco o toque: el fondo del color del sabor
+ * Índice gigante de sabores sobre café oscuro. Hover, foco o toque: el fondo del color del sabor
  * barre la fila desde la izquierda, el nombre se corre 16px y aparece la placa de precio.
  */
 export function FlavorIndex({

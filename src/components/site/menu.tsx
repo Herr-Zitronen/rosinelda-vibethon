@@ -196,7 +196,7 @@ export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; 
           <div ref={body} className="grid gap-6 p-6 sm:grid-cols-2 sm:p-10">
             <div className="relative aspect-square">
               {cutoutOf(sel.p) ? (
-                <Image src={cutoutOf(sel.p) as string} alt="" fill sizes="(min-width:640px) 400px, 80vw" className="object-contain drop-shadow-[0_14px_14px_rgba(61,32,8,.25)]" />
+                <Image src={cutoutOf(sel.p) as string} alt="" fill sizes="(min-width:640px) 400px, 80vw" className="object-contain drop-shadow-[0_14px_14px_rgba(58,33,19,.25)]" />
               ) : (
                 <ProductVisual src={sel.p.imagenUrl} alt="" seed={sel.p.id} sizes="(min-width:640px) 400px, 80vw" />
               )}

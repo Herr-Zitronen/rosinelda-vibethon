@@ -12,12 +12,12 @@
   --brand-sky: #7dcbe3;
   --brand-white: #ffffff;
 
-  --ink: #170D04; /* marrón casi negro: solo para bloques oscuros grandes */
+  --ink: #4A2B17; /* café oscuro: solo para bloques oscuros grandes */
   --blk: var(--ink);
   --bg: #ffffff; /* fondo principal oficial */
   --surface: #ffffff;
   --surface-2: #ffffff; /* sin tonos derivados: la separación la dan las líneas */
-  --fg: #170D04;
+  --fg: var(--ink);
   --fg-muted: #875c38;
   --border: rgba(217, 192, 144, .75); /* beige oficial, solo como línea */
   --ring: #bb1f34;
@@ -99,7 +99,7 @@ h1, h2, h3, h4, .font-display, button, nav { font-family: var(--font-display); }
     content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
     opacity: .18; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.2 -.6'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); background-size: 160px 160px;
   }
-  .grain-dark::after { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 2.2 -.6'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); }
+  .grain-dark::after { opacity: .12; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .85  0 0 0 0 .66  0 0 0 0 .42  0 0 0 2.2 -.6'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); }
 }
 
 /* Grilla de 12 columnas (4 en celular) con calles que crecen con la pantalla. */
@@ -126,14 +126,14 @@ h1, h2, h3, h4, .font-display, button, nav { font-family: var(--font-display); }
 
 /* Botón "Sello" (button.tsx): placa dura marrón que se levanta al hover, se hunde al presionar y mancha de café donde se toca. */
 @layer components {
-  .plate { position: relative; overflow: hidden; background: var(--color-ink, #170D04); color: #fff; border: 2px solid var(--color-ink, #170D04); box-shadow: 4px 4px 0 var(--color-ink, #170D04); transition: transform .2s cubic-bezier(.215,.61,.355,1), box-shadow .2s cubic-bezier(.215,.61,.355,1); }
-  .plate-sec { background: #fff; color: var(--color-ink, #170D04); }
+  .plate { position: relative; overflow: hidden; background: var(--color-ink, #4A2B17); color: #fff; border: 2px solid var(--color-ink, #4A2B17); box-shadow: 4px 4px 0 var(--color-ink, #4A2B17); transition: transform .2s cubic-bezier(.215,.61,.355,1), box-shadow .2s cubic-bezier(.215,.61,.355,1); }
+  .plate-sec { background: #fff; color: var(--color-ink, #4A2B17); }
   .plate > * { position: relative; z-index: 1; }
   .plate::before { content: ""; position: absolute; z-index: 0; left: var(--x, 50%); top: var(--y, 50%); width: 480px; height: 480px; margin: -240px 0 0 -240px; border-radius: 50%; background: var(--brand-brown-light); transform: scale(0); opacity: 0; pointer-events: none; }
   .plate-sec::before { background: var(--brand-beige); }
   .plate.ink::before { animation: plate-ink .6s cubic-bezier(.22,1,.36,1) forwards; }
-  .plate:hover:not(:disabled):not([aria-disabled="true"]), .plate:focus-visible { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--color-ink, #170D04); }
-  .plate:active:not(:disabled):not([aria-disabled="true"]) { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--color-ink, #170D04); transition-duration: .08s; }
+  .plate:hover:not(:disabled):not([aria-disabled="true"]), .plate:focus-visible { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--color-ink, #4A2B17); }
+  .plate:active:not(:disabled):not([aria-disabled="true"]) { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--color-ink, #4A2B17); transition-duration: .08s; }
   .plate:focus-visible { outline: 3px solid var(--brand-red); outline-offset: 4px; }
   .plate[aria-busy="true"] { cursor: progress; }
   .plate-arrow { transition: transform .25s cubic-bezier(.22,1,.36,1); }

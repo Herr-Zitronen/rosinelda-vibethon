@@ -42,7 +42,7 @@ export function CtaOrder({ cut, lines }: { cut: string | null; lines: TicketLine
       </div>
 
       <div className={`${CONTAINER} grid items-center gap-14 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]`}>
-        <div className="relative border-2 border-ink bg-ink p-7 text-white shadow-[6px_6px_0_#170D04] sm:p-10">
+        <div className="relative border-2 border-ink bg-ink p-7 text-white shadow-[6px_6px_0_#4A2B17] sm:p-10">
           <h2 id="cta-pedido" className="font-display text-h2">
             <span className="sr-only">Arma tu pedido de copas, frutas, café o helado</span>
             <span aria-hidden>
@@ -68,7 +68,7 @@ export function CtaOrder({ cut, lines }: { cut: string | null; lines: TicketLine
                 data-ticket
                 aria-hidden
                 style={{ rotate: `${deg}deg` }}
-                className={`absolute inset-x-6 top-10 bottom-[-18px] border-2 border-ink bg-white p-4 pt-24 shadow-[4px_4px_0_#170D04] ${k ? "translate-x-4" : "-translate-x-3"}`}
+                className={`absolute inset-x-6 top-10 bottom-[-18px] border-2 border-ink bg-white p-4 pt-24 shadow-[4px_4px_0_#4A2B17] ${k ? "translate-x-4" : "-translate-x-3"}`}
               >
                 <div className="border-t-2 border-dashed border-ink/40 pt-3">
                   {lines.slice(k * 2, k * 2 + 2).map((l) => (
@@ -80,10 +80,10 @@ export function CtaOrder({ cut, lines }: { cut: string | null; lines: TicketLine
                 </div>
               </div>
             ))}
-          <div data-frame className="relative aspect-[5/4] border-2 border-ink bg-beige shadow-[6px_6px_0_#170D04]">
+          <div data-frame className="relative aspect-[5/4] border-2 border-ink bg-beige shadow-[6px_6px_0_#4A2B17]">
             {cut && (
               <div data-rise className="absolute inset-x-[8%] -top-16 bottom-3">
-                <Image src={cut} alt="" fill sizes="(min-width:768px) 460px, 90vw" className="object-contain drop-shadow-[0_18px_16px_rgba(42,22,8,.4)]" />
+                <Image src={cut} alt="" fill sizes="(min-width:768px) 460px, 90vw" className="object-contain drop-shadow-[0_18px_16px_rgba(74,43,23,.4)]" />
               </div>
             )}
           </div>

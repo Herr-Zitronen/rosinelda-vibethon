@@ -210,7 +210,7 @@ export function Hero({
         ref={introRef}
         data-intro
         aria-hidden
-        className="rs-intro fixed inset-0 z-[90] grid place-items-center bg-[#170D04] text-[#FFFFFF]"
+        className="rs-intro fixed inset-0 z-[90] grid place-items-center bg-ink text-white"
       >
         <div className="font-display text-[clamp(72px,20vw,260px)] font-bold uppercase leading-[0.85] tracking-tight">
           <span className="block overflow-hidden pb-[0.06em]">
@@ -307,7 +307,7 @@ export function Hero({
         {/* Bloque inferior derecho: eslogan y acción */}
         <div
           data-ui
-          className="absolute bottom-[88px] md:bottom-0 right-0 z-[6] flex w-full flex-col items-start gap-4 bg-[#170D04] px-[max(4vw,16px)] py-5 pb-[max(20px,env(safe-area-inset-bottom))] text-[#FFFFFF] md:w-[min(380px,40vw)] md:px-6"
+          className="absolute bottom-[88px] md:bottom-0 right-0 z-[6] flex w-full flex-col items-start gap-4 bg-ink px-[max(4vw,16px)] py-5 pb-[max(20px,env(safe-area-inset-bottom))] text-white md:w-[min(380px,40vw)] md:px-6"
         >
           {lines.length > 0 && <p className="font-display text-h3 font-bold leading-tight">{lines.join(" ")}</p>}
           <ButtonLink href="/menu" color={COLORS.yellow} label="Menú">

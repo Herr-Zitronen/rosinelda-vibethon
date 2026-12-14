@@ -23,7 +23,7 @@ Reglas de detalle (botones, etiquetas, espaciado, copy): [`docs/ui-rules.md`](ui
   - **Amarillo** (menos del 5%): solo etiquetas.
   - El rojo y el amarillo nunca se tocan.
 - **Bloques:** un bloque oscuro junto a una foto real a sangre, con esquinas rectas. De aquí sale el peso "de prestigio".
-- **Marrón casi negro** `--ink #2A1608` (mismo tono que #61340E, oscurecido): solo en bloques grandes (menú, índice de sabores, footer, bloque de portada y telón de entrada), por pedido explícito, para dar más contraste. Fuera de eso, solo los 7 HEX.
+- **Café oscuro** `--ink #4A2B17` (mismo tono que #61340E, oscurecido): solo en bloques grandes (menú, índice de sabores, footer, bloque de portada y telón de entrada), por pedido explícito, para dar más contraste. Fuera de eso, solo los 7 HEX.
 - **Bandas:** el celeste y el beige siempre se separan con blanco.
 - **Sin modo oscuro:** el sitio y el panel van solo en claro.
 - **Grano:** marcado (opacidad .18), **por elemento**: `.grain` es ruido oscuro para fondos claros y `.grain-dark` es ruido claro para bloques oscuros. Sin modo de mezcla, porque `soft-light` no se ve sobre café. Nunca es una capa fija a pantalla completa ni va sobre fotos o texto pequeño.
@@ -33,7 +33,7 @@ El cuerpo de todas las páginas es blanco. El color de cada página o sabor solo
 
 | Ruta | Acento |
 |---|---|
-| `/` | sin acento (blanco, con bloques casi negros) |
+| `/` | sin acento (blanco, con bloques café oscuros) |
 | `/menu` | amarillo (incluye el índice de sabores, `#sabores`) |
 | `/menu/[slug]` | color del producto (`flavor-theme.ts`) |
 | `/pedido` | celeste |
@@ -65,17 +65,17 @@ El cuerpo de todas las páginas es blanco. El color de cada página o sabor solo
 - Solo se animan `transform`, `opacity`, `clip-path` y colores de fondo.
 - Curvas: entradas con `cubic-bezier(.22,1,.36,1)` (o `expo.out`) de 600 a 1100 ms; microinteracciones de 150 a 250 ms; resorte con `back.out(1.4)` o `cubic-bezier(.34,1.45,.64,1)`.
 - Con `prefers-reduced-motion` se muestran los estados finales, sin pin, sin entrada y sin cortina.
-- **Entrada «Telón con nombre»:** solo en la primera visita de la sesión (`HeroIntroGate` + `sessionStorage`). Un telón casi negro sube, «ROSINELDA» aparece por líneas y la copa cae con rebote; dura 1,3 s. No hay dibujos de conos.
+- **Entrada «Telón con nombre»:** solo en la primera visita de la sesión (`HeroIntroGate` + `sessionStorage`). Un telón café oscuro sube, «ROSINELDA» aparece por líneas y la copa cae con rebote; dura 1,3 s. No hay dibujos de conos.
 - **Portada «Capas que suben»:** la copa sube suave al hacer scroll, sin escalar ni girar; tres recortes reales a distintas profundidades, un riel con 3 favoritos y un bloque en la esquina.
 - **Progreso:** en /sabores, /menu e /historia, una copa en la esquina pasa de gris a color con el scroll (`scroll-cup.tsx`).
-- **Transición «Hoja»** (`transition.tsx`): la página actual se oscurece (velo casi negro al 55 %) y se aleja un poco (escala .965); una hoja blanca con esquinas superiores redondeadas sube con el nombre de la página destino; se navega, la hoja se aplana y se desvanece y la página nueva entra 16px. Sin paneles de color sólido. Atrás y adelante no se animan.
+- **Transición «Hoja»** (`transition.tsx`): la página actual se oscurece (velo café oscuro al 55 %) y se aleja un poco (escala .965); una hoja blanca con esquinas superiores redondeadas sube con el nombre de la página destino; se navega, la hoja se aplana y se desvanece y la página nueva entra 16px. Sin paneles de color sólido. Atrás y adelante no se animan.
 
 - Tokens: `src/components/site/motion/tokens.ts` (`EASE`, `GSAP_EASE` y `DUR`) y sus equivalentes CSS (`ease-out-expo`, `ease-out-soft` y `ease-pop`). Ninguna curva ni duración se escribe a mano.
 - Títulos de página: `SplitHeading` (SplitText con máscara, por letra en escritorio y por palabra en el celular).
 
 ## Productos
-- **Ficha única** (`ficha.tsx`, usada por `ProductTile`, favoritos, promos, menú y pedido): esquinas rectas, borde 2px casi negro, placa dura 4px, recorte sobre blanco, título H3, precio en placa y botón-placa cuadrado. No hay otra tarjeta en el sitio.
-- **Encabezado de página** (`page-head.tsx`): bloque casi negro con grano y título display a la izquierda, recorte a sangre sobre el color de la página a la derecha, corte recto.
+- **Ficha única** (`ficha.tsx`, usada por `ProductTile`, favoritos, promos, menú y pedido): esquinas rectas, borde 2px café oscuro, placa dura 4px, recorte sobre blanco, título H3, precio en placa y botón-placa cuadrado. No hay otra tarjeta en el sitio.
+- **Encabezado de página** (`page-head.tsx`): bloque café oscuro con grano y título display a la izquierda, recorte a sangre sobre el color de la página a la derecha, corte recto.
 - **Vitrina en vivo** (`vitrina.tsx`): reemplaza la banda de velocidad. Estado abierto/cerrado real, helado del día y sabores de hoy (agotados tachados).
 - **Pedido** (`/pedido`, `order/`): pestañas «De la carta» y «Arma tu helado» (chips, sin dibujos), ticket de papel con subtotal, IVA y total, campos línea y mensaje de WhatsApp armado. Se guarda en `localStorage` (`rosinelda-pedido`) y el header muestra el contador.
 - `ProductTile`: al pasar el mouse o con el foco, el recorte sale de su marco (sube y crece levemente) sobre un fondo beige que sube desde abajo. Todo el tile es un solo enlace.
@@ -91,7 +91,7 @@ El cuerpo de todas las páginas es blanco. El color de cada página o sabor solo
 - **Celular:** un dock inferior con Inicio, Menú, Pedido y Visítanos, más una barra superior con el logo, «Pedir» y «Menú».
 
 ## Secciones (Swiss)
-- **Índice de sabores (B2):** en /menu, lista gigante sobre casi negro. Al pasar o tocar, la fila se llena con el color del sabor desde la izquierda, el nombre avanza 16px y aparece el precio. Sin elementos que sigan al cursor. Inactivos en blanco al 70% como mínimo.
+- **Índice de sabores (B2):** en /menu, lista gigante sobre café oscuro. Al pasar o tocar, la fila se llena con el color del sabor desde la izquierda, el nombre avanza 16px y aparece el precio. Sin elementos que sigan al cursor. Inactivos en blanco al 70% como mínimo.
 - **Títulos (E1):** suben línea por línea detrás de una máscara, en todos los tamaños de pantalla (`SplitHeading`).
 - **Sin cifras ni año:** no hay contadores ni año de fundación, porque no hay un dato verificado.
 - **De grilla a detalle (E3):** el tile crece con Flip hasta una tarjeta dentro de la página (un dialog que devuelve el foco), y «Ver detalle» lleva a `/menu/[slug]`.
@@ -113,5 +113,5 @@ El cuerpo de todas las páginas es blanco. El color de cada página o sabor solo
 
 ## Cambios finales (13-dic noche)
 - Portada: la marquesina con velocidad (`marquee.tsx`) sobre celeste reemplaza el índice de sabores: dos filas opuestas, nombres rellenos y en contorno alternados, recortes entre nombres, inclinación por velocidad del scroll.
-- Acento oscuro principal: marrón casi negro `--ink #2A1608` en botones-placa, bloques y bordes de fichas; `#61340E` queda para texto.
+- Acento oscuro principal: café oscuro `--ink #4A2B17` en botones-placa, bloques y bordes de fichas; `#61340E` queda para texto.
 - Pie estilo hoja: `<main>` es una hoja blanca con esquinas inferiores redondeadas (única excepción a las esquinas rectas) que sube y revela el pie sticky en ink (solo desde md).

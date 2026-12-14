@@ -144,7 +144,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         <div ref={scrimEl} className="absolute inset-0 bg-ink opacity-0" />
         <div
           ref={sheetEl}
-          className="absolute inset-0 grid place-items-center rounded-t-[32px] bg-white px-4 text-center text-ink shadow-[0_-24px_80px_rgba(42,22,8,0.35)] md:rounded-t-[48px]"
+          className="absolute inset-0 grid place-items-center rounded-t-[32px] bg-white px-4 text-center text-ink shadow-[0_-24px_80px_rgba(58,33,19,0.35)] md:rounded-t-[48px]"
           style={{ transform: "translateY(100%)" }}
         >
           <div className="flex flex-col items-center gap-4">

@@ -96,7 +96,7 @@ export function OrderView({
           carta.length ? (
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,210px),1fr))] gap-4">
               {carta.map((p) => (
-                <li key={p.id} className="flex flex-col border-2 border-ink bg-white shadow-[4px_4px_0_#170D04]">
+                <li key={p.id} className="flex flex-col border-2 border-ink bg-white shadow-[4px_4px_0_#4A2B17]">
                   <div className="relative aspect-[5/4] border-b-2 border-ink bg-white">
                     {p.imagenRecorteUrl ? (
                       <Image src={p.imagenRecorteUrl} alt="" fill sizes="(min-width:1024px) 22vw, 50vw" className="object-contain p-3" />
@@ -107,7 +107,7 @@ export function OrderView({
                   <div className="flex flex-1 items-end justify-between gap-3 p-3">
                     <div className="min-w-0">
                       <p className="font-display text-lg leading-tight text-brown">{p.nombre}</p>
-                      <p className="mt-2 inline-block border-2 border-ink bg-white px-2 py-0.5 font-display tabular-nums text-red shadow-[3px_3px_0_#170D04]">{priceLabel(p.precioCents, ivaRateBp)}</p>
+                      <p className="mt-2 inline-block border-2 border-ink bg-white px-2 py-0.5 font-display tabular-nums text-red shadow-[3px_3px_0_#4A2B17]">{priceLabel(p.precioCents, ivaRateBp)}</p>
                       {p.agotado && <p className="text-sm text-fg-muted">Agotado por hoy</p>}
                     </div>
                     <AddToOrder id={p.id} nombre={p.nombre} priceCents={p.precioCents} disabled={p.agotado} />
