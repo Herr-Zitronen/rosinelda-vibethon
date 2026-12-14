@@ -26,8 +26,8 @@ export function FooterWordmark({ text = "Rosinelda" }: { text?: string }) {
     { scope: box },
   );
   return (
-    <div ref={box} aria-hidden className="overflow-hidden px-[clamp(8px,2vw,24px)] pt-4 select-none">
-      <svg ref={svg} viewBox="0 0 1000 152" className="block h-auto w-full text-white/[.08]" focusable="false">
+    <div ref={box} aria-hidden className="overflow-hidden px-[clamp(8px,2vw,24px)] pt-6 select-none">
+      <svg ref={svg} viewBox="0 0 1000 152" className="block h-auto w-full text-white/[.12]" focusable="false">
         <text
           x="500"
           y="148"

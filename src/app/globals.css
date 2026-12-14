@@ -183,3 +183,9 @@ h1, h2, h3, h4, .font-display, button, nav { font-family: var(--font-display); }
 .hd-dot.off { background: var(--brand-red); animation: none; }
 @keyframes hd-pulse { 70% { box-shadow: 0 0 0 8px rgba(47,154,77,0); } 100% { box-shadow: 0 0 0 0 rgba(47,154,77,0); } }
 @media (prefers-reduced-motion: reduce) { .hd-link::after { transition: none; } .hd-dot { animation: none; } }
+
+/* Fondos con profundidad (utilidades) */
+.bg-halftone { --dot: var(--brand-brown); background-image: radial-gradient(circle, var(--dot) 1.2px, transparent 1.6px); background-size: 14px 14px; }
+.bg-glow { background-image: radial-gradient(60% 60% at var(--gx, 50%) var(--gy, 40%), var(--glow, rgba(255,255,255,.55)), transparent 70%); }
+.stroke-type { color: transparent; -webkit-text-stroke: 1.5px var(--stroke, rgba(97,52,14,.2)); user-select: none; pointer-events: none; }
+.vignette-ink { background-image: radial-gradient(120% 90% at 50% 40%, transparent 45%, rgba(0,0,0,.45) 100%); }

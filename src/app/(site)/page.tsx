@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { Favorites } from "@/components/site/favorites";
 import { FlavorIndex } from "@/components/site/flavor-index";
 import { Hero } from "@/components/site/hero";
 import { HeroIntroGate } from "@/components/site/hero-intro-gate";
 import { cutoutOf } from "@/components/site/cutout";
-import { ButtonLink } from "@/components/site/button";
-import { CONTAINER, SECTION_Y } from "@/components/site/layout";
-import { RotatingWord } from "@/components/site/rotating-word";
+import { CtaOrder } from "@/components/site/cta-order";
+import { priceLabel } from "@/components/site/price";
 import { Promos } from "@/components/site/promos";
 import { productColor } from "@/components/site/routes";
 import { Vitrina } from "@/components/site/vitrina";
@@ -26,6 +24,8 @@ export default async function Home() {
   const heladoProduct = heladoDelDia ? (flavors.find((f) => f.id === heladoDelDia.id) ?? null) : null;
   const ctaCut = heroPool.map(cutoutOf).find((u): u is string => !!u) ?? null;
 
+  const ticketLines = (featured.length ? featured : allProducts).slice(0, 4).map((p) => ({ nombre: p.nombre, precio: priceLabel(p.precioCents, ivaRateBp) }));
+
   return (
     <>
       <HeroIntroGate />
@@ -34,23 +34,7 @@ export default async function Home() {
       <Vitrina heladoDelDia={heladoProduct} flavors={flavors} horario={parseHorario(settings.horario)} fallbackCut={heroPool.map(cutoutOf).filter(Boolean)[1] ?? ctaCut} />
       <FlavorIndex id="sabores" flavors={flavors} ivaRateBp={ivaRateBp} title="Nuestros sabores" />
       <Promos items={promotions} />
-      <section aria-labelledby="cta-pedido" className={`bg-brown text-white ${SECTION_Y}`}>
-        <div className={`${CONTAINER} grid items-center gap-10 md:grid-cols-2`}>
-          <div>
-            <h2 id="cta-pedido" className="font-display text-h2">
-              <span className="sr-only">Arma tu pedido de copas, frutas, café o helado</span>
-              <span aria-hidden>
-                Arma tu pedido de <RotatingWord words={["copas", "frutas", "café", "helado"]} />
-              </span>
-            </h2>
-            <p className="mt-4 max-w-md text-body">Elige tus sabores y retíralo en la heladería.</p>
-            <ButtonLink href="/pedido" variant="light" className="mt-8">Hacer pedido</ButtonLink>
-          </div>
-          <div className="relative aspect-[5/4] border-2 border-ink bg-sky shadow-[4px_4px_0_#2A1608]">
-            {ctaCut && <Image src={ctaCut} alt="" fill sizes="(min-width:768px) 560px, 100vw" className="object-contain p-6 drop-shadow-[0_14px_14px_rgba(97,52,14,.25)]" />}
-          </div>
-        </div>
-      </section>
+      <CtaOrder cut={ctaCut} lines={ticketLines} />
     </>
   );
 }

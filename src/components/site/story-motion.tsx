@@ -34,6 +34,7 @@ export function StoryMotion({ className, children }: { className?: string; child
       const paras = Array.from(hist.querySelectorAll<HTMLElement>("p"));
       const split = SplitText.create(paras, {
         type: "lines",
+        aria: "none",
         mask: "lines",
         linesClass: "sh-line",
         autoSplit: true,

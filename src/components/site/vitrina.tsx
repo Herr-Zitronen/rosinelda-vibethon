@@ -72,6 +72,8 @@ export function Vitrina({
   if (!heladoDelDia && flavors.length === 0 && !horario) return null;
   return (
     <section ref={root} aria-label="Vitrina de hoy" className="relative grain grain-dark bg-ink py-10 text-white">
+      <div aria-hidden className="vignette-ink pointer-events-none absolute inset-0 z-[1]" />
+      <div aria-hidden className="bg-glow pointer-events-none absolute inset-y-0 left-0 z-[1] w-3/5 [--gx:22%] [--gy:50%] [--glow:rgba(251,211,86,.22)]" />
       <div className={cn(CONTAINER, "relative z-[2] grid items-center gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]")}>
         {heladoDelDia && (
           <div className="flex items-center gap-5">

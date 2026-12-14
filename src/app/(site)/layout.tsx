@@ -42,7 +42,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <main id="contenido" tabIndex={-1} className="outline-none">
               {children}
             </main>
-            <SiteFooter settings={settings} links={NAV_LINKS} />
+            <SiteFooter settings={settings} links={NAV_LINKS} cutout={pool[1]?.src ?? pool[0]?.src ?? null} />
           </div>
         </TransitionProvider>
       </SmoothScroll>
