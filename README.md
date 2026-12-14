@@ -47,8 +47,7 @@ La app no consume APIs externas: todos los datos salen de su propio backend. El 
 - **Tipografía**: Myriad Pro Bold, el archivo entregado por la organización, en títulos, menús y botones. Open Sans en el texto corrido.
 - **Interacciones**:
   1. **Menú lateral animado** en el panel. Se colapsa con un resorte en escritorio y se abre como drawer arrastrable en el celular.
-  2. **Modo oscuro** con transición animada, en toda la app.
-  3. **Parallax** en la portada del sitio público.
+  2. **Parallax** en la portada del sitio público.
 
 ## Diseño y motion: "El Cono Eterno"
 
@@ -291,7 +290,7 @@ src/
   db/       schema.ts (Drizzle), client.ts, seed-images.json
   server/   checkout, void, reports, permissions, session, settings, public
   app/      /, /login, /panel/*, /api/*
-  components/  site/ (sitio público), theme-toggle
+  components/  site/ (sitio público)
 drizzle/    migraciones SQL
 scripts/    migrate, seed, prepare-images
 tests/      domain/, server/, api/
