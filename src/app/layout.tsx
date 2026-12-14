@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "Heladería La Rosinelda en Ibarra: copas, helados artesanales, frutería y cafetería.",
   icons: { icon: "/brand/rosinelda-logo.svg" },
 };
-export const viewport: Viewport = { themeColor: "#4A2B17", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#36271E", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

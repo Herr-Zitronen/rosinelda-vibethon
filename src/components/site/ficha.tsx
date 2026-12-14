@@ -106,7 +106,7 @@ export function Ficha({
     <article
       data-tile
       className={cn(
-        "group relative isolate flex h-full flex-col border-2 border-ink bg-white shadow-[4px_4px_0_#4A2B17] transition-[transform,box-shadow] duration-200 ease-out-soft hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#4A2B17] focus-within:-translate-x-0.5 focus-within:-translate-y-0.5 focus-within:shadow-[6px_6px_0_#4A2B17] motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0",
+        "group relative isolate flex h-full flex-col border-2 border-ink bg-white shadow-[4px_4px_0_#36271E] transition-[transform,box-shadow] duration-200 ease-out-soft hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#36271E] focus-within:-translate-x-0.5 focus-within:-translate-y-0.5 focus-within:shadow-[6px_6px_0_#36271E] motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0",
         className,
       )}
     >
@@ -162,7 +162,7 @@ export function Ficha({
         </div>
         <span
           aria-hidden
-          className="grid size-12 shrink-0 place-items-center border-2 border-ink bg-white text-brown shadow-[3px_3px_0_#4A2B17] transition-colors duration-200 group-hover:bg-ink group-hover:text-white"
+          className="grid size-12 shrink-0 place-items-center border-2 border-ink bg-white text-brown shadow-[3px_3px_0_#36271E] transition-colors duration-200 group-hover:bg-ink group-hover:text-white"
         >
           <Icon className="size-6" />
         </span>

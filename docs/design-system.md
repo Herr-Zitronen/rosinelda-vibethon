@@ -23,7 +23,7 @@ Reglas de detalle (botones, etiquetas, espaciado, copy): [`docs/ui-rules.md`](ui
   - **Amarillo** (menos del 5%): solo etiquetas.
   - El rojo y el amarillo nunca se tocan.
 - **Bloques:** un bloque oscuro junto a una foto real a sangre, con esquinas rectas. De aquí sale el peso "de prestigio".
-- **Café oscuro** `--ink #4A2B17` (mismo tono que #61340E, oscurecido): solo en bloques grandes (menú, índice de sabores, footer, bloque de portada y telón de entrada), por pedido explícito, para dar más contraste. Fuera de eso, solo los 7 HEX.
+- **Café oscuro** `--ink #36271E` (mismo tono que #61340E, oscurecido): solo en bloques grandes (menú, índice de sabores, footer, bloque de portada y telón de entrada), por pedido explícito, para dar más contraste. Fuera de eso, solo los 7 HEX.
 - **Bandas:** el celeste y el beige siempre se separan con blanco.
 - **Sin modo oscuro:** el sitio y el panel van solo en claro.
 - **Grano:** marcado (opacidad .18), **por elemento**: `.grain` es ruido oscuro para fondos claros y `.grain-dark` es ruido claro para bloques oscuros. Sin modo de mezcla, porque `soft-light` no se ve sobre café. Nunca es una capa fija a pantalla completa ni va sobre fotos o texto pequeño.
@@ -113,5 +113,5 @@ El cuerpo de todas las páginas es blanco. El color de cada página o sabor solo
 
 ## Cambios finales (13-dic noche)
 - Portada: la marquesina con velocidad (`marquee.tsx`) sobre celeste reemplaza el índice de sabores: dos filas opuestas, nombres rellenos y en contorno alternados, recortes entre nombres, inclinación por velocidad del scroll.
-- Acento oscuro principal: café oscuro `--ink #4A2B17` en botones-placa, bloques y bordes de fichas; `#61340E` queda para texto.
+- Acento oscuro principal: café oscuro `--ink #36271E` en botones-placa, bloques y bordes de fichas; `#61340E` queda para texto.
 - Pie estilo hoja: `<main>` es una hoja blanca con esquinas inferiores redondeadas (única excepción a las esquinas rectas) que sube y revela el pie sticky en ink (solo desde md).

@@ -98,7 +98,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       const radius = wide ? 48 : 32;
       nameEl.current!.textContent = meta.name;
       gsap.set(scrimEl.current, { opacity: 0 });
-      gsap.set(sheetEl.current, { yPercent: 100, opacity: 1, borderTopLeftRadius: radius, borderTopRightRadius: radius });
+      gsap.set(sheetEl.current, { y: 0, yPercent: 100, opacity: 1, borderTopLeftRadius: radius, borderTopRightRadius: radius });
       gsap.set(nameEl.current, { yPercent: 100, y: 0, opacity: 1 });
       gsap.set(lineEl.current, { scaleX: 0, opacity: 1 });
       el.style.visibility = "visible";
@@ -145,7 +145,6 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         <div
           ref={sheetEl}
           className="absolute inset-0 grid place-items-center rounded-t-[32px] bg-white px-4 text-center text-ink shadow-[0_-24px_80px_rgba(58,33,19,0.35)] md:rounded-t-[48px]"
-          style={{ transform: "translateY(100%)" }}
         >
           <div className="flex flex-col items-center gap-4">
             <span className="block overflow-hidden pb-2">

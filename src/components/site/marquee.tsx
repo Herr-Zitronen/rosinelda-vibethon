@@ -79,10 +79,10 @@ export function Marquee({ words, cutouts = [] }: { words: string[]; cutouts?: st
                   const src = cut(i + r * 3);
                   return (
                     <span key={`${half}-${i}`} className="flex items-center gap-[clamp(20px,3vw,44px)] pr-[clamp(20px,3vw,44px)]">
-                      <span className={(i + r) % 2 ? "text-transparent [-webkit-text-stroke:2px_#4A2B17]" : undefined}>{w}</span>
+                      <span className={(i + r) % 2 ? "text-transparent [-webkit-text-stroke:2px_#36271E]" : undefined}>{w}</span>
                       {src ? (
                         <span className="relative inline-block h-[1.05em] w-[1.3em] shrink-0">
-                          <Image src={src} alt="" fill sizes="180px" className="object-contain drop-shadow-[0_10px_10px_rgba(74,43,23,.25)]" />
+                          <Image src={src} alt="" fill sizes="180px" className="object-contain drop-shadow-[0_10px_10px_rgba(54,39,30,.25)]" />
                         </span>
                       ) : (
                         <span className="text-[.5em] text-red">✱</span>
