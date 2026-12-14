@@ -1,31 +1,23 @@
-"use client";
-import { useRef, useState } from "react";
+import Image from "next/image";
 import { z } from "zod";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
-import { IconChevronLeft, IconChevronRight } from "./icons";
 import type { PublicProduct } from "@/server/public";
-import { CONTAINER } from "./layout";
+import { CONTAINER, SECTION_Y } from "./layout";
 import { SectionTitle } from "./kit";
+import { cutoutOf } from "./cutout";
 import { ProductVisual } from "./product-visual";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
-
-type Hito = { anio: string; titulo: string; texto: string };
+type Hito = { titulo: string; texto: string };
 
 const hitosSchema = z
-  .array(z.object({ anio: z.coerce.string().max(12), titulo: z.string().min(1).max(80), texto: z.string().max(280).default("") }))
+  .array(z.object({ titulo: z.string().min(1).max(80), texto: z.string().max(280).default("") }))
   .min(1)
   .max(8);
 
-/** Secuencia neutra: solo «Hoy» lleva fecha; el resto se rotula por tema. */
+/** Texto neutro, sin años. Se reemplaza por settings.historia_hitos si existe. */
 const DEFAULT_HITOS: Hito[] = [
-  { anio: "Inicio", titulo: "Abre la vitrina en Ibarra", texto: "Una heladería de barrio con helados hechos con cariño, para compartir." },
-  { anio: "Copas", titulo: "La copa de la casa", texto: "Bolas generosas, fruta y toppings armados al momento frente a ti." },
-  { anio: "Fruta", titulo: "Frutería", texto: "Fresas con crema, ensaladas y jugos con fruta de la sierra." },
-  { anio: "Café", titulo: "Cafetería y desayunos", texto: "Café de altura y algo rico para empezar el día." },
-  { anio: "Hoy", titulo: "El placer de saborear", texto: "La misma receta de siempre, ahora también a un clic de distancia." },
+  { titulo: "Abre la vitrina en Ibarra", texto: "Una heladería de barrio con helados hechos con cariño, para compartir." },
+  { titulo: "La copa de la casa", texto: "Bolas generosas, fruta y toppings armados al momento frente a ti." },
+  { titulo: "El placer de saborear", texto: "La misma receta de siempre, ahora también a un clic de distancia." },
 ];
 
 function parseHitos(raw: string | undefined): Hito[] {
@@ -38,121 +30,50 @@ function parseHitos(raw: string | undefined): Hito[] {
   }
 }
 
+const BG = ["bg-beige", "bg-white", "bg-sky"];
+
+/** Historia del local (desde ajustes) y tres figuras rectas con sombra dura. */
 export function StoryGallery({ products, settings }: { products: PublicProduct[]; settings: Record<string, string> }) {
   const hitos = parseHitos(settings.historia_hitos);
   const nombre = settings.nombre_local ?? "La Rosinelda";
-  const withPhoto = products.filter((p) => p.imagenUrl);
-  const section = useRef<HTMLElement>(null);
-  const track = useRef<HTMLDivElement>(null);
-  const bar = useRef<HTMLSpanElement>(null);
-  const [index, setIndex] = useState(0);
-
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 861px) and (prefers-reduced-motion: no-preference)", () => {
-        const sec = section.current;
-        const tr = track.current;
-        if (!sec || !tr) return;
-        sec.dataset.pinned = "1";
-        const dist = () => Math.max(0, tr.scrollWidth - window.innerWidth);
-        const tl = gsap.timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: {
-            trigger: sec,
-            start: "top top",
-            end: () => "+=" + dist(),
-            scrub: 0.8,
-            pin: true,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-          },
-        });
-        tl.to(tr, { x: () => -dist() }, 0);
-        if (bar.current) tl.fromTo(bar.current, { scaleX: 0 }, { scaleX: 1 }, 0);
-        return () => {
-          delete sec.dataset.pinned;
-        };
-      });
-      return () => mm.revert();
-    },
-    { scope: section },
-  );
-
-  const go = (dir: 1 | -1) => {
-    const tr = track.current;
-    if (!tr) return;
-    const cards = Array.from(tr.children) as HTMLElement[];
-    const next = Math.max(0, Math.min(cards.length - 1, index + dir));
-    tr.scrollTo({ left: cards[next].offsetLeft - cards[0].offsetLeft, behavior: "smooth" });
-    setIndex(next);
-  };
-  const onScroll = () => {
-    const tr = track.current;
-    if (!tr || section.current?.dataset.pinned) return;
-    const cards = Array.from(tr.children) as HTMLElement[];
-    const x = tr.scrollLeft + cards[0].offsetLeft;
-    let best = 0;
-    cards.forEach((c, i) => {
-      if (Math.abs(c.offsetLeft - x) < Math.abs(cards[best].offsetLeft - x)) best = i;
-    });
-    setIndex(best);
-  };
-
+  const withCut = products.filter((p) => cutoutOf(p));
+  const pics = (withCut.length >= 3 ? withCut : products.filter((p) => cutoutOf(p) || p.imagenUrl)).slice(0, 3);
   return (
-    <section
-      id="historia"
-      ref={section}
-      aria-label="Nuestra historia"
-      className="group relative flex scroll-mt-20 flex-col justify-center overflow-hidden bg-beige py-[clamp(72px,10vw,140px)] text-brown data-[pinned]:min-h-screen data-[pinned]:py-10"
-    >
-      <div className={`${CONTAINER} flex flex-wrap items-end justify-between gap-6`}>
-        <SectionTitle title="Nuestra historia">Una heladería de barrio que creció junto a Ibarra. Así se ha ido armando {nombre}.</SectionTitle>
-        <div className="flex gap-2 group-data-[pinned]:hidden">
-          <button type="button" onClick={() => go(-1)} disabled={index === 0} aria-label="Hito anterior" className="grid size-12 place-items-center border-2 border-brown bg-brown text-white transition hover:bg-brown-light active:scale-95 disabled:opacity-40">
-            <IconChevronLeft className="size-6" />
-          </button>
-          <button type="button" onClick={() => go(1)} disabled={index >= hitos.length - 1} aria-label="Hito siguiente" className="grid size-12 place-items-center border-2 border-brown bg-brown text-white transition hover:bg-brown-light active:scale-95 disabled:opacity-40">
-            <IconChevronRight className="size-6" />
-          </button>
+    <section id="historia" aria-labelledby="historia-titulo" className={`scroll-mt-20 bg-bg ${SECTION_Y} pt-0 sm:pt-0`}>
+      <div className={CONTAINER}>
+        <SectionTitle title="Nuestra historia" label="Nuestra historia" meta="Ibarra" />
+        <div className="mt-8 grid gap-6 md:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] md:gap-12">
+          <h3 id="historia-titulo" className="font-display text-h3 text-brown">Una heladería de barrio que creció junto a Ibarra. Así se ha ido armando {nombre}.</h3>
+          <div className="grid gap-4 text-body">
+            {hitos.map((h) => (
+              <p key={h.titulo} className="m-0">
+                <b className="font-bold">{h.titulo}.</b> {h.texto}
+              </p>
+            ))}
+          </div>
         </div>
-      </div>
-
-      <div
-        ref={track}
-        onScroll={onScroll}
-        tabIndex={0}
-        role="list"
-        aria-label="Línea de tiempo"
-        className="mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-6 [scrollbar-width:none] sm:gap-7 sm:px-[5vw] group-data-[pinned]:w-max group-data-[pinned]:snap-none group-data-[pinned]:overflow-visible group-data-[pinned]:pb-4 [&::-webkit-scrollbar]:hidden"
-      >
-        {hitos.map((h, i) => {
-          const p = withPhoto.length ? withPhoto[i % withPhoto.length] : null;
-          return (
-            <div
-              key={i}
-              role="listitem"
-              className="w-[min(78vw,420px)] shrink-0 snap-start overflow-hidden border-2 border-brown bg-surface"
-            >
-              <div className="relative aspect-[4/3] overflow-hidden bg-beige/40">
-                {p ? <ProductVisual src={p.imagenUrl} alt="" seed={p.id} sizes="(min-width:861px) 420px, 78vw" /> : <ProductVisual src={null} alt="" seed={i} sizes="420px" />}
-              </div>
-              <div className="px-6 pb-7 pt-5">
-                <p className="font-display text-[clamp(2.5rem,4vw,3.5rem)] leading-none text-brown">{h.anio}</p>
-                <h3 className="mt-2 font-display text-2xl leading-tight text-brown">{h.titulo}</h3>
-                {h.texto && <p className="mt-2 text-base leading-relaxed text-fg-muted">{h.texto}</p>}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      <div className={`${CONTAINER} hidden group-data-[pinned]:block`} aria-hidden>
-        <span className="block h-1 overflow-hidden bg-brown/15">
-          <span ref={bar} className="block h-full origin-left scale-x-0 bg-brown" />
-        </span>
+        {pics.length > 0 && (
+          <ul className="mt-10 grid grid-cols-2 gap-5 sm:grid-cols-3">
+            {pics.map((p, i) => {
+              const cut = cutoutOf(p);
+              return (
+                <li key={p.id} className={i === 2 ? "col-span-2 sm:col-span-1" : ""}>
+                  <figure className="m-0 border-2 border-ink shadow-[4px_4px_0_var(--ink)]">
+                    <div className={`relative aspect-square ${BG[i % BG.length]}`}>
+                      {cut ? (
+                        <Image src={cut} alt="" fill sizes="(min-width:640px) 30vw, 50vw" className="object-contain p-[10%]" />
+                      ) : (
+                        <ProductVisual src={p.imagenUrl} alt="" seed={p.id} sizes="(min-width:640px) 30vw, 50vw" />
+                      )}
+                    </div>
+                    <figcaption className="border-t-2 border-ink px-3 py-2.5 text-sm">{p.nombre}</figcaption>
+                  </figure>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
     </section>
   );
 }
-

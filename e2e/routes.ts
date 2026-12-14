@@ -1,7 +1,7 @@
 import type { APIRequestContext } from "@playwright/test";
 
 /** Rutas públicas. "/" es obligatoria; las demás se omiten si aún no existen (404), salvo E2E_STRICT=1. */
-export const PUBLIC_ROUTES = ["/", "/sabores", "/menu", "/arma-tu-helado", "/historia", "/visitanos"];
+export const PUBLIC_ROUTES = ["/", "/menu", "/pedido", "/visitanos"];
 export const STRICT = process.env.E2E_STRICT === "1";
 
 export async function routeStatus(request: APIRequestContext, path: string): Promise<number> {

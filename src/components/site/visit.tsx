@@ -1,56 +1,59 @@
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
-import type { ReactNode } from "react";
+import { ButtonLink } from "./button";
 import { CONTAINER, SECTION_Y } from "./layout";
 import { SectionTitle } from "./kit";
 import { Socials } from "./socials";
 
-function Row({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+function Line({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <li className="flex gap-4">
-      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-yellow text-brown [&_svg]:size-5">{icon}</span>
-      <div className="min-w-0">
-        <p className="font-display text-lg text-brown dark:text-fg">{label}</p>
-        <div className="text-body text-fg-muted">{children}</div>
-      </div>
-    </li>
+    <div className="grid grid-cols-[1fr_auto] gap-4 border-t border-beige py-2 text-body">
+      <span>{label}</span>
+      <b className="text-right font-bold">{children}</b>
+    </div>
   );
 }
 
+/** Caja de mapa + datos del local (todo viene de settings). */
 export function Visit({ settings }: { settings: Record<string, string> }) {
   const { direccion, horario, telefono, email, maps_query } = settings;
-  const sw = 1.75;
+  const mapsHref = maps_query ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(maps_query)}` : null;
   return (
-    <section id="visitanos" aria-label="Visítanos" className={`scroll-mt-20 bg-bg ${SECTION_Y}`}>
+    <section id="visitanos" aria-label="Cómo llegar" className={`scroll-mt-20 bg-bg ${SECTION_Y}`}>
       <div className={CONTAINER}>
-        <SectionTitle title="Visítanos" />
-        <div className="mt-12 grid gap-8 lg:grid-cols-2">
-          <ul className="space-y-6 rounded-[28px] bg-surface-2 p-6 sm:p-8">
-            {direccion && <Row icon={<MapPin strokeWidth={sw} aria-hidden />} label="Dirección">{direccion}</Row>}
-            {horario && <Row icon={<Clock strokeWidth={sw} aria-hidden />} label="Horario">{horario}</Row>}
-            {telefono && (
-              <Row icon={<Phone strokeWidth={sw} aria-hidden />} label="Teléfono">
-                <a href={`tel:${telefono.replace(/[^+\d]/g, "")}`} className="inline-flex min-h-11 items-center underline decoration-red underline-offset-4 hover:text-fg">{telefono}</a>
-              </Row>
-            )}
-            {email && (
-              <Row icon={<Mail strokeWidth={sw} aria-hidden />} label="Correo">
-                <a href={`mailto:${email}`} className="inline-flex min-h-11 items-center break-all underline decoration-red underline-offset-4 hover:text-fg">{email}</a>
-              </Row>
-            )}
-            <li><Socials settings={settings} /></li>
-          </ul>
-          {maps_query && (
-            <div className="h-80 overflow-hidden rounded-[28px] bg-surface-2 lg:h-full lg:min-h-[26rem]">
+        <div className="grid border-2 border-ink md:grid-cols-2">
+          <div className="relative min-h-[360px] bg-sky">
+            {maps_query ? (
               <iframe
                 title={`Mapa de ubicación de ${settings.nombre_local ?? "nuestro local"}`}
                 src={`https://www.google.com/maps?q=${encodeURIComponent(maps_query)}&output=embed`}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                className="size-full border-0"
+                className="absolute inset-0 size-full border-0"
                 allowFullScreen
               />
+            ) : null}
+          </div>
+          <div className="grid content-start gap-5 p-6 sm:p-9">
+            <SectionTitle title="Cómo llegar" />
+            {direccion && <p className="m-0 font-display text-h3 text-brown">{direccion}</p>}
+            <div>
+              {horario && <Line label="Horario">{horario}</Line>}
+              {telefono && (
+                <Line label="Teléfono">
+                  <a href={`tel:${telefono.replace(/[^+\d]/g, "")}`} className="inline-flex min-h-11 items-center underline decoration-red underline-offset-4">{telefono}</a>
+                </Line>
+              )}
+              {email && (
+                <Line label="Correo">
+                  <a href={`mailto:${email}`} className="inline-flex min-h-11 items-center break-all underline decoration-red underline-offset-4">{email}</a>
+                </Line>
+              )}
             </div>
-          )}
+            <div className="flex flex-wrap gap-3">
+              {mapsHref && <ButtonLink href={mapsHref} external>Abrir en Maps</ButtonLink>}
+              <ButtonLink href="/pedido" variant="light">Pedir</ButtonLink>
+            </div>
+            <Socials settings={settings} />
+          </div>
         </div>
       </div>
     </section>

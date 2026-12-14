@@ -34,7 +34,7 @@ export function Favorites({ items, ivaRateBp, colors = {} }: { items: PublicProd
                 index={i}
                 sizes="(min-width:1024px) 280px, 60vw"
                 affordance="plus"
-                className="bg-surface-2"
+               
               />
             </motion.li>
           ))}

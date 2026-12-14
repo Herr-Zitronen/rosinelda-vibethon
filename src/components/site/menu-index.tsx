@@ -153,13 +153,15 @@ export function MenuIndex({
   // Si el componente se desmonta abierto, deja la página en su sitio.
   useEffect(() => () => release(false), []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const wa = settings.whatsapp ? `https://wa.me/${settings.whatsapp.replace(/\D/g, "")}` : null;
+
   return (
     <nav
       ref={root}
       id="menu-index"
       aria-label="Menú principal"
       inert={!open}
-      className={`fixed inset-y-0 right-0 w-[78%] bg-[#2A1608] text-[#FFFFFF] max-md:w-[88%] ${open ? "visible" : "invisible"} ${reduced ? "z-[45]" : "z-0"}`}
+      className={`fixed inset-y-0 right-0 w-[78%] bg-ink text-white max-md:w-[88%] ${open ? "visible" : "invisible"} ${reduced ? "z-[45]" : "z-0"}`}
       style={reduced && !open ? { opacity: 0 } : undefined}
     >
       <div className="relative z-[2] flex h-full flex-col overflow-y-auto pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-[5.5rem] md:pb-8 md:pt-[6.5rem]">
@@ -168,7 +170,7 @@ export function MenuIndex({
             {links.map((l, i) => {
               const on = isActive(pathname, l.href);
               return (
-                <li key={l.href} className="overflow-hidden border-t border-[#FFFFFF]/25 last:border-b">
+                <li key={l.href} className="overflow-hidden border-t border-white/25 last:border-b">
                   <span className="mi-in block">
                     <TransitionLink
                       href={l.href}
@@ -176,12 +178,12 @@ export function MenuIndex({
                       onClick={() => l.href === pathname && onCloseRef.current()}
                       onPointerEnter={() => setActive(i)}
                       onFocus={() => setActive(i)}
-                      className={`relative isolate flex min-h-14 items-baseline gap-4 px-2 py-2 font-display text-h3 leading-tight text-[#FFFFFF] outline-offset-[-3px] before:absolute before:inset-0 before:-z-10 before:origin-bottom before:scale-y-0 before:bg-[#FFFFFF] before:transition-transform before:duration-[450ms] before:ease-out-expo hover:text-[#61340E] hover:before:scale-y-100 focus-visible:text-[#61340E] focus-visible:before:scale-y-100 motion-reduce:before:transition-none ${on ? "text-sky" : ""}`}
-                    >
-                      <span aria-hidden className="w-7 shrink-0 font-sans text-label tabular-nums opacity-60">
+                      className={`group/mi flex min-h-14 items-baseline gap-5 py-3 font-display text-[clamp(3rem,7vw,7rem)] font-bold leading-[.95] text-white outline-offset-[-3px] hover:text-yellow focus-visible:text-yellow ${on ? "text-yellow" : ""}`}
+>
+                      <span aria-hidden className="w-8 shrink-0 font-display text-[15px] tabular-nums opacity-70">
                         {String(i + 1).padStart(2, "0")}
                       </span>
-                      <span>{l.label}</span>
+                      <span className="transition-transform duration-[450ms] ease-out-expo group-hover/mi:translate-x-[18px] group-focus-visible/mi:translate-x-[18px] motion-reduce:transition-none">{l.label}</span>
                     </TransitionLink>
                   </span>
                 </li>
@@ -209,10 +211,17 @@ export function MenuIndex({
           </div>
         </div>
         <div className="mi-fade mt-6 px-4 text-sm leading-relaxed md:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4 border-t border-[#FFFFFF]/25 pt-5">
+          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4 border-t border-white/25 pt-5">
             <div className="space-y-1">
               {settings.direccion && <p>{settings.direccion}</p>}
-              {settings.horario && <p className="text-[#FFFFFF]/85">{settings.horario}</p>}
+              {settings.horario && <p className="text-white/85">{settings.horario}</p>}
+              {wa && (
+                <p>
+                  <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:text-yellow">
+                    WhatsApp<span className="sr-only"> (se abre en otra pestaña)</span>
+                  </a>
+                </p>
+              )}
             </div>
             <Socials settings={settings} tone="dark" />
           </div>

@@ -5,8 +5,9 @@ import { ButtonLink } from "@/components/site/button";
 import { cutoutOf } from "@/components/site/cutout";
 import { CONTAINER } from "@/components/site/layout";
 import { priceLabel } from "@/components/site/price";
+import { PageHead } from "@/components/site/page-head";
 import { ProductVisual } from "@/components/site/product-visual";
-import { COLORS, CREAM, inkFor, productColor } from "@/components/site/routes";
+import { COLORS, inkFor, productColor } from "@/components/site/routes";
 import { TransitionLink } from "@/components/site/transition";
 import { getSiteData } from "@/lib/site-data";
 import { slugify } from "@/lib/slug";
@@ -34,59 +35,42 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const { data, cat, product } = found;
   const agotado = !!product.agotado;
   const color = agotado ? COLORS.sky : productColor(product, cat);
-  const ink = inkFor(color);
   const cut = cutoutOf(product);
   const others = cat.products.filter((p) => p.id !== product.id);
   const name = product.nombre.replace(/^bolas?\s+de\s+/i, "");
 
   return (
     <>
-      <article className="grain relative flex min-h-dvh items-center overflow-hidden" style={{ background: color, color: ink }} aria-labelledby="producto-titulo">
-        <div className={`${CONTAINER} relative z-[2] grid items-center gap-6 pb-28 pt-28 md:grid-cols-[1.1fr_1fr] md:pb-16`}>
-          <div className="rise relative z-[3] min-w-0">
-            <TransitionLink href="/menu" className="inline-flex min-h-11 items-center font-display text-lg underline underline-offset-4">
-              Volver al menú
-            </TransitionLink>
-            <p className="mt-4 font-display text-xl">{cat.nombre}</p>
-            <h1 id="producto-titulo" className="mt-2 font-display text-display">
-              {name}
-            </h1>
-            {agotado && (
-              <p role="status" className="mt-4 inline-block bg-yellow px-3 py-1 font-display text-lg uppercase text-brown">
-                Agotado hoy
-              </p>
-            )}
-            {product.descripcion && <p className="mt-6 max-w-[44ch] text-body">{product.descripcion}</p>}
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <p className="price-plate text-[clamp(1.75rem,3.4vw,2.75rem)]">
-                {priceLabel(product.precioCents, data.ivaRateBp)}
-              </p>
-              {agotado ? (
-                <span aria-disabled="true" className="inline-flex min-h-12 cursor-not-allowed items-center border-2 border-current px-6 py-3 font-display text-cta opacity-80">
-                  Vuelve pronto
-                </span>
-              ) : (
-                <ButtonLink href="/arma-tu-helado" variant={ink === CREAM ? "light" : "primary"}>Arma el tuyo</ButtonLink>
-              )}
-            </div>
-          </div>
-          <div className="relative mx-auto aspect-square w-[min(88vw,640px)] md:w-full">
-            {cut ? (
-              <div className={`float absolute inset-0 [--r:6deg]${agotado ? " grayscale" : ""}`}>
-                <span aria-hidden className="absolute inset-x-[20%] bottom-[3%] h-[7%] rounded-[50%] bg-black/25 blur-[14px]" />
-                <Image src={cut} alt={product.nombre} fill priority sizes="(min-width:768px) 45vw, 88vw" className="relative object-contain drop-shadow-[0_30px_30px_rgba(0,0,0,.3)]" />
-              </div>
-            ) : (
-              <div className={`absolute inset-[6%] overflow-hidden rounded-full${agotado ? " grayscale" : ""} shadow-[0_30px_50px_-20px_rgba(0,0,0,.45)] ring-8 ring-white/40`}>
-                <ProductVisual src={product.imagenUrl} alt={product.nombre} seed={product.id} sizes="(min-width:768px) 45vw, 88vw" priority />
-              </div>
-            )}
-          </div>
+      <PageHead
+        crumbs={[{ label: "Menú", href: "/menu" }, { label: name }]}
+        title={name}
+        intro={product.descripcion || cat.nombre}
+        image={cut ?? product.imagenUrl}
+        color={color}
+      />
+      <section aria-label="Precio y pedido" className="bg-bg py-[clamp(32px,5vw,64px)]">
+        <div className={`${CONTAINER} flex flex-wrap items-center gap-4`}>
+          {agotado && (
+            <p role="status" className="inline-block bg-yellow px-3 py-1 font-display text-lg uppercase text-brown">
+              Agotado hoy
+            </p>
+          )}
+          <p className="price-plate text-[clamp(1.75rem,3.4vw,2.75rem)]">{priceLabel(product.precioCents, data.ivaRateBp)}</p>
+          {agotado ? (
+            <span aria-disabled="true" className="inline-flex min-h-12 cursor-not-allowed items-center border-2 border-brown px-6 py-3 font-display text-cta text-brown opacity-80">
+              Vuelve pronto
+            </span>
+          ) : (
+            <ButtonLink href="/pedido" variant="primary">Arma el tuyo</ButtonLink>
+          )}
+          <TransitionLink href="/menu" className="inline-flex min-h-11 items-center font-display text-lg text-brown underline underline-offset-4">
+            Volver al menú
+          </TransitionLink>
         </div>
-      </article>
+      </section>
 
       {others.length > 0 && (
-        <section aria-labelledby="otros-titulo" className="bg-bg py-[clamp(48px,7vw,96px)]">
+        <section aria-labelledby="otros-titulo" className="bg-surface-2 py-[clamp(48px,7vw,96px)]">
           <div className={CONTAINER}>
             <h2 id="otros-titulo" className="font-display text-h2 text-brown dark:text-fg">
               Otros de la categoría
@@ -101,7 +85,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                       href={`/menu/${slugify(p.nombre)}`}
                       color={c}
                       label={p.nombre}
-                      className="group flex h-full min-h-[44px] flex-col overflow-hidden rounded-[24px]"
+                      className="group flex h-full min-h-[44px] flex-col overflow-hidden "
                       style={{ background: c, color: inkFor(c) }}
                     >
                       <span className="relative block aspect-square">

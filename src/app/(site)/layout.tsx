@@ -27,7 +27,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const previews: Record<string, string | null> = {};
   NAV_LINKS.forEach((l, i) => {
     previews[l.href] =
-      (l.href === "/sabores" ? byTipo("sabor") : l.href === "/arma-tu-helado" ? byTipo("cono") : null) ?? pool[i % Math.max(pool.length, 1)]?.src ?? null;
+      (l.href === "/menu" ? byTipo("sabor") : null) ?? pool[i % Math.max(pool.length, 1)]?.src ?? null;
   });
 
   return (

@@ -3,8 +3,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { routeStatus, STRICT } from "./routes";
 
 const ADMIN = { email: "admin@rosinelda.ec", password: "Rosinelda2026!" };
-const PUBLIC = ["/", "/menu", "/login", "/sabores", "/visitanos"];
-const OPTIONAL = new Set(["/sabores", "/menu", "/visitanos"]);
+const PUBLIC = ["/", "/menu", "/login", "/pedido", "/visitanos"];
+const OPTIONAL = new Set(["/pedido", "/menu", "/visitanos"]);
 
 async function audit(page: import("@playwright/test").Page, label: string) {
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();

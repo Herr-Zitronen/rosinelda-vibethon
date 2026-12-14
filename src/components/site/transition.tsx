@@ -13,63 +13,34 @@ import {
   type ReactNode,
 } from "react";
 import gsap from "gsap";
+import { CustomEase } from "gsap/CustomEase";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLenis } from "./motion/smooth-scroll";
-import { inkFor, pageMeta } from "./routes";
+import { pageMeta } from "./routes";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, CustomEase);
 
 type NavOpts = { color?: string; label?: string };
 type Ctx = { navigate: (href: string, opts?: NavOpts) => void };
 const TransitionCtx = createContext<Ctx | null>(null);
 
-// Retraso por columna: cada gota cae a su ritmo.
-const LAG = [0.2, 0.75, 0.35, 0.95, 0.1, 0.6, 0.4, 0.85, 0, 0.7, 0.3, 0.9, 0.5, 0.15, 0.8];
-const SPREAD = 0.55;
-const N = LAG.length - 1;
-
-function edge(p: number, endPad: number): number[] {
-  return LAG.map((lag) => {
-    const q = Math.min(1, Math.max(0, p * (1 + SPREAD) - lag * SPREAD));
-    return q * 100 + (q >= 1 ? endPad : 0);
-  });
-}
-function curve(ys: number[], reverse = false): string {
-  const pts = ys.map((y, i) => [(i / N) * 100, y] as const);
-  if (reverse) pts.reverse();
-  let d = "";
-  for (let i = 1; i < pts.length; i++) {
-    const [x0, y0] = pts[i - 1];
-    const [x1, y1] = pts[i];
-    const mx = (x0 + x1) / 2;
-    d += `C${mx} ${y0} ${mx} ${y1} ${x1} ${y1}`;
-  }
-  return d;
-}
-/** a: borde inferior de la cortina (0 arriba -> 1 fuera por abajo); b: borde superior. */
-function curtainPath(a: number, b: number): string {
-  const bottom = edge(a, 2);
-  const top = b <= 0 ? LAG.map(() => -2) : edge(b, 2);
-  return `M0 ${top[0]}${curve(top)}L100 ${bottom[N]}${curve(bottom, true)}Z`;
-}
+CustomEase.create("tel-io", ".87,0,.13,1");
+CustomEase.create("tel-out", ".22,1,.36,1");
+CustomEase.create("tel-in", ".64,0,.78,0");
 
 export function TransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const lenis = useLenis();
   const root = useRef<HTMLDivElement>(null);
-  const pathEl = useRef<SVGPathElement>(null);
-  const labelEl = useRef<HTMLDivElement>(null);
-  const state = useRef({ a: 0, b: 0 });
+  const panelEl = useRef<HTMLDivElement>(null);
+  const nameEl = useRef<HTMLSpanElement>(null);
+  const lineEl = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
   const waiting = useRef(false);
   const failsafe = useRef<number | null>(null);
   const lenisRef = useRef(lenis);
   lenisRef.current = lenis;
-
-  const draw = useCallback(() => {
-    pathEl.current?.setAttribute("d", curtainPath(state.current.a, state.current.b));
-  }, []);
 
   const finish = useCallback(() => {
     const el = root.current;
@@ -77,8 +48,6 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       el.style.visibility = "hidden";
       el.style.pointerEvents = "none";
     }
-    state.current.a = 0;
-    state.current.b = 0;
     busy.current = false;
     waiting.current = false;
     lenisRef.current?.start();
@@ -92,11 +61,13 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         ScrollTrigger.refresh();
-        gsap.to(labelEl.current, { opacity: 0, y: -30, duration: 0.3, ease: "power2.in" });
-        gsap.to(state.current, { b: 1, duration: 0.7, delay: 0.25, ease: "power3.inOut", onUpdate: draw, onComplete: finish });
+        const main = document.getElementById("contenido");
+        gsap.to(nameEl.current, { yPercent: -105, duration: 0.38, ease: "tel-in" });
+        gsap.to(panelEl.current, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.6, delay: 0.16, ease: "tel-io", onComplete: finish });
+        if (main) gsap.fromTo(main, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, delay: 0.5, ease: "tel-out", clearProps: "opacity,transform" });
       }),
     );
-  }, [draw, finish]);
+  }, [finish]);
 
   const navigate = useCallback(
     (href: string, opts?: NavOpts) => {
@@ -115,30 +86,26 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       busy.current = true;
       const meta = pageMeta(href, opts);
       const el = root.current!;
-      pathEl.current!.style.fill = meta.color;
-      labelEl.current!.textContent = meta.name;
-      labelEl.current!.style.color = inkFor(meta.color);
-      gsap.set(labelEl.current, { opacity: 0, y: 30 });
-      state.current.a = 0;
-      state.current.b = 0;
-      draw();
+      nameEl.current!.textContent = meta.name;
+      gsap.set(panelEl.current, { clipPath: "inset(100% 0% 0% 0%)" });
+      gsap.set(nameEl.current, { yPercent: 105 });
+      gsap.set(lineEl.current, { width: 0 });
       el.style.visibility = "visible";
       el.style.pointerEvents = "auto";
       lenisRef.current?.stop();
-      gsap.to(labelEl.current, { opacity: 1, y: 0, duration: 0.35, delay: 0.3, ease: "power3.out" });
-      gsap.to(state.current, {
-        a: 1,
-        duration: 0.6,
-        ease: "power2.in",
-        onUpdate: draw,
-        onComplete: () => {
-          waiting.current = true;
-          router.push(href);
-          failsafe.current = window.setTimeout(() => waiting.current && reveal(), 8000);
-        },
-      });
+      gsap
+        .timeline({
+          onComplete: () => {
+            waiting.current = true;
+            router.push(href);
+            failsafe.current = window.setTimeout(() => waiting.current && reveal(), 8000);
+          },
+        })
+        .to(panelEl.current, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "tel-io" })
+        .to(lineEl.current, { width: "100%", duration: 0.65, ease: "tel-out" }, ">")
+        .to(nameEl.current, { yPercent: 0, duration: 0.52, ease: "tel-out" }, "<");
     },
-    [draw, reveal, router],
+    [reveal, router],
   );
 
   useEffect(() => {
@@ -151,7 +118,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
 
   useEffect(
     () => () => {
-      gsap.killTweensOf(state.current);
+      gsap.killTweensOf([panelEl.current, nameEl.current, lineEl.current]);
       if (failsafe.current) window.clearTimeout(failsafe.current);
     },
     [],
@@ -163,10 +130,12 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     <TransitionCtx.Provider value={value}>
       {children}
       <div ref={root} aria-hidden="true" className="pointer-events-none invisible fixed inset-0 z-[90]">
-        <svg className="absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
-          <path ref={pathEl} d="M0 -2L100 -2L100 -2L0 -2Z" fill="#7DCBE3" />
-        </svg>
-        <div ref={labelEl} className="absolute inset-0 grid place-items-center px-4 text-center font-display text-[clamp(3rem,13vw,11rem)] leading-none tracking-[-0.03em] opacity-0" />
+        <div ref={panelEl} className="absolute inset-0 grid place-items-center bg-ink px-4 text-center text-white" style={{ clipPath: "inset(100% 0% 0% 0%)" }}>
+          <div className="overflow-hidden">
+            <span ref={nameEl} className="block font-display text-[clamp(3.5rem,9vw,9.5rem)] font-bold leading-[.95]" />
+          </div>
+          <div ref={lineEl} className="absolute bottom-0 left-0 h-1 w-0 bg-yellow" />
+        </div>
       </div>
     </TransitionCtx.Provider>
   );
@@ -174,7 +143,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
 
 type LinkProps = Omit<ComponentProps<typeof Link>, "href"> & { href: string; color?: string; label?: string };
 
-/** Link interno con cortina de goteo. Sin proveedor (p. ej. 404) se comporta como un Link normal. */
+/** Link interno con el telón de transición. Sin proveedor (p. ej. 404) se comporta como un Link normal. */
 export function TransitionLink({ href, color, label, onClick, ...rest }: LinkProps) {
   const ctx = useContext(TransitionCtx);
   const handle = (e: MouseEvent<HTMLAnchorElement>) => {

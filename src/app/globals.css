@@ -175,3 +175,11 @@ h1, h2, h3, h4, .font-display, button, nav { font-family: var(--font-display); }
 
 /* Ticket del POS como pieza de papel (borde inferior cortado). */
 .ticket-paper { clip-path: polygon(0 0,100% 0,100% calc(100% - 10px),95% 100%,90% calc(100% - 10px),85% 100%,80% calc(100% - 10px),75% 100%,70% calc(100% - 10px),65% 100%,60% calc(100% - 10px),55% 100%,50% calc(100% - 10px),45% 100%,40% calc(100% - 10px),35% 100%,30% calc(100% - 10px),25% 100%,20% calc(100% - 10px),15% 100%,10% calc(100% - 10px),5% 100%,0 calc(100% - 10px)); }
+
+/* Header: subrayado que entra por la izquierda y punto de estado en vivo. */
+.hd-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 2px; background: var(--brand-brown); transform: scaleX(0); transform-origin: right; transition: transform .35s cubic-bezier(.22,1,.36,1); }
+.hd-link:hover::after, .hd-link[aria-current="page"]::after, .hd-link:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+.hd-dot { width: 10px; height: 10px; border-radius: 50%; background: #2f9a4d; box-shadow: 0 0 0 0 rgba(47,154,77,.55); animation: hd-pulse 2s infinite; }
+.hd-dot.off { background: var(--brand-red); animation: none; }
+@keyframes hd-pulse { 70% { box-shadow: 0 0 0 8px rgba(47,154,77,0); } 100% { box-shadow: 0 0 0 0 rgba(47,154,77,0); } }
+@media (prefers-reduced-motion: reduce) { .hd-link::after { transition: none; } .hd-dot { animation: none; } }

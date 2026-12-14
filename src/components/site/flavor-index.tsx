@@ -1,34 +1,18 @@
-"use client";
-import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
+import type { CSSProperties } from "react";
 import type { PublicProduct } from "@/server/public";
 import { cn } from "@/lib/cn";
 import { slugify } from "@/lib/slug";
-import { cutoutOf } from "./cutout";
 import { CONTAINER, SECTION_Y } from "./layout";
 import { flavorTheme } from "./flavor-theme";
 import { SectionHeading } from "./motion/split-heading";
-import { useFinePointer, useIsReducedMotion } from "./motion/hooks";
-import { GSAP_EASE } from "./motion/tokens";
 import { priceLabel } from "./price";
 import { TransitionLink } from "./transition";
 
-gsap.registerPlugin(useGSAP);
-
 const show = (name: string) => name.replace(/^bolas?\s+de\s+/i, "");
 
-/** Recorte del sabor o, si falta, una bola del color del sabor. */
-function Cup({ f, index, sizes }: { f: PublicProduct; index: number; sizes: string }) {
-  const cut = cutoutOf(f);
-  if (cut) return <Image src={cut} alt="" fill sizes={sizes} className="object-contain drop-shadow-[0_18px_18px_rgba(0,0,0,.45)]" />;
-  return <span aria-hidden className="absolute inset-[12%] rounded-full" style={{ background: flavorTheme(f.nombre, index).scoop, boxShadow: "inset -1.2rem -1.6rem 0 rgba(0,0,0,.16), inset .8rem .8rem 0 rgba(255,255,255,.18)" }} />;
-}
-
 /**
- * Índice gigante de sabores sobre café casi negro. Con mouse, la copa sigue al cursor (quickTo);
- * en táctil, la copa aparece dentro de la fila que cruza el centro de la pantalla.
+ * Índice gigante de sabores sobre café casi negro. Hover, foco o toque: el fondo del color del sabor
+ * barre la fila desde la izquierda, el nombre se corre 16px y aparece la placa de precio.
  */
 export function FlavorIndex({
   flavors,
@@ -36,121 +20,51 @@ export function FlavorIndex({
   title,
   id = "indice-sabores",
 }: {
-  flavors: PublicProduct[];
+  flavors: (PublicProduct & { agotado?: boolean })[];
   ivaRateBp: number;
   title: string;
   id?: string;
 }) {
-  const stage = useRef<HTMLDivElement>(null);
-  const cup = useRef<HTMLDivElement>(null);
-  const move = useRef<{ x: (v: number) => void; y: (v: number) => void } | null>(null);
-  const fine = useFinePointer();
-  const reduce = useIsReducedMotion();
-  const [active, setActive] = useState<number | null>(null);
-
-  useGSAP(
-    () => {
-      if (!cup.current) return;
-      const opts = { duration: reduce ? 0 : 0.6, ease: GSAP_EASE.expo };
-      move.current = { x: gsap.quickTo(cup.current, "x", opts), y: gsap.quickTo(cup.current, "y", opts) };
-    },
-    { scope: stage, dependencies: [reduce] },
-  );
-
-  // Táctil / sin hover: la fila que cruza el centro de la pantalla muestra su copa.
-  useEffect(() => {
-    if (fine || !stage.current) return;
-    const rows = Array.from(stage.current.querySelectorAll<HTMLElement>("[data-row]"));
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.row));
-      },
-      { rootMargin: "-42% 0px -42% 0px" },
-    );
-    rows.forEach((r) => io.observe(r));
-    return () => io.disconnect();
-  }, [fine, flavors.length]);
-
-  const place = (clientX: number, clientY: number) => {
-    const r = stage.current?.getBoundingClientRect();
-    if (r) {
-      move.current?.x(clientX - r.left);
-      move.current?.y(clientY - r.top);
-    }
-  };
-
   if (flavors.length === 0) return null;
   return (
-    <section aria-labelledby={id} className={cn("relative grain grain-dark bg-blk text-cream", SECTION_Y)}>
+    <section id={id === "indice-sabores" ? undefined : id} aria-labelledby={`${id}-t`} className={cn("relative grain grain-dark bg-ink text-white", SECTION_Y)}>
       <div className={cn(CONTAINER, "relative z-[2]")}>
-        <SectionHeading id={id} text={title} className="font-display text-h2 text-cream" />
-        <div
-          ref={stage}
-          className="relative mt-10"
-          onPointerMove={(e) => fine && e.pointerType === "mouse" && place(e.clientX, e.clientY)}
-          onPointerLeave={() => fine && setActive(null)}
-        >
-          <ul>
-            {flavors.map((f, i) => {
-              const theme = flavorTheme(f.nombre, i);
-              const dim = active !== null && active !== i;
-              return (
-                <li key={f.id} className="border-t border-cream/20 last:border-b">
-                  <TransitionLink
-                    href={`/menu/${slugify(f.nombre)}`}
-                    color={theme.bg}
-                    label={show(f.nombre)}
-                    data-row={i}
-                    onPointerEnter={(e) => fine && e.pointerType === "mouse" && setActive(i)}
-                    onFocus={(e) => {
-                      if (!fine) return;
-                      setActive(i);
-                      const r = e.currentTarget.getBoundingClientRect();
-                      place(r.left + r.width * 0.7, r.top + r.height / 2);
-                    }}
-                    onBlur={() => fine && setActive(null)}
+        <SectionHeading id={`${id}-t`} text={title} className="font-display text-h2 text-white" />
+        <ul className="mt-10">
+          {flavors.map((f, i) => {
+            const theme = flavorTheme(f.nombre, i);
+            return (
+              <li key={f.id} className="border-t border-white/20 last:border-b">
+                <TransitionLink
+                  href={`/menu/${slugify(f.nombre)}`}
+                  color={theme.bg}
+                  label={show(f.nombre)}
+                  style={{ "--wipe": theme.bg, "--wipe-ink": theme.ink } as CSSProperties}
+                  className="group/row relative flex min-h-14 items-center gap-4 overflow-hidden px-2 py-3 transition-colors duration-300 hover:text-[color:var(--wipe-ink)] focus-visible:text-[color:var(--wipe-ink)] focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-4 focus-visible:outline-sky active:text-[color:var(--wipe-ink)] motion-reduce:transition-none sm:gap-8 sm:px-4"
+                >
+                  <span
+                    aria-hidden
+                    className="absolute inset-0 z-0 bg-[color:var(--wipe)] transition-[clip-path] duration-500 ease-out-expo [clip-path:inset(0_100%_0_0)] group-hover/row:[clip-path:inset(0)] group-focus-visible/row:[clip-path:inset(0)] group-active/row:[clip-path:inset(0)] motion-reduce:transition-none"
+                  />
+                  <span aria-hidden className="relative z-[1] w-8 shrink-0 text-label tabular-nums opacity-70 sm:w-12">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span
                     className={cn(
-                      "flex min-h-14 items-center gap-4 py-3 transition-opacity duration-300 ease-out-soft focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-4 focus-visible:outline-sky motion-reduce:transition-none sm:gap-8",
-                      dim && "opacity-40",
+                      "relative z-[1] min-w-0 flex-1 font-display text-display text-white/80 transition-[transform,color] duration-500 ease-out-expo group-hover/row:translate-x-4 group-hover/row:text-[color:var(--wipe-ink)] group-focus-visible/row:translate-x-4 group-focus-visible/row:text-[color:var(--wipe-ink)] group-active/row:translate-x-4 group-active/row:text-[color:var(--wipe-ink)] motion-reduce:transition-none",
+                      f.agotado && "line-through decoration-2",
                     )}
                   >
-                    <span aria-hidden className="w-8 shrink-0 text-label tabular-nums text-cream/70 sm:w-12">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span className="min-w-0 flex-1 font-display text-display">{show(f.nombre)}</span>
-                    <span className="shrink-0 font-display text-cta tabular-nums text-cream">{priceLabel(f.precioCents, ivaRateBp)}</span>
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "relative size-14 shrink-0 scale-50 opacity-0 transition-[opacity,scale] duration-500 ease-out-expo motion-reduce:transition-none sm:size-20 [@media(pointer:fine)]:hidden",
-                        active === i && "scale-100 opacity-100",
-                      )}
-                    >
-                      <Cup f={f} index={i} sizes="80px" />
-                    </span>
-                  </TransitionLink>
-                </li>
-              );
-            })}
-          </ul>
-          <div
-            ref={cup}
-            aria-hidden
-            className="pointer-events-none absolute left-0 top-0 z-[3] hidden size-[clamp(180px,22vw,320px)] -translate-x-1/2 -translate-y-1/2 [@media(pointer:fine)]:block"
-          >
-            {flavors.map((f, i) => (
-              <span
-                key={f.id}
-                className={cn(
-                  "absolute inset-0 scale-75 opacity-0 transition-[opacity,scale] duration-300 ease-out-expo motion-reduce:transition-none",
-                  active === i && "scale-100 opacity-100",
-                )}
-              >
-                <Cup f={f} index={i} sizes="320px" />
-              </span>
-            ))}
-          </div>
-        </div>
+                    {show(f.nombre)}
+                  </span>
+                  <span className="price-plate relative z-[1] shrink-0 text-cta transition-opacity duration-300 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/row:opacity-100 [@media(hover:hover)]:group-focus-visible/row:opacity-100 motion-reduce:transition-none">
+                    {f.agotado ? "Agotado" : priceLabel(f.precioCents, ivaRateBp)}
+                  </span>
+                </TransitionLink>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

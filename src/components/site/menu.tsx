@@ -5,8 +5,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import gsap from "gsap";
 import { IconX } from "./icons";
 import { cn } from "@/lib/cn";
-import type { PublicCategory, PublicProduct } from "@/server/public";
+import type { SiteData, SiteProduct } from "@/lib/site-data";
 import { ButtonLink } from "./button";
+import { AddToOrder } from "./order/add-to-order";
 import { cutoutOf } from "./cutout";
 import { useIsReducedMotion } from "./motion/hooks";
 import { priceLabel } from "./price";
@@ -16,7 +17,8 @@ import { productColor } from "./routes";
 import { slugify } from "@/lib/slug";
 import { DUR, EASE, GSAP_EASE } from "./motion/tokens";
 
-type Open = { p: PublicProduct; color: string };
+type PublicCategory = SiteData["categories"][number];
+type Open = { p: SiteProduct; color: string };
 
 /** Delta (traslación y escala) que lleva el cuadro final de la tarjeta al cuadro de la baldosa. */
 function fromTile(tile: HTMLElement, card: HTMLElement) {
@@ -77,38 +79,36 @@ export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; 
 
   if (!cat)
     return (
-      <section id="menu" aria-label="Carta" className="bg-surface-2 py-16 text-center">
+      <section id="menu" aria-label="Carta" className="bg-bg py-16 text-center">
         <p className="mx-auto max-w-[40ch] text-body">Estamos preparando la carta. Vuelve en un momento o pregunta en el mostrador.</p>
       </section>
     );
 
   return (
-    <section id="menu" aria-label="Carta" className="scroll-mt-24 bg-surface-2 pb-16 pt-4 sm:pb-24">
+    <section id="menu" aria-label="Carta" className="scroll-mt-24 bg-bg pb-16 pt-4 sm:pb-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div role="tablist" aria-label="Categorías del menú" className="-mx-4 mb-8 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0">
+        <div role="group" aria-label="Categorías del menú" className="sticky top-[78px] z-10 -mx-4 mb-8 flex flex-wrap gap-2 bg-bg px-4 py-3 sm:mx-0 sm:px-0">
           {categories.map((c) => {
             const on = c.id === cat.id;
             return (
               <button
                 key={c.id}
-                role="tab"
-                id={`tab-${c.id}`}
-                aria-selected={on}
+                type="button"
+                aria-pressed={on}
                 aria-controls="menu-panel"
                 onClick={() => setActive(c.id)}
                 className={cn(
-                  "relative min-h-11 shrink-0 border-2 px-5 font-display text-base font-bold uppercase tracking-wide transition-colors",
-                  on ? "border-brown text-white" : "border-border bg-surface text-brown hover:border-brown-light",
+                  "min-h-11 border-2 border-brown px-4 font-display text-[15px] font-bold uppercase tracking-wide transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-red",
+                  on ? "bg-brown text-white" : "bg-white text-brown hover:bg-beige/40",
                 )}
               >
-                {on && <motion.span layoutId="menu-pill" className="absolute inset-0 -z-0 bg-brown" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}
-                <span className="relative">{c.nombre}</span>
+                {c.nombre}
               </button>
             );
           })}
         </div>
 
-        <div id="menu-panel" role="tabpanel" aria-labelledby={`tab-${cat.id}`}>
+        <div id="menu-panel" role="region" aria-label={cat.nombre}>
           <AnimatePresence mode="wait">
             <motion.ul
               key={cat.id}
@@ -172,7 +172,10 @@ export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; 
                 {sel.p.nombre}
               </h2>
               {sel.p.descripcion && <p className="max-w-[48ch] text-body text-fg-muted">{sel.p.descripcion}</p>}
-              <p><span className="price-plate text-h3">{priceLabel(sel.p.precioCents, ivaRateBp)}</span></p>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="price-plate text-h3">{priceLabel(sel.p.precioCents, ivaRateBp)}</span>
+                <AddToOrder id={sel.p.id} nombre={sel.p.nombre} priceCents={sel.p.precioCents} disabled={!!sel.p.agotado} />
+              </div>
               <div>
                 <ButtonLink href={`/menu/${slugify(sel.p.nombre)}`} color={sel.color} label={sel.p.nombre} onClick={finish}>
                   Ver detalle

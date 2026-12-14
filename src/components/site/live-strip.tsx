@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { openStatus, type OpenRange, type OpenStatus } from "@/lib/open-hours";
 
 /** Barra en vivo: abierto/cerrado según el horario (hora de Ecuador) y helado del día. */
-export function LiveStrip({ range, initial, helado }: { range: OpenRange; initial: OpenStatus; helado?: string | null }) {
+export function useOpenStatus(range: OpenRange, initial: OpenStatus): OpenStatus {
   const [st, setSt] = useState<OpenStatus>(initial);
   useEffect(() => {
     const tick = () => setSt(openStatus(range, Date.now()));
@@ -11,6 +11,11 @@ export function LiveStrip({ range, initial, helado }: { range: OpenRange; initia
     const id = window.setInterval(tick, 60_000);
     return () => window.clearInterval(id);
   }, [range]);
+  return st;
+}
+
+export function LiveStrip({ range, initial, helado }: { range: OpenRange; initial: OpenStatus; helado?: string | null }) {
+  const st = useOpenStatus(range, initial);
 
   return (
     <p

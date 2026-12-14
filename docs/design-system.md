@@ -33,15 +33,13 @@ El cuerpo de todas las páginas es blanco. El color de cada página o sabor solo
 
 | Ruta | Acento |
 |---|---|
-| `/` | sin acento (blanco, con bloques marrón) |
-| `/sabores` | rojo |
-| `/menu` | amarillo |
+| `/` | sin acento (blanco, con bloques casi negros) |
+| `/menu` | amarillo (incluye el índice de sabores, `#sabores`) |
 | `/menu/[slug]` | color del producto (`flavor-theme.ts`) |
-| `/arma-tu-helado` | celeste |
-| `/historia` | marrón |
-| `/visitanos` | beige |
+| `/pedido` | celeste |
+| `/visitanos` | beige (incluye «Nuestra historia», `#historia`) |
 
-La transición entre páginas (goteo) usa el color de la página destino.
+`/sabores`, `/historia` y `/arma-tu-helado` redirigen a `/menu`, `/visitanos` y `/pedido`. El acento solo aparece en la foto del encabezado de página (`PageHead`) y en campos de acento; el celeste y el beige nunca se tocan.
 
 ## Tipografía
 - Roles en `globals.css`: `text-display`, `text-h2`, `text-h3`, `text-body`, `text-cta` y `text-label`. No se usan tamaños arbitrarios (`text-[Npx]`) en el sitio; si falta un rol, se agrega aquí y en `globals.css`.
@@ -70,27 +68,30 @@ La transición entre páginas (goteo) usa el color de la página destino.
 - **Entrada «Telón con nombre»:** solo en la primera visita de la sesión (`HeroIntroGate` + `sessionStorage`). Un telón casi negro sube, «ROSINELDA» aparece por líneas y la copa cae con rebote; dura 1,3 s. No hay dibujos de conos.
 - **Portada «Capas que suben»:** la copa sube suave al hacer scroll, sin escalar ni girar; tres recortes reales a distintas profundidades, un riel con 3 favoritos y un bloque en la esquina.
 - **Progreso:** en /sabores, /menu e /historia, una copa en la esquina pasa de gris a color con el scroll (`scroll-cup.tsx`).
-- **Cortina de goteo:** cubre en unos 0,6 s, navega y revela en unos 0,7 s. Atrás y adelante del navegador no se animan.
+- **Transición «Telón»** (`transition.tsx`): un panel casi negro sube con clip-path (0,5 s), el nombre de la página destino sube por máscara con una línea amarilla, se navega y el panel sale hacia arriba (0,6 s) mientras la página entra 24px. Mismo motivo que la intro. No hay goteo en ningún lugar. Atrás y adelante del navegador no se animan.
 
 - Tokens: `src/components/site/motion/tokens.ts` (`EASE`, `GSAP_EASE` y `DUR`) y sus equivalentes CSS (`ease-out-expo`, `ease-out-soft` y `ease-pop`). Ninguna curva ni duración se escribe a mano.
 - Títulos de página: `SplitHeading` (SplitText con máscara, por letra en escritorio y por palabra en el celular).
 
 ## Productos
+- **Ficha única** (`ficha.tsx`, usada por `ProductTile`, favoritos, promos, menú y pedido): esquinas rectas, borde 2px casi negro, placa dura 4px, recorte sobre blanco, título H3, precio en placa y botón-placa cuadrado. No hay otra tarjeta en el sitio.
+- **Encabezado de página** (`page-head.tsx`): bloque casi negro con grano y título display a la izquierda, recorte a sangre sobre el color de la página a la derecha, corte recto.
+- **Vitrina en vivo** (`vitrina.tsx`): reemplaza la banda de velocidad. Estado abierto/cerrado real, helado del día y sabores de hoy (agotados tachados).
+- **Pedido** (`/pedido`, `order/`): pestañas «De la carta» y «Arma tu helado» (chips, sin dibujos), ticket de papel con subtotal, IVA y total, campos línea y mensaje de WhatsApp armado. Se guarda en `localStorage` (`rosinelda-pedido`) y el header muestra el contador.
 - `ProductTile`: al pasar el mouse o con el foco, el recorte sale de su marco (sube y crece levemente) sobre un fondo beige que sube desde abajo. Todo el tile es un solo enlace.
 - `Sticker`: etiqueta plana amarilla con texto marrón, sin rotación. Se sella una vez al entrar en pantalla y luego se desplaza ±12px con el scroll (parallax). Con reduced motion queda estática. Máximo una por tarjeta y solo si el dato existe (`destacado`, `etiqueta` de la promoción).
 
 ## Navegación
 - **Escritorio:**
-  - Arriba van el logo, «Pedir» y «Menú». No hay selector de tema. Los iconos son trazos propios (`icons.tsx`), no de una librería.
-  - **Menú (M4 + M1):** al abrirlo, la página (`<main>` y el footer) se corre un 78% (88% en el celular), sin escalar, y debajo aparece un índice oscuro, rayado y numerado del 01 al 06. La copa de vista previa cambia al pasar el mouse por cada enlace.
+  - Header blanco sólido con regla inferior de 2px (sin blur): logo-sello, Inicio · Menú · Visítanos, estado abierto/cerrado, «Pedir» con contador y «Menú». Se oculta al bajar y vuelve al subir. No hay selector de tema. Los iconos son trazos propios (`icons.tsx`), no de una librería.
+  - **Menú (M4 + M1):** al abrirlo, la página (`<main>` y el footer) se corre un 78% (88% en el celular), sin escalar, y debajo aparece un índice oscuro, rayado y numerado del 01 al 03. La copa de vista previa cambia al pasar el mouse por cada enlace.
   - El header, el dock y el overlay de la transición quedan fuera del elemento que se mueve.
   - Al abrir se detiene Lenis. Esc cierra, el foco queda atrapado en el menú y el botón lleva `aria-expanded`.
   - Con reduced motion, el índice aparece sin el deslizamiento.
-- **Celular:** un dock inferior con Inicio, Sabores, Menú y Visítanos, más una barra superior con el logo y «Menú».
+- **Celular:** un dock inferior con Inicio, Menú, Pedido y Visítanos, más una barra superior con el logo, «Pedir» y «Menú».
 
 ## Secciones (Swiss)
-- **Banda (B1):** dos filas de sabores que aceleran y se inclinan (±8° como máximo) según la velocidad del scroll.
-- **Índice de sabores (B2):** una lista gigante sobre oscuro con la copa que sigue al cursor; en táctil, la copa aparece en la fila tocada.
+- **Índice de sabores (B2):** lista gigante sobre casi negro. Al pasar o tocar, la fila se llena con el color del sabor desde la izquierda, el nombre avanza 16px y aparece el precio. Sin elementos que sigan al cursor. Inactivos en blanco al 70% como mínimo.
 - **Títulos (E1):** suben línea por línea detrás de una máscara, en todos los tamaños de pantalla (`SplitHeading`).
 - **Sin cifras ni año:** no hay contadores ni año de fundación, porque no hay un dato verificado.
 - **De grilla a detalle (E3):** el tile crece con Flip hasta una tarjeta dentro de la página (un dialog que devuelve el foco), y «Ver detalle» lleva a `/menu/[slug]`.

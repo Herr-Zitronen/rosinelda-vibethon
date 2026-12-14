@@ -11,8 +11,6 @@ import { COLORS } from "./routes";
 import { TransitionLink } from "./transition";
 import { slugify } from "@/lib/slug";
 import { GSAP_EASE } from "./motion/tokens";
-import { LiveStrip } from "./live-strip";
-import { openStatus, type OpenRange } from "@/lib/open-hours";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -64,16 +62,11 @@ export function Hero({
   slogan,
   products,
   ivaRateBp,
-  horario,
-  heladoDelDia,
 }: {
   slogan: string;
   /** Productos candidatos (destacados primero); se usan los que tengan recorte. */
   products: PublicProduct[];
   ivaRateBp: number;
-  /** Rango parseado del horario; si es null la franja se oculta. */
-  horario?: OpenRange | null;
-  heladoDelDia?: string | null;
   /** Compatibilidad: ya no se usa textura. */
   texture?: string;
 }) {
@@ -195,12 +188,6 @@ export function Hero({
         <h1 id="hero-titulo" className="sr-only">
           La Rosinelda{lines.length ? `: ${lines.join(" ")}` : ""}
         </h1>
-
-        {horario && (
-          <div className="absolute inset-x-0 top-[76px] z-[6] md:top-[88px]">
-            <LiveStrip range={horario} initial={openStatus(horario, Date.now())} helado={heladoDelDia} />
-          </div>
-        )}
 
         {/* Nombre gigante detrás de la copa */}
         <div data-namewrap className="absolute inset-x-[3vw] top-[26%] z-[1] md:top-[22%]">

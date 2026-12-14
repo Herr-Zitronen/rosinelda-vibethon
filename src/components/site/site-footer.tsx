@@ -9,7 +9,8 @@ const CTA_BASE =
   "group/cta relative grid size-32 shrink-0 place-items-center overflow-hidden border-2 border-cream p-4 text-center font-display text-cta leading-tight text-cream transition-transform duration-200 active:scale-[.97] sm:size-36";
 
 /** Pie: panel marrón inset con la pila de enlaces gigante y un círculo de acción que se llena desde abajo. */
-export function SiteFooter({ settings, links }: { settings: Record<string, string>; links: NavLink[] }) {
+export function SiteFooter({ settings, links: navLinks }: { settings: Record<string, string>; links: NavLink[] }) {
+  const links: NavLink[] = [...navLinks, { href: "/pedido", label: "Pedido" }];
   const nombre = settings.nombre_local ?? "La Rosinelda";
   const wa = settings.whatsapp ? `https://wa.me/${settings.whatsapp.replace(/\D/g, "")}` : null;
   const ctaInner = (label: string) => (
@@ -24,7 +25,7 @@ export function SiteFooter({ settings, links }: { settings: Record<string, strin
 
   return (
     <footer className="bg-bg px-2 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-[clamp(32px,5vw,64px)] sm:px-6 md:pb-6">
-      <div className="mx-auto max-w-[1400px] overflow-hidden rounded-[32px] bg-brown text-cream">
+      <div className="mx-auto max-w-[1400px] overflow-hidden bg-brown text-cream">
         <div className="grid gap-12 px-6 pb-12 pt-[clamp(40px,6vw,80px)] sm:px-[clamp(24px,5vw,72px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
           <div className="flex flex-col items-start gap-8 lg:order-2 lg:items-start">
             <nav aria-label="Pie de página" className="w-full">

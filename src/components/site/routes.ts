@@ -15,19 +15,14 @@ export const CREAM = "#FFFFFF";
 
 export const NAV_LINKS: NavLink[] = [
   { href: "/", label: "Inicio" },
-  { href: "/sabores", label: "Sabores" },
   { href: "/menu", label: "Menú" },
-  { href: "/arma-tu-helado", label: "Arma tu helado" },
-  { href: "/historia", label: "Historia" },
   { href: "/visitanos", label: "Visítanos" },
 ];
 
 const PAGES: Record<string, { name: string; color: string }> = {
   "/": { name: "Inicio", color: COLORS.sky },
-  "/sabores": { name: "Sabores", color: COLORS.red },
   "/menu": { name: "Menú", color: COLORS.yellow },
-  "/arma-tu-helado": { name: "Arma tu helado", color: COLORS.sky },
-  "/historia": { name: "Historia", color: COLORS.brown },
+  "/pedido": { name: "Pedido", color: COLORS.sky },
   "/visitanos": { name: "Visítanos", color: COLORS.beige },
 };
 

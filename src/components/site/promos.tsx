@@ -4,9 +4,8 @@ import type { PublicPromotion } from "@/server/public";
 import { CONTAINER, SECTION_Y } from "./layout";
 import { SectionTitle } from "./kit";
 import { useIsReducedMotion } from "./motion/hooks";
-import { DUR, EASE } from "./motion/tokens";
 import { ProductVisual } from "./product-visual";
-import { Sticker } from "./sticker";
+import { Ficha } from "./ficha";
 
 export function Promos({ items }: { items: PublicPromotion[] }) {
   const reduce = useIsReducedMotion();
@@ -19,32 +18,20 @@ export function Promos({ items }: { items: PublicPromotion[] }) {
           {items.map((p, i) => (
             <motion.div
               key={p.id}
-              initial={reduce ? false : "hidden"}
-              whileInView="show"
+              initial={reduce ? false : { opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-80px" }}
+              transition={{ duration: 0.6, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
             >
-            <motion.article
-              variants={{ hidden: { clipPath: "circle(0% at 50% 40%)" }, show: { clipPath: "circle(100% at 50% 40%)" } }}
-              transition={{ duration: DUR.slow, delay: i * 0.1, ease: EASE.expo }}
-              className="overflow-hidden border-2 border-brown bg-white"
-            >
-              <div className="relative aspect-[16/10] overflow-hidden">
-                <motion.div
-                  className="absolute inset-0"
-                  variants={{ hidden: { scale: 1.18 }, show: { scale: 1 } }}
-                  transition={{ duration: DUR.slow + 0.5, delay: i * 0.1, ease: EASE.expo }}
-                >
-                  <ProductVisual src={p.imagenUrl} alt={p.titulo} seed={p.id + 1} sizes="(min-width:768px) 380px, 100vw" />
-                </motion.div>
-                {p.etiqueta && (
-                  <Sticker className="absolute left-4 top-4">{p.etiqueta}</Sticker>
-                )}
-              </div>
-              <div className="p-6">
-                <h3 className="font-display text-h3 text-brown dark:text-fg">{p.titulo}</h3>
-                <p className="mt-2 text-body text-fg-muted">{p.descripcion}</p>
-              </div>
-            </motion.article>
+            <Ficha
+              title={p.titulo}
+              description={p.descripcion}
+              tag={p.etiqueta}
+              fallback={<ProductVisual src={p.imagenUrl} alt={p.titulo} seed={p.id + 1} sizes="(min-width:768px) 380px, 100vw" />}
+              href="/pedido"
+              aspect="aspect-[16/10]"
+              sizes="(min-width:768px) 380px, 100vw"
+            />
             </motion.div>
           ))}
         </div>
