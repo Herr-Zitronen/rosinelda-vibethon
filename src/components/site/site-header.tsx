@@ -69,6 +69,12 @@ export function SiteHeader({
   }, []);
 
   useEffect(() => {
+    const show = () => setHidden(false);
+    window.addEventListener("header:show", show);
+    return () => window.removeEventListener("header:show", show);
+  }, []);
+
+  useEffect(() => {
     const sync = () => setCount(readCount());
     sync();
     window.addEventListener("pedido:change", sync);
@@ -136,15 +142,17 @@ export function SiteHeader({
             </p>
           )}
           <div className={`ml-auto flex items-center gap-2 md:gap-3 ${status ? "lg:ml-0" : ""}`}>
-            <ButtonLink href="/pedido" className="max-md:hidden">
+            <span data-order-target className="inline-flex max-md:hidden">
+            <ButtonLink href="/pedido">
               Pedir
               {count > 0 && (
-                <span className="inline-grid min-w-6 place-items-center bg-white px-1.5 text-[14px] leading-6 text-brown">
+                <span className="ml-1 inline-grid min-w-6 place-items-center bg-white px-1.5 text-[14px] leading-6 text-brown">
                   {count}
                   <span className="sr-only"> en tu pedido</span>
                 </span>
               )}
             </ButtonLink>
+            </span>
             <button
               ref={btn}
               type="button"
@@ -169,6 +177,7 @@ export function SiteHeader({
                 key={href}
                 href={href}
                 aria-current={on ? "page" : undefined}
+                {...(href === "/pedido" ? { "data-order-target": "" } : {})}
                 className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 font-display text-label transition-colors ${on ? "bg-white text-brown" : "text-white/85 hover:text-white"}`}
               >
                 <Icon className="size-6" />

@@ -1,8 +1,8 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
 import gsap from "gsap";
+import { Flip } from "gsap/Flip";
 import { IconX } from "./icons";
 import { cn } from "@/lib/cn";
 import type { SiteData, SiteProduct } from "@/lib/site-data";
@@ -15,7 +15,9 @@ import { ProductTile } from "./product-tile";
 import { ProductVisual } from "./product-visual";
 import { productColor } from "./routes";
 import { slugify } from "@/lib/slug";
-import { DUR, EASE, GSAP_EASE } from "./motion/tokens";
+import { DUR, GSAP_EASE } from "./motion/tokens";
+
+gsap.registerPlugin(Flip);
 
 type PublicCategory = SiteData["categories"][number];
 type Open = { p: SiteProduct; color: string };
@@ -35,8 +37,49 @@ export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; 
   const tileRef = useRef<HTMLElement | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const closing = useRef(false);
+  const grid = useRef<HTMLUListElement>(null);
+  const flipState = useRef<Flip.FlipState | null>(null);
+  const switching = useRef(false);
   const reduce = useIsReducedMotion();
   const cat = categories.find((c) => c.id === active) ?? categories[0];
+
+  /** Cambia de categoría: salen los items actuales (fade + escala .96) y los nuevos se acomodan con Flip. */
+  const selectCategory = (id: typeof active) => {
+    if (id === active || switching.current) return;
+    const items = grid.current ? Array.from(grid.current.querySelectorAll<HTMLElement>("[data-flip-id]")) : [];
+    if (reduce || items.length === 0) return setActive(id);
+    switching.current = true;
+    flipState.current = Flip.getState(items);
+    gsap.to(items, {
+      opacity: 0,
+      scale: 0.96,
+      duration: DUR.micro,
+      ease: GSAP_EASE.soft,
+      stagger: 0.015,
+      onComplete: () => setActive(id),
+    });
+  };
+
+  useLayoutEffect(() => {
+    const state = flipState.current;
+    flipState.current = null;
+    const items = grid.current?.querySelectorAll<HTMLElement>("[data-flip-id]");
+    if (!state || !items) {
+      switching.current = false;
+      return;
+    }
+    Flip.from(state, {
+      targets: items,
+      duration: DUR.move,
+      ease: GSAP_EASE.expo,
+      onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: DUR.move, ease: GSAP_EASE.expo, stagger: 0.04 }),
+      onComplete: () => {
+        switching.current = false;
+      },
+    });
+    // Seguro: si Flip no llama onComplete (sin items), libera el bloqueo.
+    if (!items.length) switching.current = false;
+  }, [active]);
 
   /** Cierra sin animar (también devuelve el foco al botón del tile). */
   const finish = useCallback(() => {
@@ -96,7 +139,7 @@ export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; 
                 type="button"
                 aria-pressed={on}
                 aria-controls="menu-panel"
-                onClick={() => setActive(c.id)}
+                onClick={() => selectCategory(c.id)}
                 className={cn(
                   "min-h-11 border-2 border-brown px-4 font-display text-[15px] font-bold uppercase tracking-wide transition-colors focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-red",
                   on ? "bg-brown text-white" : "bg-white text-brown hover:bg-beige/40",
@@ -109,37 +152,28 @@ export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; 
         </div>
 
         <div id="menu-panel" role="region" aria-label={cat.nombre}>
-          <AnimatePresence mode="wait">
-            <motion.ul
-              key={cat.id}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: DUR.micro + 0.05, ease: EASE.soft }}
-              className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-            >
-              {cat.products.length === 0 && <li className="text-body text-fg-muted sm:col-span-2 lg:col-span-3">Por ahora no hay productos en esta categoría. Prueba con otra.</li>}
-              {cat.products.map((p, i) => (
-                <li key={p.id}>
-                  <ProductTile
-                    p={p}
-                    ivaRateBp={ivaRateBp}
-                    href={`/menu/${slugify(p.nombre)}`}
-                    color={productColor(p, cat)}
-                    index={i}
-                    sizes="(min-width:1024px) 360px, (min-width:640px) 45vw, 100vw"
-                    sticker={p.destacado ? "Favorito" : undefined}
-                    className="bg-surface"
-                    onOpen={(tile, trigger) => {
-                      tileRef.current = tile;
-                      triggerRef.current = trigger;
-                      setSel({ p, color: productColor(p, cat) });
-                    }}
-                  />
-                </li>
-              ))}
-            </motion.ul>
-          </AnimatePresence>
+          <ul ref={grid} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {cat.products.length === 0 && <li className="text-body text-fg-muted sm:col-span-2 lg:col-span-3">Por ahora no hay productos en esta categoría. Prueba con otra.</li>}
+            {cat.products.map((p, i) => (
+              <li key={p.id} data-flip-id={p.id}>
+                <ProductTile
+                  p={p}
+                  ivaRateBp={ivaRateBp}
+                  href={`/menu/${slugify(p.nombre)}`}
+                  color={productColor(p, cat)}
+                  index={i}
+                  sizes="(min-width:1024px) 360px, (min-width:640px) 45vw, 100vw"
+                  sticker={p.destacado ? "Favorito" : undefined}
+                  className="bg-surface"
+                  onOpen={(tile, trigger) => {
+                    tileRef.current = tile;
+                    triggerRef.current = trigger;
+                    setSel({ p, color: productColor(p, cat) });
+                  }}
+                />
+              </li>
+            ))}
+          </ul>
         </div>
         <p className="mt-10 text-center text-label text-fg-muted">Precios incluyen IVA.</p>
       </div>

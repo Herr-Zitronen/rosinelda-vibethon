@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { IconCheck, IconPlus } from "../icons";
+import { flyToOrder } from "./fly";
 import { addToOrder } from "./use-order";
 
 /** Botón cuadrado "+" que agrega un producto al pedido (localStorage). */
@@ -14,7 +15,8 @@ export function AddToOrder({ id, nombre, priceCents, disabled }: { id: number; n
       type="button"
       disabled={disabled}
       aria-label={`Agregar ${nombre} al pedido`}
-      onClick={() => {
+      onClick={(e) => {
+        flyToOrder(e.currentTarget);
         addToOrder({ key: `p${id}`, id, nombre, priceCents });
         setDone(true);
         if (t.current) clearTimeout(t.current);

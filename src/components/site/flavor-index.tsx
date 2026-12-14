@@ -1,4 +1,8 @@
-import type { CSSProperties } from "react";
+"use client";
+import { useRef, type CSSProperties } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import type { PublicProduct } from "@/server/public";
 import { cn } from "@/lib/cn";
 import { slugify } from "@/lib/slug";
@@ -7,6 +11,8 @@ import { flavorTheme } from "./flavor-theme";
 import { SectionHeading } from "./motion/split-heading";
 import { priceLabel } from "./price";
 import { TransitionLink } from "./transition";
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const show = (name: string) => name.replace(/^bolas?\s+de\s+/i, "");
 
@@ -25,17 +31,40 @@ export function FlavorIndex({
   title: string;
   id?: string;
 }) {
+  const list = useRef<HTMLUListElement>(null);
+  // Entrada por máscara de línea: cada fila sube desde abajo de su propio recorte, en cascada.
+  useGSAP(
+    () => {
+      const ul = list.current;
+      if (!ul || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const rows = ul.querySelectorAll("[data-row]");
+      if (!rows.length) return;
+      gsap.fromTo(
+        rows,
+        { yPercent: 105 },
+        {
+          yPercent: 0,
+          duration: 0.8,
+          ease: "expo.out",
+          stagger: 0.06,
+          scrollTrigger: { trigger: ul, start: "top 85%", once: true },
+        },
+      );
+    },
+    { scope: list, dependencies: [flavors.length] },
+  );
   if (flavors.length === 0) return null;
   return (
     <section id={id === "indice-sabores" ? undefined : id} aria-labelledby={`${id}-t`} className={cn("relative grain grain-dark bg-ink text-white", SECTION_Y)}>
       <div className={cn(CONTAINER, "relative z-[2]")}>
         <SectionHeading id={`${id}-t`} text={title} className="font-display text-h2 text-white" />
-        <ul className="mt-10">
+        <ul ref={list} className="mt-10">
           {flavors.map((f, i) => {
             const theme = flavorTheme(f.nombre, i);
             return (
-              <li key={f.id} className="border-t border-white/20 last:border-b">
+              <li key={f.id} className="overflow-hidden border-t border-white/20 last:border-b">
                 <TransitionLink
+                  data-row
                   href={`/menu/${slugify(f.nombre)}`}
                   color={theme.bg}
                   label={show(f.nombre)}

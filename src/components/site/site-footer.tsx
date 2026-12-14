@@ -4,6 +4,7 @@ import { IconArrowUpRight } from "./icons";
 import { Socials } from "./socials";
 import { type NavLink } from "./routes";
 import { TransitionLink } from "./transition";
+import { FooterWordmark } from "./footer-wordmark";
 
 const CTA_BASE =
   "group/cta relative grid size-32 shrink-0 place-items-center overflow-hidden border-2 border-cream p-4 text-center font-display text-cta leading-tight text-cream transition-transform duration-200 active:scale-[.97] sm:size-36";
@@ -65,6 +66,7 @@ export function SiteFooter({ settings, links: navLinks }: { settings: Record<str
             <Link href="/login" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-yellow">Acceso personal</Link>
           </div>
         </div>
+        <FooterWordmark />
       </div>
     </footer>
   );

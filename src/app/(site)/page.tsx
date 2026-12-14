@@ -7,6 +7,7 @@ import { HeroIntroGate } from "@/components/site/hero-intro-gate";
 import { cutoutOf } from "@/components/site/cutout";
 import { ButtonLink } from "@/components/site/button";
 import { CONTAINER, SECTION_Y } from "@/components/site/layout";
+import { RotatingWord } from "@/components/site/rotating-word";
 import { Promos } from "@/components/site/promos";
 import { productColor } from "@/components/site/routes";
 import { Vitrina } from "@/components/site/vitrina";
@@ -36,7 +37,12 @@ export default async function Home() {
       <section aria-labelledby="cta-pedido" className={`bg-brown text-white ${SECTION_Y}`}>
         <div className={`${CONTAINER} grid items-center gap-10 md:grid-cols-2`}>
           <div>
-            <h2 id="cta-pedido" className="font-display text-h2">Arma tu pedido</h2>
+            <h2 id="cta-pedido" className="font-display text-h2">
+              <span className="sr-only">Arma tu pedido de copas, frutas, café o helado</span>
+              <span aria-hidden>
+                Arma tu pedido de <RotatingWord words={["copas", "frutas", "café", "helado"]} />
+              </span>
+            </h2>
             <p className="mt-4 max-w-md text-body">Elige tus sabores y retíralo en la heladería.</p>
             <ButtonLink href="/pedido" variant="light" className="mt-8">Hacer pedido</ButtonLink>
           </div>

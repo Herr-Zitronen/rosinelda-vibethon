@@ -84,6 +84,8 @@ export function Hero({
     "left-[21vw] bottom-[16%] w-[12vw] h-[20%]",
   ];
   const SIDE_RISE = ["-55vh", "-95vh", "-28vh"];
+  // Amplitud máxima del parallax de puntero por capa (px): copa al frente, laterales más lejos = menos.
+  const SIDE_PAR = [8, 6, 4];
 
   useGSAP(
     () => {
@@ -120,11 +122,13 @@ export function Hero({
         gsap.set(q("[data-cup]"), { yPercent: -70, opacity: 0 });
         gsap.set(q("[data-ui]"), { y: 16, opacity: 0 });
         gsap.set(q("[data-side]"), { opacity: 0 });
+        gsap.set(q("[data-shadow]"), { opacity: 0 });
         const tl = gsap.timeline({ defaults: { ease: GSAP_EASE.expo } });
         tl.fromTo(iq("[data-line]"), { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.8, stagger: 0.08 }, 0.1)
           .to(intro, { yPercent: -100, duration: 0.75, ease: "power3.inOut" }, 0.6)
           .to(q("[data-cup]"), { yPercent: 0, opacity: 1, duration: 0.9, ease: GSAP_EASE.pop }, 0.85)
           .to(q("[data-side]"), { opacity: 1, duration: 0.6, ease: GSAP_EASE.soft }, 1.1)
+          .to(q("[data-shadow]"), { opacity: 1, duration: 0.6, ease: GSAP_EASE.soft }, 1.1)
           .to(q("[data-ui]"), { y: 0, opacity: 1, duration: 0.7, stagger: 0.08 }, 1.1)
           .add(finish, 1.5);
       } else {
@@ -146,9 +150,43 @@ export function Hero({
           { yPercent: 14, ...lazy },
           0,
         );
+        // Sombra de suelo: se encoge y se aclara conforme la copa se eleva.
+        tl.fromTo(q("[data-shadow]"), { scaleX: 1, opacity: 1 }, { scaleX: 0.55, opacity: 0.15, ...lazy }, 0);
         q("[data-layer]").forEach((el: Element) => {
           tl.fromTo(el, { y: 0 }, { y: (el as HTMLElement).dataset.rise ?? "-40vh", ...lazy }, 0);
         });
+      });
+      // Parallax de puntero por capas (solo escritorio con mouse), sobre el ascenso por scroll.
+      mm.add("(min-width: 768px) and (pointer: fine)", () => {
+        const root_ = root.current;
+        if (!root_) return;
+        const layers = q("[data-par]").map((el: Element) => {
+          const amp = Number((el as HTMLElement).dataset.par ?? 0);
+          const opt = { duration: 0.8, ease: "power3.out" };
+          return { amp, x: gsap.quickTo(el, "x", opt), y: gsap.quickTo(el, "y", opt) };
+        });
+        const move = (e: PointerEvent) => {
+          if (e.pointerType !== "mouse") return;
+          const r = root_.getBoundingClientRect();
+          const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+          const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
+          for (const l of layers) {
+            l.x(-nx * l.amp);
+            l.y(-ny * l.amp);
+          }
+        };
+        const leave = () => {
+          for (const l of layers) {
+            l.x(0);
+            l.y(0);
+          }
+        };
+        root_.addEventListener("pointermove", move);
+        root_.addEventListener("pointerleave", leave);
+        return () => {
+          root_.removeEventListener("pointermove", move);
+          root_.removeEventListener("pointerleave", leave);
+        };
       });
       mm.add("(max-width: 767px)", () => {
         const lazy = { ease: "none", immediateRender: false } as const;
@@ -200,6 +238,7 @@ export function Hero({
         {sides.map((p, i) => (
           <div key={p.id} data-side aria-hidden className={`absolute z-[2] max-md:hidden ${SIDE_POS[i]}`}>
             <div data-layer data-rise={SIDE_RISE[i]} className="relative h-full w-full">
+              <div data-par={SIDE_PAR[i]} className="relative h-full w-full">
               <Image
                 src={cutOf(p)}
                 alt=""
@@ -207,12 +246,21 @@ export function Hero({
                 sizes="17vw"
                 className={`object-contain drop-shadow-[0_22px_18px_rgba(0,0,0,.28)] ${p.imagenRecorteUrl ? "" : "rounded-full object-cover"}`}
               />
+              </div>
             </div>
           </div>
         ))}
 
+        {/* Sombra de suelo bajo la copa */}
+        <div
+          data-shadow
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-[30%] z-[2] mx-auto h-6 w-[min(60vw,300px)] bg-[radial-gradient(closest-side,rgba(0,0,0,.32),transparent)] md:bottom-[8%] md:w-[min(34vw,440px)]"
+        />
+
         {/* Copa al frente */}
         <div data-cupwrap className="absolute inset-x-0 bottom-[30%] top-[22%] z-[3] mx-auto w-[min(78vw,420px)] md:bottom-[9%] md:top-[19%] md:w-[min(44vw,560px)]">
+          <div data-par="14" className="h-full w-full">
           <div data-cup className="relative h-full w-full">
             {current && (
               <Image
@@ -225,6 +273,7 @@ export function Hero({
                 className={`object-contain drop-shadow-[0_34px_28px_rgba(0,0,0,.35)] ${current.imagenRecorteUrl ? "" : "scale-75 rounded-full object-cover"}`}
               />
             )}
+          </div>
           </div>
         </div>
 

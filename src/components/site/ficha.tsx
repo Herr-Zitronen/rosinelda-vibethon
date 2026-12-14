@@ -1,8 +1,13 @@
-import type { ReactNode } from "react";
+"use client";
+import { useRef, type ReactNode } from "react";
 import Image from "next/image";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
 import { cn } from "@/lib/cn";
 import { IconArrowUpRight, IconPlus } from "./icons";
 import { TransitionLink } from "./transition";
+
+gsap.registerPlugin(useGSAP);
 
 const OVERLAY =
   "after:absolute after:inset-0 after:z-[3] after:content-[''] focus-visible:after:outline focus-visible:after:outline-[3px] focus-visible:after:-outline-offset-4 focus-visible:after:outline-red";
@@ -47,7 +52,57 @@ export function Ficha({
   className?: string;
 }) {
   const Icon = affordance === "plus" ? IconPlus : IconArrowUpRight;
+  const tilt = useRef<HTMLDivElement>(null);
+  const depth = useRef<HTMLDivElement>(null);
+
+  // Inclinación 3D sutil (máx. 5°) solo con mouse; el recorte viaja en Z para dar profundidad.
+  useGSAP(
+    () => {
+      const el = tilt.current;
+      const z = depth.current;
+      if (!el || !z) return;
+      const mm = gsap.matchMedia();
+      mm.add("(pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
+        gsap.set([el, z], { transformPerspective: 900 });
+        const opt = { duration: 0.5, ease: "power3.out" };
+        const rx = gsap.quickTo(el, "rotationX", opt);
+        const ry = gsap.quickTo(el, "rotationY", opt);
+        const zx = gsap.quickTo(z, "x", opt);
+        const zy = gsap.quickTo(z, "y", opt);
+        const zz = gsap.quickTo(z, "z", opt);
+        const move = (e: PointerEvent) => {
+          if (e.pointerType !== "mouse") return;
+          const r = el.getBoundingClientRect();
+          const nx = Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / r.width - 0.5));
+          const ny = Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.5));
+          ry(nx * 10);
+          rx(-ny * 10);
+          zx(nx * 8);
+          zy(ny * 8);
+          zz(36);
+        };
+        const leave = () => {
+          rx(0);
+          ry(0);
+          zx(0);
+          zy(0);
+          zz(0);
+        };
+        el.addEventListener("pointermove", move);
+        el.addEventListener("pointerleave", leave);
+        return () => {
+          el.removeEventListener("pointermove", move);
+          el.removeEventListener("pointerleave", leave);
+          gsap.set([el, z], { clearProps: "transform" });
+        };
+      });
+      return () => mm.revert();
+    },
+    { scope: tilt },
+  );
+
   return (
+    <div ref={tilt} className="h-full will-change-transform">
     <article
       data-tile
       className={cn(
@@ -60,6 +115,7 @@ export function Ficha({
           aria-hidden
           className="absolute inset-0 translate-y-full bg-beige transition-transform duration-500 ease-out-expo group-hover:translate-y-0 group-focus-within:translate-y-0 motion-reduce:transition-none"
         />
+        <div ref={depth} className="absolute inset-0">
         <div
           className={cn(
             "absolute inset-0 transition-transform duration-500 ease-out-expo group-hover:-translate-y-[8%] group-hover:scale-[1.06] group-focus-within:-translate-y-[8%] group-focus-within:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:transform-none",
@@ -71,6 +127,7 @@ export function Ficha({
           ) : (
             fallback
           )}
+        </div>
         </div>
         {soldOut ? (
           <span className="absolute left-3 top-3 z-[2] bg-yellow px-3 py-1 font-display text-label uppercase text-brown">Agotado hoy</span>
@@ -111,5 +168,6 @@ export function Ficha({
         </span>
       </div>
     </article>
+    </div>
   );
 }

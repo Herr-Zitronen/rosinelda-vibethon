@@ -1,5 +1,6 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import gsap from "gsap";
 import Image from "next/image";
 import { formatMoney, roundHalfUp } from "@/domain/pricing";
 import { cn } from "@/lib/cn";
@@ -9,6 +10,7 @@ import { IconChat, IconX } from "../icons";
 import { ProductVisual } from "../product-visual";
 import { priceLabel } from "../price";
 import { AddToOrder } from "./add-to-order";
+import { RollNumber } from "./roll-number";
 import { useOrder } from "./use-order";
 
 type Tab = "carta" | "arma";
@@ -29,18 +31,50 @@ export function OrderView({
   const [name, setName] = useState("");
   const [mode, setMode] = useState<Mode>("Retiro en el local");
   const [note, setNote] = useState("");
-  const { lines, ready, remove, inc, clear } = useOrder();
+  const { lines, ready, remove: removeNow, inc: incNow, clear } = useOrder();
+  const list = useRef<HTMLUListElement>(null);
+  const seen = useRef<Set<string> | null>(null);
+
+  // Las líneas nuevas se "imprimen" (clip-path desde arriba + caída de 6px). La carga inicial no anima.
+  useEffect(() => {
+    if (!ready) return;
+    if (seen.current === null) {
+      seen.current = new Set(lines.map((l) => l.key));
+      return;
+    }
+    const fresh = lines.filter((l) => !seen.current!.has(l.key));
+    seen.current = new Set(lines.map((l) => l.key));
+    if (!fresh.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (const l of fresh) {
+      const el = list.current?.querySelector<HTMLElement>(`[data-line="${CSS.escape(l.key)}"]`);
+      if (el) gsap.fromTo(el, { clipPath: "inset(0 0 100% 0)", y: -6 }, { clipPath: "inset(0 0 0% 0)", y: 0, duration: 0.55, ease: "expo.out", clearProps: "clipPath,transform" });
+    }
+  }, [lines, ready]);
+
+  /** Colapsa la altura de la línea y luego aplica el cambio. */
+  const collapse = (key: string, then: () => void) => {
+    const el = list.current?.querySelector<HTMLElement>(`[data-line="${CSS.escape(key)}"]`);
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return then();
+    gsap.to(el, { height: 0, opacity: 0, paddingTop: 0, paddingBottom: 0, duration: 0.3, ease: "power3.inOut", onComplete: then });
+  };
+  const remove = (key: string) => collapse(key, () => removeNow(key));
+  const inc = (key: string, d: number) => {
+    const l = lines.find((x) => x.key === key);
+    if (l && l.q + d <= 0) collapse(key, () => incNow(key, d));
+    else incNow(key, d);
+  };
 
   const subtotal = lines.reduce((s, l) => s + l.priceCents * l.q, 0);
   const iva = roundHalfUp((subtotal * ivaRateBp) / 10000);
   const total = subtotal + iva;
   const hasBuilder = flavors.length > 0;
+  const withIva = (c: number) => roundHalfUp(c + (c * ivaRateBp) / 10000);
 
   const message = useMemo(() => {
     if (!lines.length) return "";
     const out = [`Hola ${nombre}, quiero hacer este pedido:`];
-    for (const l of lines) out.push(`• ${l.q}× ${l.nombre}${l.detalle ? ` (${l.detalle})` : ""}: ${formatMoney(l.priceCents * l.q)}`);
-    out.push(`Subtotal: ${formatMoney(subtotal)}`, `IVA: ${formatMoney(iva)}`, `Total: ${formatMoney(total)}`, `Modo: ${mode}`);
+    for (const l of lines) out.push(`• ${l.q}× ${l.nombre}${l.detalle ? ` (${l.detalle})` : ""}: ${formatMoney(withIva(l.priceCents * l.q))}`);
+    out.push(`Subtotal sin IVA: ${formatMoney(subtotal)}`, `IVA: ${formatMoney(iva)}`, `Total: ${formatMoney(total)}`, `Modo: ${mode}`);
     if (name.trim()) out.push(`Nombre: ${name.trim()}`);
     if (note.trim()) out.push(`Nota: ${note.trim()}`);
     return out.join("\n");
@@ -91,18 +125,20 @@ export function OrderView({
         )}
       </div>
 
-      <aside aria-label="Tu ticket" className="lg:sticky lg:top-24">
-        <div aria-live="polite" className="border-2 border-ink bg-[#fffdf8] p-6 shadow-[6px_6px_0_var(--ink)]">
+      <aside aria-label="Tu ticket" className="relative isolate lg:sticky lg:top-24">
+        <div aria-hidden className="absolute inset-0 -z-10 -translate-x-1 -translate-y-1 border-2 border-ink bg-white" />
+        <div className="border-2 border-ink bg-[#fffdf8] p-6 shadow-[6px_6px_0_var(--ink)]">
           <p className="text-sm font-semibold text-brown-light">{nombre}</p>
           <h2 className="font-display text-2xl text-brown">Ticket</h2>
+          <p role="status" aria-live="polite" className="sr-only">{lines.length ? `${lines.length} líneas, total ${formatMoney(total)}` : "Ticket vacío"}</p>
           {!ready ? (
             <div className="my-4 space-y-2" aria-busy="true"><div className="h-10 animate-pulse bg-beige/50" /><div className="h-10 animate-pulse bg-beige/50" /></div>
           ) : lines.length === 0 ? (
             <p className="my-4 border-y-2 border-dashed border-beige py-6 text-sm text-fg-muted">Tu ticket está vacío. Agrega productos con el botón +.</p>
           ) : (
-            <ul className="my-4 border-t-2 border-dashed border-beige">
+            <ul ref={list} className="my-4 border-t-2 border-dashed border-beige">
               {lines.map((l) => (
-                <li key={l.key} className="grid grid-cols-[1fr_auto_auto] items-center gap-2 border-b border-dashed border-beige py-2">
+                <li key={l.key} data-line={l.key} className="grid grid-cols-[1fr_auto_auto] items-center gap-2 overflow-hidden border-b border-dashed border-beige py-2">
                   <div className="min-w-0">
                     <p className="text-brown">{l.nombre}</p>
                     {l.detalle && <small className="block text-sm text-brown-light">{l.detalle}</small>}
@@ -112,16 +148,16 @@ export function OrderView({
                       <button type="button" aria-label={`Sumar uno de ${l.nombre}`} onClick={() => inc(l.key, 1)} className="size-8 text-brown">+</button>
                     </div>
                   </div>
-                  <span className="tabular-nums text-brown">{formatMoney(l.priceCents * l.q)}</span>
+                  <RollNumber cents={withIva(l.priceCents * l.q)} className="text-brown" />
                   <button type="button" aria-label={`Quitar ${l.nombre} del ticket`} onClick={() => remove(l.key)} className="grid size-11 place-items-center text-brown-light hover:text-red"><IconX className="size-4" /></button>
                 </li>
               ))}
             </ul>
           )}
           <dl className="grid grid-cols-[1fr_auto] gap-1 tabular-nums">
-            <dt>Subtotal</dt><dd>{formatMoney(subtotal)}</dd>
-            <dt>IVA</dt><dd>{formatMoney(iva)}</dd>
-            <dt className="mt-1 font-display text-3xl text-red">Total</dt><dd className="mt-1 font-display text-3xl text-red">{formatMoney(total)}</dd>
+            <dt>Subtotal sin IVA</dt><dd><RollNumber cents={subtotal} /></dd>
+            <dt>IVA</dt><dd><RollNumber cents={iva} /></dd>
+            <dt className="mt-1 font-display text-3xl text-red">Total</dt><dd className="mt-1 font-display text-3xl text-red"><RollNumber cents={total} /></dd>
           </dl>
 
           <div className="mt-5 grid gap-1">
