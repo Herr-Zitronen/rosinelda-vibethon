@@ -34,7 +34,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     <>
       <SmoothScroll>
         <TransitionProvider>
-          <a href="#contenido" className="sr-only z-[100] bg-brown px-5 py-3 font-display text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+          <a href="#contenido" className="sr-only z-[100] bg-ink px-5 py-3 font-display text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
             Saltar al contenido
           </a>
           <SiteHeader nombre={nombre} settings={settings} previews={previews} />

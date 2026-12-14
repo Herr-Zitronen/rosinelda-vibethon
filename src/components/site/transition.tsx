@@ -94,7 +94,6 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       busy.current = true;
       const meta = pageMeta(href, opts);
       const el = root.current!;
-      const shell = document.getElementById("page-shell");
       const wide = window.matchMedia("(min-width: 768px)").matches;
       const radius = wide ? 48 : 32;
       nameEl.current!.textContent = meta.name;
@@ -116,9 +115,6 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         .to(sheetEl.current, { yPercent: 0, duration: 0.65, ease: "tel-io" }, 0)
         .to(nameEl.current, { yPercent: 0, duration: 0.45, ease: "tel-out" }, 0.25)
         .to(lineEl.current, { scaleX: 1, duration: 0.45, ease: "tel-out" }, 0.35);
-      if (shell) {
-        tl.to(shell, { scale: 0.965, y: -24, transformOrigin: "center top", duration: 0.65, ease: "tel-io" }, 0);
-      }
     },
     [reveal, router],
   );

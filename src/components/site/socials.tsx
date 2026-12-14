@@ -17,7 +17,7 @@ export function Socials({ settings, className, tone = "light" }: { settings: Rec
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${i.label} (se abre en otra pestaña)`}
-            className={cn("grid size-12 place-items-center border-2 border-brown transition-colors", tone === "outline" ? "border-white/40 bg-transparent text-white hover:border-yellow hover:bg-yellow hover:text-ink focus-visible:border-yellow focus-visible:bg-yellow focus-visible:text-ink" : tone === "dark" ? "bg-white text-brown hover:bg-beige" : "bg-brown text-white hover:bg-brown-light")}
+            className={cn("grid size-12 place-items-center border-2 border-brown transition-colors", tone === "outline" ? "border-white/40 bg-transparent text-white hover:border-yellow hover:bg-yellow hover:text-ink focus-visible:border-yellow focus-visible:bg-yellow focus-visible:text-ink" : tone === "dark" ? "bg-white text-brown hover:bg-beige" : "bg-ink text-white hover:bg-ink-light")}
           >
             {i.icon}
           </a>
