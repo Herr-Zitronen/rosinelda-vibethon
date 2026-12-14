@@ -40,7 +40,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           <SiteHeader nombre={nombre} settings={settings} previews={previews} />
           {/* Hoja blanca con esquinas inferiores redondeadas (excepción de marca solo aquí) sobre un pie sticky que se revela al final. */}
           <div id="page-shell" className="relative bg-ink">
-            <main id="contenido" tabIndex={-1} className="relative z-10 rounded-b-[32px] bg-bg outline-none [overflow:clip] md:rounded-b-[64px]">
+            <main id="contenido" tabIndex={-1} className="relative z-10 rounded-b-[32px] bg-bg pb-[clamp(40px,6vw,88px)] shadow-[0_24px_60px_-20px_rgba(0,0,0,.55)] outline-none [overflow:clip] md:rounded-b-[64px]">
               {children}
             </main>
             <SiteFooter settings={settings} links={NAV_LINKS} />

@@ -8,8 +8,8 @@ import { useGSAP } from "@gsap/react";
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 /** Velocidad base en % del ancho de una mitad de la pista por segundo. */
-const BASE = 3;
-const MAX_SKEW = 8;
+const BASE = 1.4;
+const MAX_SKEW = 4;
 
 /**
  * Banda marrón con dos filas de sabores en sentidos opuestos. La velocidad y la inclinación
@@ -44,14 +44,14 @@ export function Marquee({ words, cutouts = [] }: { words: string[]; cutouts?: st
         });
         const tick = (_t: number, deltaMs: number) => {
           const dt = Math.min(deltaMs, 50) / 1000;
-          latest *= 0.92;
-          boost += (latest - boost) * 0.12;
-          const factor = 1 + Math.min(Math.abs(boost) / 400, 6);
+          latest *= 0.94;
+          boost += (latest - boost) * 0.06;
+          const factor = 1 + Math.min(Math.abs(boost) / 900, 2.5);
           trackEls.forEach((el, i) => {
             pos[i] = wrap(pos[i] + (i % 2 ? 1 : -1) * BASE * dt * factor);
             gsap.set(el, { xPercent: pos[i] });
           });
-          gsap.set(rowEls, { skewX: gsap.utils.clamp(-MAX_SKEW, MAX_SKEW, -boost / 250) });
+          gsap.set(rowEls, { skewX: gsap.utils.clamp(-MAX_SKEW, MAX_SKEW, -boost / 600) });
         };
         gsap.ticker.add(tick);
         return () => {
