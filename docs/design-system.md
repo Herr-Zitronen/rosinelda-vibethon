@@ -6,16 +6,18 @@ Reglas de detalle (botones, etiquetas, espaciado, copy): [`docs/ui-rules.md`](ui
 ## Marca
 - Logo: `public/brand/rosinelda-logo.svg`, siempre como imagen. El nombre gigante de la portada es tipografía y no reemplaza al logo.
 - Tipos: **Myriad Pro Bold** (`font-display`), para títulos, navegación, botones y precios grandes. **Open Sans** (`font-sans`), para el texto.
-- Colores (tokens en `src/app/globals.css`): marrón `#61340E`, rojo `#BB1F34`, amarillo `#FBD356`, celeste `#7DCBE3`, beige `#D9C090`, café `#875C38` y crema `#FFF4E3`.
-  - Sobre amarillo, celeste, beige o crema el texto va en marrón; sobre rojo o marrón, en crema.
-  - El amarillo nunca se usa como texto sobre fondo claro.
+- **Paleta oficial (solo estos 7 HEX, sin derivados):** blanco `#FFFFFF` (fondo principal), marrón `#61340E` (texto y bloques oscuros), café `#875C38`, beige `#D9C090`, rojo `#BB1F34` (acciones y precio), amarillo `#FBD356` (etiquetas) y celeste `#7DCBE3`. Tokens en `src/app/globals.css`.
+- **Reglas de contraste** (se verifican con `node scripts/_contrast.mjs`):
+  - Nunca blanco sobre amarillo, celeste o beige; nunca marrón sobre rojo; nunca amarillo como texto sobre blanco; el rojo y el amarillo no se tocan.
+  - Sobre amarillo, celeste y beige el texto va en marrón; sobre rojo, marrón o café, en blanco.
+  - Rojo o café sobre beige solo en texto grande (AA-grande).
 
 ## Sistema suizo (vigente desde el 13-dic)
 - **Grilla:** 12 columnas (`.grid-12`), texto alineado a la izquierda y en bandera (nunca justificado), con un máximo de 65ch.
 - **Escala:** tres tamaños de título en Myriad (display, H2 y H3); nada intermedio.
 - **Paleta por uso:**
-  - **Crema:** alrededor del 50% de la página; es el fondo de todo el cuerpo del sitio.
-  - **Café casi negro** (`--blk`, alrededor del 25%): bloques oscuros con texto crema.
+  - **Blanco:** alrededor del 50% de la página; es el fondo de todo el cuerpo del sitio.
+  - **Marrón** (`--blk`, alrededor del 25%): bloques oscuros con texto blanco.
   - **Celeste y beige:** se alternan en las bandas.
   - **Rojo** (menos del 5%): solo acción principal y precio.
   - **Amarillo** (menos del 5%): solo etiquetas.
@@ -24,11 +26,11 @@ Reglas de detalle (botones, etiquetas, espaciado, copy): [`docs/ui-rules.md`](ui
 - **Grano:** sutil (opacidad .11), **por elemento**: `.grain` es ruido oscuro para fondos claros y `.grain-dark` es ruido claro para bloques oscuros. Sin modo de mezcla, porque `soft-light` no se ve sobre café. Nunca es una capa fija a pantalla completa ni va sobre fotos o texto pequeño.
 
 ## Color por página (acento)
-El cuerpo de todas las páginas es crema. El color de cada página o sabor solo aparece en el encabezado de página (`PageBand`), en las bandas y en la cortina de goteo.
+El cuerpo de todas las páginas es blanco. El color de cada página o sabor solo aparece en el encabezado de página (`PageBand`), en las bandas y en la cortina de goteo.
 
 | Ruta | Acento |
 |---|---|
-| `/` | sin acento (crema, con bloques café) |
+| `/` | sin acento (blanco, con bloques marrón) |
 | `/sabores` | rojo |
 | `/menu` | amarillo |
 | `/menu/[slug]` | color del producto (`flavor-theme.ts`) |
@@ -43,12 +45,18 @@ La transición entre páginas (goteo) usa el color de la página destino.
 - Display: `clamp(2.75rem, 7vw, 7rem)`, interlineado .95 y tracking -0.02em. Lleva `text-balance`.
 - H2: `clamp(2rem, 4.5vw, 4rem)`. H3: 1.5–2.25rem.
 - Cuerpo: 17–18px con interlineado 1.6 y un máximo de 65ch. Ningún texto baja de 13px.
-- Precios: Myriad con `tabular-nums` y siempre con IVA incluido (`priceLabel`).
-- Sin etiquetas (eyebrows) en mayúsculas con tracking sobre los títulos. Una etiqueta solo se usa cuando dice algo (categoría o estado).
+- Precios: Myriad rojo con `tabular-nums` junto al nombre, siempre con IVA (`priceLabel`). La nota «Precios con IVA» aparece una sola vez, en la cabecera de `/menu`; no se repite por producto.
+- `SectionTitle`: regla superior de 2px marrón, etiqueta pequeña a la izquierda y un dato real (`meta`) a la derecha, y debajo el título con máscara por líneas. La etiqueta solo se usa cuando dice algo.
+- Campos «Línea» (`.field-line`, login y formularios): etiqueta visible arriba, ayuda debajo, línea inferior de 2px, foco rojo, objetivo de 48px y errores en línea con `aria-describedby`.
+- Microcopy cálido de Ibarra, sin datos inventados. Ej. 404: «Esta bola se derritió. Volvamos a la carta.»
 
 ## Botones
-- **Primario (B1):** píldora de 52px de alto, Myriad 17px, con un círculo que lleva una flecha; la flecha gira -45° al hacer hover y el botón se escala a .97 al presionarlo. Va uno por vista (`src/components/site/button.tsx`).
-- **Secundario:** contorno o enlace de texto. La flecha solo aparece donde indica dirección.
+- **Placa (único estilo):** rectángulo con borde de 2px marrón, Myriad en mayúsculas y placa dura `4px 4px 0` marrón. Alto mínimo de 48px (`src/components/site/button.tsx`, clase `.plate`).
+  - Primario: fondo rojo y texto blanco. Secundario: fondo blanco y texto marrón.
+  - Hover: se levanta (-2px, -2px, placa de 6px) y la flecha sale por la derecha mientras otra entra desde la izquierda, con máscara.
+  - Presionado: se hunde (4px, 4px, sin placa). Carga: `loading` pone `aria-busy` y tres puntos animados. Deshabilitado: opacidad .5. Foco: contorno rojo de 3px.
+  - Con reduced motion no hay desplazamientos.
+  - Sin botones tipo píldora (`rounded-full`) para acciones.
 - Las áreas táctiles miden al menos 44px y el foco usa `focus-visible`.
 
 ## Movimiento
@@ -64,7 +72,7 @@ La transición entre páginas (goteo) usa el color de la página destino.
 
 ## Productos
 - `ProductTile`: sin marco de tarjeta, con una esquina de 40px que rota según la posición. Al pasar el mouse, un disco amarillo crece detrás y la imagen sube; la caja no se mueve. Todo el tile es un solo enlace.
-- `Sticker`: etiqueta rotada, máximo una por tarjeta y solo si el dato existe (`destacado`, `etiqueta` de la promoción).
+- `Sticker`: etiqueta plana amarilla con texto marrón, sin rotación; se sella una vez al entrar en pantalla (escala .8 a 1, `back.out`) y con reduced motion queda estática. Máximo una por tarjeta y solo si el dato existe (`destacado`, `etiqueta` de la promoción).
 
 ## Navegación
 - **Escritorio:**

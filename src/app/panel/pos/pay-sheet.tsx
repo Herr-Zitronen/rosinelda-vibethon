@@ -14,6 +14,8 @@ export type SaleOk = {
   saleId: string;
   invoiceId: string;
   invoiceNumber: number;
+  /** Firma del comprobante público (la agrega la API). */
+  receiptToken?: string;
   turno: number;
   totals: Totals;
   payment: { method: Method; changeCents?: number; receivedCents?: number };

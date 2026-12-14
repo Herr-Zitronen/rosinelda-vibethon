@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { CONTAINER, SECTION_Y } from "./layout";
-import { COLORS, CREAM, FOUNDED } from "./routes";
+import { COLORS, CREAM } from "./routes";
 import { SectionHeading } from "./motion/split-heading";
 import { TransitionLink } from "./transition";
 
@@ -11,7 +11,7 @@ export const EXPLORE_META = [
   { href: "/sabores", title: "Sabores", text: "Todos nuestros helados artesanales.", color: COLORS.red, ink: CREAM },
   { href: "/menu", title: "Menú", text: "Copas, frutas, bebidas y más.", color: COLORS.yellow, ink: COLORS.brown },
   { href: "/arma-tu-helado", title: "Arma tu helado", text: "Elige base, sabores y toppings.", color: COLORS.sky, ink: COLORS.brown },
-  { href: "/historia", title: "Historia", text: `Desde ${FOUNDED} en Ibarra.`, color: COLORS.brown, ink: CREAM },
+  { href: "/historia", title: "Historia", text: "Cómo empezó todo en Ibarra.", color: COLORS.brown, ink: CREAM },
 ] as const;
 
 /** Bloque "Explora": 4 tarjetas grandes de color hacia las demás páginas. */

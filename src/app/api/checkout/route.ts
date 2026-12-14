@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/db/client";
 import { checkout } from "@/server/checkout";
 import { requireApi } from "@/server/session";
+import { signReceiptToken } from "@/server/receipt-token";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,7 @@ export async function POST(req: Request) {
     if (r.ok) {
       revalidatePath("/panel/dashboard");
       revalidatePath("/panel/pos");
-      return NextResponse.json(r, { status: 201 });
+      return NextResponse.json({ ...r, receiptToken: signReceiptToken(r.invoiceId) }, { status: 201 });
     }
     switch (r.code) {
       case "INVALID":

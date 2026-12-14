@@ -9,7 +9,7 @@ import { revalidateStore } from "../products/helpers";
 
 export const dynamic = "force-dynamic";
 
-const STORE_KEYS = ["nombre_local", "slogan", "direccion", "telefono", "whatsapp", "email", "horario", "instagram", "facebook", "tiktok", "ruc", "razon_social", "maps_query"] as const;
+const STORE_KEYS = ["nombre_local", "slogan", "direccion", "telefono", "whatsapp", "email", "horario", "instagram", "facebook", "tiktok", "ruc", "razon_social", "maps_query", "fundacion"] as const;
 
 export async function GET() {
   const auth = await requireApi();
@@ -27,6 +27,7 @@ const shape: Record<string, z.ZodType> = {
     .optional(),
 };
 for (const k of STORE_KEYS) shape[k] = text;
+shape.fundacion = z.union([z.literal(""), z.string().trim().regex(/^\d{4}$/, "El año debe tener 4 dígitos")]).optional();
 const patchSchema = z.object(shape);
 
 export async function PATCH(req: Request) {

@@ -90,7 +90,7 @@ export function SiteHeader({
               onClick={toggle}
               aria-expanded={open}
               aria-controls="menu-index"
-              className="press inline-flex min-h-12 items-center gap-2.5 rounded-full bg-brown px-5 font-display text-cta leading-none text-[#FFF4E3] ring-2 ring-[#FFF4E3]/60 transition hover:bg-brown-light"
+              className="press inline-flex min-h-12 items-center gap-2.5 rounded-full bg-brown px-5 font-display text-cta leading-none text-[#FFFFFF] ring-2 ring-[#FFFFFF]/60 transition hover:bg-brown-light"
             >
               {open ? "Cerrar" : "Menú"}
               {open ? <X className="size-5" strokeWidth={1.75} aria-hidden /> : <MenuIcon className="size-5" strokeWidth={1.75} aria-hidden />}
@@ -100,7 +100,7 @@ export function SiteHeader({
       </header>
 
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
-        <nav aria-label="Navegación rápida" className="pointer-events-auto mx-auto flex max-w-md gap-1 rounded-full bg-brown p-1.5 shadow-[0_14px_34px_-10px_rgba(0,0,0,.55)] ring-1 ring-[#FFF4E3]/25">
+        <nav aria-label="Navegación rápida" className="pointer-events-auto mx-auto flex max-w-md gap-1 rounded-full bg-brown p-1.5 shadow-[0_14px_34px_-10px_rgba(0,0,0,.55)] ring-1 ring-[#FFFFFF]/25">
           {DOCK.map(({ href, label, Icon }) => {
             const on = isActive(pathname, href);
             return (
@@ -108,7 +108,7 @@ export function SiteHeader({
                 key={href}
                 href={href}
                 aria-current={on ? "page" : undefined}
-                className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full font-display text-label transition-colors ${on ? "bg-white/10 text-yellow" : "text-[#FFF4E3]/85 hover:text-white"}`}
+                className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-full font-display text-label transition-colors ${on ? "bg-white/10 text-yellow" : "text-[#FFFFFF]/85 hover:text-white"}`}
               >
                 <Icon className="size-5" strokeWidth={1.75} aria-hidden />
                 {label}

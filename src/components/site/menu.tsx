@@ -75,11 +75,17 @@ export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; 
     };
   }, [sel]);
 
-  if (!cat) return null;
+  if (!cat)
+    return (
+      <section id="menu" aria-label="Carta" className="bg-surface-2 py-16 text-center">
+        <p className="mx-auto max-w-[40ch] text-body">Estamos preparando la carta. Vuelve en un momento o pregunta en el mostrador.</p>
+      </section>
+    );
 
   return (
     <section id="menu" aria-label="Carta" className="scroll-mt-24 bg-surface-2 pb-16 pt-4 sm:pb-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <p className="mb-4 text-label font-bold uppercase tracking-wide text-fg-muted">Precios con IVA</p>
         <div role="tablist" aria-label="Categorías del menú" className="-mx-4 mb-8 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0">
           {categories.map((c) => {
             const on = c.id === cat.id;
@@ -92,11 +98,11 @@ export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; 
                 aria-controls="menu-panel"
                 onClick={() => setActive(c.id)}
                 className={cn(
-                  "relative min-h-11 shrink-0 rounded-full border-2 px-5 text-base transition-colors",
-                  on ? "border-red text-white" : "border-border bg-surface text-brown hover:border-brown-light dark:text-fg",
+                  "relative min-h-11 shrink-0 border-2 px-5 font-display text-base font-bold uppercase tracking-wide transition-colors",
+                  on ? "border-brown text-white" : "border-border bg-surface text-brown hover:border-brown-light dark:text-fg",
                 )}
               >
-                {on && <motion.span layoutId="menu-pill" className="absolute inset-0 -z-0 rounded-full bg-red" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}
+                {on && <motion.span layoutId="menu-pill" className="absolute inset-0 -z-0 bg-red" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}
                 <span className="relative">{c.nombre}</span>
               </button>
             );
@@ -113,6 +119,7 @@ export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; 
               transition={{ duration: DUR.micro + 0.05, ease: EASE.soft }}
               className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
             >
+              {cat.products.length === 0 && <li className="text-body text-fg-muted sm:col-span-2 lg:col-span-3">Por ahora no hay productos en esta categoría. Prueba con otra.</li>}
               {cat.products.map((p, i) => (
                 <li key={p.id}>
                   <ProductTile
@@ -135,7 +142,6 @@ export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; 
             </motion.ul>
           </AnimatePresence>
         </div>
-        <p className="mt-8 text-body text-fg-muted">Precios con IVA incluido.</p>
       </div>
 
       <dialog
@@ -166,8 +172,7 @@ export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; 
                 {sel.p.nombre}
               </h2>
               {sel.p.descripcion && <p className="max-w-[48ch] text-body text-fg-muted">{sel.p.descripcion}</p>}
-              <p className="font-display text-h3 tabular-nums text-red dark:text-yellow">{priceLabel(sel.p.precioCents, ivaRateBp)}</p>
-              <p className="text-label text-fg-muted">Precio con IVA incluido.</p>
+              <p className="font-display text-h3 tabular-nums text-red">{priceLabel(sel.p.precioCents, ivaRateBp)}</p>
               <div>
                 <ButtonLink href={`/menu/${slugify(sel.p.nombre)}`} color={sel.color} label={sel.p.nombre} onClick={finish}>
                   Ver detalle
@@ -178,7 +183,7 @@ export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; 
               type="button"
               onClick={requestClose}
               aria-label="Cerrar"
-              className="absolute right-3 top-3 grid size-11 place-items-center rounded-full bg-brown text-cream hover:bg-brown-light focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-red"
+              className="absolute right-3 top-3 grid size-11 place-items-center bg-brown text-white hover:bg-brown-light focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-red"
             >
               <X className="size-5" aria-hidden />
             </button>

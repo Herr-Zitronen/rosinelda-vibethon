@@ -164,6 +164,7 @@ export function Builder({
           Elige base, hasta {MAX_FLAVORS} sabores y toppings. Mira cómo cae cada bola y el precio se actualiza al instante.
         </SectionTitle>
 
+        {bases.length + flavors.length + toppings.length === 0 && <p className="mt-12 text-body text-fg-muted">Todavía no hay ingredientes para armar tu helado. Pregunta en el mostrador y te lo preparamos.</p>}
         <div className="mt-12 grid gap-8 lg:grid-cols-[1.2fr_1fr]">
           <div className="space-y-6">
             {bases.length > 0 && (
@@ -276,7 +277,7 @@ export function Builder({
                     onClick={(e) => { if (!ready) e.preventDefault(); }}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={cn("mt-3 flex min-h-12 items-center justify-center gap-2 rounded-full bg-red px-6 font-display text-lg text-white shadow-[0_10px_24px_-8px_rgba(187,31,52,.6)] transition active:scale-[.97]", ready ? "hover:brightness-110" : "pointer-events-none opacity-50")}
+                    className={cn("plate mt-4 flex min-h-12 items-center justify-center gap-2 border-2 border-brown bg-red px-6 font-display text-cta font-bold uppercase tracking-wide text-white focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-red", !ready && "pointer-events-none opacity-50")}
                   >
                     <MessageCircle className="size-5" strokeWidth={1.75} aria-hidden /> Enviar por WhatsApp
                   </a>

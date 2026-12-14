@@ -6,7 +6,7 @@ import { cutoutOf } from "@/components/site/cutout";
 import { CONTAINER } from "@/components/site/layout";
 import { priceLabel } from "@/components/site/price";
 import { ProductVisual } from "@/components/site/product-visual";
-import { CREAM, inkFor, productColor } from "@/components/site/routes";
+import { COLORS, CREAM, inkFor, productColor } from "@/components/site/routes";
 import { TransitionLink } from "@/components/site/transition";
 import { getSiteData } from "@/lib/site-data";
 import { slugify } from "@/lib/slug";
@@ -32,7 +32,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const found = await find((await params).slug);
   if (!found) notFound();
   const { data, cat, product } = found;
-  const color = productColor(product, cat);
+  const agotado = !!product.agotado;
+  const color = agotado ? COLORS.sky : productColor(product, cat);
   const ink = inkFor(color);
   const cut = cutoutOf(product);
   const others = cat.products.filter((p) => p.id !== product.id);
@@ -50,23 +51,34 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <h1 id="producto-titulo" className="mt-2 font-display text-display">
               {name}
             </h1>
+            {agotado && (
+              <p role="status" className="mt-4 inline-block bg-yellow px-3 py-1 font-display text-lg uppercase text-brown">
+                Agotado hoy
+              </p>
+            )}
             {product.descripcion && <p className="mt-6 max-w-[44ch] text-body">{product.descripcion}</p>}
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <p className="rounded-full px-6 py-3 font-display text-[clamp(1.75rem,3.4vw,2.75rem)] leading-none tabular-nums" style={{ background: ink, color }}>
+              <p className="px-6 py-3 font-display text-[clamp(1.75rem,3.4vw,2.75rem)] leading-none tabular-nums" style={{ background: ink, color }}>
                 {priceLabel(product.precioCents, data.ivaRateBp)}
               </p>
-              <ButtonLink href="/arma-tu-helado" variant={ink === CREAM ? "light" : "primary"}>Arma el tuyo</ButtonLink>
+              {agotado ? (
+                <span aria-disabled="true" className="inline-flex min-h-11 cursor-not-allowed items-center rounded-full border-2 border-current px-6 py-3 font-display text-cta opacity-80">
+                  Vuelve pronto
+                </span>
+              ) : (
+                <ButtonLink href="/arma-tu-helado" variant={ink === CREAM ? "light" : "primary"}>Arma el tuyo</ButtonLink>
+              )}
             </div>
-            <p className="mt-3 text-label opacity-80">Precio con IVA incluido.</p>
+            <p className="mt-3 text-label opacity-80">Precios con IVA.</p>
           </div>
           <div className="relative mx-auto aspect-square w-[min(88vw,640px)] md:w-full">
             {cut ? (
-              <div className="float absolute inset-0 [--r:6deg]">
+              <div className={`float absolute inset-0 [--r:6deg]${agotado ? " grayscale" : ""}`}>
                 <span aria-hidden className="absolute inset-x-[20%] bottom-[3%] h-[7%] rounded-[50%] bg-black/25 blur-[14px]" />
                 <Image src={cut} alt={product.nombre} fill priority sizes="(min-width:768px) 45vw, 88vw" className="relative object-contain drop-shadow-[0_30px_30px_rgba(0,0,0,.3)]" />
               </div>
             ) : (
-              <div className="absolute inset-[6%] overflow-hidden rounded-full shadow-[0_30px_50px_-20px_rgba(0,0,0,.45)] ring-8 ring-white/40">
+              <div className={`absolute inset-[6%] overflow-hidden rounded-full${agotado ? " grayscale" : ""} shadow-[0_30px_50px_-20px_rgba(0,0,0,.45)] ring-8 ring-white/40`}>
                 <ProductVisual src={product.imagenUrl} alt={product.nombre} seed={product.id} sizes="(min-width:768px) 45vw, 88vw" priority />
               </div>
             )}

@@ -159,7 +159,7 @@ export function MenuIndex({
       id="menu-index"
       aria-label="Menú principal"
       inert={!open}
-      className={`grain grain-dark fixed inset-0 bg-blk text-[#FFF4E3] ${open ? "visible" : "invisible"} ${reduced ? "z-[45]" : "z-0"}`}
+      className={`grain grain-dark fixed inset-0 bg-blk text-[#FFFFFF] ${open ? "visible" : "invisible"} ${reduced ? "z-[45]" : "z-0"}`}
       style={reduced && !open ? { opacity: 0 } : undefined}
     >
       <div className="relative z-[2] flex h-full flex-col overflow-y-auto pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-[5.5rem] md:pb-8 md:pt-[6.5rem]">
@@ -168,7 +168,7 @@ export function MenuIndex({
             {links.map((l, i) => {
               const on = isActive(pathname, l.href);
               return (
-                <li key={l.href} className="overflow-hidden border-t border-[#FFF4E3]/25 last:border-b">
+                <li key={l.href} className="overflow-hidden border-t border-[#FFFFFF]/25 last:border-b">
                   <span className="mi-in block">
                     <TransitionLink
                       href={l.href}
@@ -211,10 +211,10 @@ export function MenuIndex({
           </div>
         </div>
         <div className="mi-fade grid-12 mt-6 px-4 text-sm leading-relaxed sm:px-[4vw]">
-          <div className="col-span-4 flex flex-wrap items-end justify-between gap-x-10 gap-y-4 border-t border-[#FFF4E3]/25 pt-5 md:col-[6/span_7]">
+          <div className="col-span-4 flex flex-wrap items-end justify-between gap-x-10 gap-y-4 border-t border-[#FFFFFF]/25 pt-5 md:col-[6/span_7]">
             <div className="space-y-1">
               {settings.direccion && <p>{settings.direccion}</p>}
-              {settings.horario && <p className="text-[#FFF4E3]/85">{settings.horario}</p>}
+              {settings.horario && <p className="text-[#FFFFFF]/85">{settings.horario}</p>}
             </div>
             <Socials settings={settings} tone="dark" />
           </div>

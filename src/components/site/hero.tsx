@@ -8,6 +8,8 @@ import type { PublicProduct } from "@/server/public";
 import { priceLabel } from "./price";
 import { ButtonLink } from "./button";
 import { COLORS } from "./routes";
+import { LiveStrip } from "./live-strip";
+import { openStatus, type OpenRange } from "@/lib/open-hours";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -57,11 +59,16 @@ export function Hero({
   slogan,
   products,
   ivaRateBp,
+  horario,
+  heladoDelDia,
 }: {
   slogan: string;
   /** Productos candidatos (destacados primero); se usan los que tengan recorte. */
   products: PublicProduct[];
   ivaRateBp: number;
+  /** Rango parseado del horario; si es null la franja se oculta. */
+  horario?: OpenRange | null;
+  heladoDelDia?: string | null;
   /** Compatibilidad: ya no se usa textura. */
   texture?: string;
 }) {
@@ -211,7 +218,7 @@ export function Hero({
       <div data-namewrap className="absolute inset-x-[4vw] top-[24%] z-[1] md:top-1/2 md:-translate-y-[58%]">
         <div data-name className="relative">
           <Name className="block h-auto w-full text-fg md:[clip-path:inset(0_58.7%_0_0)]" />
-          <Name className="absolute inset-0 block h-auto w-full text-[#FFF4E3] [clip-path:inset(0_0_0_41.3%)] max-md:hidden" />
+          <Name className="absolute inset-0 block h-auto w-full text-[#FFFFFF] [clip-path:inset(0_0_0_41.3%)] max-md:hidden" />
         </div>
       </div>
 
@@ -236,12 +243,18 @@ export function Hero({
         </div>
       </div>
 
+      {horario && (
+        <div className="absolute left-[max(4vw,16px)] top-[88px] z-[4] md:top-24">
+          <LiveStrip range={horario} initial={openStatus(horario, Date.now())} helado={heladoDelDia} />
+        </div>
+      )}
+
       {/* Datos del producto + acción */}
       <div
         data-hud
         className="absolute inset-x-0 bottom-0 z-[4] flex flex-wrap items-end justify-between gap-x-8 gap-y-5 px-[max(4vw,16px)] pb-[max(28px,env(safe-area-inset-bottom))] max-md:pb-28"
       >
-        <div data-ui className="min-w-0 max-md:text-[#FFF4E3] md:max-w-[34vw]">
+        <div data-ui className="min-w-0 max-md:text-[#FFFFFF] md:max-w-[34vw]">
           {lines.length > 0 && <p className="mb-2 text-body font-semibold">{lines.join(" ")}</p>}
           {current && (
             <p className="font-display text-h3 leading-none">

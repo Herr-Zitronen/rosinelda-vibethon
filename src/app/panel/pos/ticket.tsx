@@ -18,17 +18,18 @@ export function Ticket({ sale, onNew }: { sale: SaleOk; onNew: () => void }) {
 
   useEffect(() => {
     let alive = true;
+    const url = sale.receiptToken
+      ? `${window.location.origin}/comprobante/${sale.receiptToken}`
+      : `ROSINELDA|TURNO:${sale.turno}|FACTURA:${numero}|TOTAL:${total}`;
     import("qrcode")
-      .then((m) =>
-        m.default.toDataURL(`ROSINELDA|TURNO:${sale.turno}|FACTURA:${numero}|TOTAL:${total}`, { margin: 1, width: 192 }),
-      )
+      .then((m) => m.default.toDataURL(url, { margin: 1, width: 192 }))
       .then((u) => alive && setQr(u))
       .catch(() => {});
     btnRef.current?.focus();
     return () => {
       alive = false;
     };
-  }, [sale.turno, numero, total]);
+  }, [sale.turno, sale.receiptToken, numero, total]);
 
   return (
     <motion.div className="fixed inset-0 z-[60] flex items-center justify-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -66,12 +67,12 @@ export function Ticket({ sale, onNew }: { sale: SaleOk; onNew: () => void }) {
         <div className="mx-auto mt-3 flex h-48 w-48 items-center justify-center rounded-xl bg-white p-1">
           {qr ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={qr} alt={`Código QR del turno ${sale.turno}`} width={192} height={192} />
+            <img src={qr} alt={`Código QR del comprobante digital, turno ${sale.turno}`} width={192} height={192} />
           ) : (
             <div className="skeleton h-full w-full" />
           )}
         </div>
-        <p className="mt-1 text-sm text-fg-muted">Escanea para seguir tu turno</p>
+        <p className="mt-1 text-sm text-fg-muted">Escanea para ver tu comprobante</p>
 
         <div className="mt-4 grid gap-2">
           <Link

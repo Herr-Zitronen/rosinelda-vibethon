@@ -6,21 +6,37 @@ import { TransitionLink } from "./transition";
 
 type Variant = "primary" | "light" | "outline";
 
+/** Botón "Placa": rectángulo con borde y placa dura marrón (ver .plate en globals.css). */
 const BASE =
-  "group/btn inline-flex min-h-[52px] items-center gap-3 rounded-full py-1.5 pl-[26px] pr-1.5 font-display text-cta leading-none transition-[transform,background-color,color,box-shadow] duration-200 active:scale-[.97] disabled:opacity-50";
-const VARIANTS: Record<Variant, { box: string; dot: string }> = {
-  primary: { box: "bg-red text-white shadow-[0_12px_26px_-10px_rgba(187,31,52,.65)] hover:bg-[#a31b2e]", dot: "bg-white text-red" },
-  light: { box: "bg-[#FFF4E0] text-brown hover:bg-white", dot: "bg-red text-white" },
-  outline: { box: "border-2 border-brown text-brown hover:bg-brown hover:text-[#FFF4E0] dark:border-fg dark:text-fg dark:hover:bg-fg dark:hover:text-brown", dot: "bg-brown text-[#FFF4E0] dark:bg-fg dark:text-brown" },
+  "plate group/btn relative inline-flex min-h-12 select-none items-center justify-center gap-3 border-2 border-brown px-6 py-2 font-display text-cta font-bold uppercase leading-none tracking-wide focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-red aria-disabled:cursor-not-allowed aria-disabled:opacity-50 disabled:cursor-not-allowed disabled:opacity-50";
+const VARIANTS: Record<Variant, string> = {
+  primary: "bg-red text-white hover:bg-[#a31b2e]",
+  light: "bg-white text-brown hover:bg-beige",
+  outline: "bg-white text-brown hover:bg-beige",
 };
 
-function Inner({ children, variant }: { children: ReactNode; variant: Variant }) {
+function Dots() {
+  return (
+    <span aria-hidden className="dots inline-flex gap-1">
+      <span className="size-1.5 rounded-full bg-current" />
+      <span className="size-1.5 rounded-full bg-current" />
+      <span className="size-1.5 rounded-full bg-current" />
+    </span>
+  );
+}
+
+function Inner({ children, loading }: { children: ReactNode; loading?: boolean }) {
   return (
     <>
       <span>{children}</span>
-      <span aria-hidden className={cn("grid size-10 shrink-0 place-items-center rounded-full", VARIANTS[variant].dot)}>
-        <ArrowRight className="size-5 transition-transform duration-300 ease-out-expo group-hover/btn:translate-x-[5px] group-hover/btn:-rotate-45 group-focus-visible/btn:translate-x-[5px] group-focus-visible/btn:-rotate-45" strokeWidth={2} />
-      </span>
+      {loading ? (
+        <Dots />
+      ) : (
+        <span aria-hidden className="relative block size-5 shrink-0 overflow-hidden">
+          <ArrowRight className="plate-arrow-out absolute inset-0 size-5" strokeWidth={2.5} />
+          <ArrowRight className="plate-arrow-in absolute inset-0 size-5" strokeWidth={2.5} />
+        </span>
+      )}
     </>
   );
 }
@@ -29,11 +45,21 @@ export function Button({
   variant = "primary",
   className,
   children,
+  loading,
+  disabled,
   ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; /** Estado de carga para formularios: aria-busy, bloquea el reenvío. */ loading?: boolean }) {
   return (
-    <button type="button" className={cn(BASE, VARIANTS[variant].box, className)} {...rest}>
-      <Inner variant={variant}>{children}</Inner>
+    <button
+      type="button"
+      className={cn(BASE, VARIANTS[variant], className)}
+      disabled={disabled}
+      aria-busy={loading || undefined}
+      aria-disabled={loading || undefined}
+      {...rest}
+      onClick={loading ? (e) => e.preventDefault() : rest.onClick}
+    >
+      <Inner loading={loading}>{children}</Inner>
     </button>
   );
 }
@@ -58,17 +84,17 @@ export function ButtonLink({
   color?: string;
   label?: string;
 } & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "className" | "children" | "color">) {
-  const cls = cn(BASE, VARIANTS[variant].box, className);
+  const cls = cn(BASE, VARIANTS[variant], className);
   if (external || !href.startsWith("/")) {
     return (
       <a href={href} className={cls} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} {...rest}>
-        <Inner variant={variant}>{children}</Inner>
+        <Inner>{children}</Inner>
       </a>
     );
   }
   return (
     <TransitionLink href={href} color={color} label={label} className={cls} {...rest}>
-      <Inner variant={variant}>{children}</Inner>
+      <Inner>{children}</Inner>
     </TransitionLink>
   );
 }

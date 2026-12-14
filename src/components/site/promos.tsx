@@ -14,7 +14,7 @@ export function Promos({ items }: { items: PublicPromotion[] }) {
   return (
     <section id="promos" aria-label="Promociones" className={`scroll-mt-20 bg-bg ${SECTION_Y}`}>
       <div className={CONTAINER}>
-        <SectionTitle title="Promociones" />
+        <SectionTitle title="Promociones" label="Vigentes" meta={`${items.length} ${items.length === 1 ? "promoción" : "promociones"}`} />
         <div className="mt-12 grid gap-6 md:grid-cols-3">
           {items.map((p, i) => (
             <motion.div
@@ -26,7 +26,7 @@ export function Promos({ items }: { items: PublicPromotion[] }) {
             <motion.article
               variants={{ hidden: { clipPath: "circle(0% at 50% 40%)" }, show: { clipPath: "circle(100% at 50% 40%)" } }}
               transition={{ duration: DUR.slow, delay: i * 0.1, ease: EASE.expo }}
-              className="overflow-hidden rounded-[28px] bg-surface-2"
+              className="overflow-hidden border-2 border-brown bg-white"
             >
               <div className="relative aspect-[16/10] overflow-hidden">
                 <motion.div

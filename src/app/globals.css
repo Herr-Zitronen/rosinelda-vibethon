@@ -12,28 +12,29 @@
   --brand-sky: #7dcbe3;
   --brand-white: #ffffff;
 
-  --blk: #1e120a; /* café casi negro: bloques oscuros */
-  --bg: #fff4e3; /* crema: fondo del cuerpo del sitio */
+  --blk: #61340e; /* marrón oficial: bloques oscuros (el alias se conserva) */
+  --bg: #ffffff; /* fondo principal oficial */
   --surface: #ffffff;
-  --surface-2: #fbf6ec; /* beige muy suave derivado de #D9C090 */
+  --surface-2: #ffffff; /* sin tonos derivados: la separación la dan las líneas */
   --fg: #61340e;
   --fg-muted: #875c38;
-  --border: #ead9b8;
+  --border: rgba(217, 192, 144, .75); /* beige oficial, solo como línea */
   --ring: #bb1f34;
 }
 .dark {
-  --bg: #1d1006;
-  --surface: #2a1809;
-  --surface-2: #34200e;
-  --fg: #fbf6ec;
+  --bg: #61340e;
+  --surface: #61340e;
+  --surface-2: #61340e;
+  --fg: #ffffff;
   --fg-muted: #d9c090;
-  --border: #4a2e15;
+  --border: rgba(217, 192, 144, .4);
+  --ring: #fbd356;
 }
 
 @theme inline {
   --color-blk: var(--blk);
   --color-brown: var(--brand-brown);
-  --color-cream: #fff4e0;
+  --color-cream: var(--brand-white); /* alias histórico: ahora es el blanco oficial */
   --color-brown-light: var(--brand-brown-light);
   --color-beige: var(--brand-beige);
   --color-red: var(--brand-red);
@@ -130,3 +131,33 @@ h1, h2, h3, h4, .font-display, button, nav { font-family: var(--font-display); }
 
 /* Máscaras de SplitText: aire vertical para que no recorten acentos ni colas de letras. */
 .sh-char-mask, .sh-word-mask { padding-block: .14em; margin-block: -.14em; }
+
+/* Botón Placa (button.tsx): placa dura marrón que se levanta al hover y se hunde al presionar. */
+@layer components {
+  .plate { box-shadow: 4px 4px 0 var(--brand-brown); transition: transform .2s cubic-bezier(.215,.61,.355,1), box-shadow .2s cubic-bezier(.215,.61,.355,1), background-color .2s; }
+  .plate:hover:not(:disabled):not([aria-disabled="true"]), .plate:focus-visible { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--brand-brown); }
+  .plate:active:not(:disabled):not([aria-disabled="true"]) { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--brand-brown); transition-duration: .08s; }
+  .plate[aria-busy="true"] { cursor: progress; }
+  .plate-arrow-out { transition: transform .35s cubic-bezier(.22,1,.36,1); }
+  .plate-arrow-in { transform: translateX(-160%); transition: transform .35s cubic-bezier(.22,1,.36,1); }
+  .plate:hover .plate-arrow-out, .plate:focus-visible .plate-arrow-out { transform: translateX(160%); }
+  .plate:hover .plate-arrow-in, .plate:focus-visible .plate-arrow-in { transform: translateX(0); }
+  @media (prefers-reduced-motion: reduce) {
+    .plate, .plate:hover, .plate:focus-visible, .plate:active { transform: none !important; }
+    .plate-arrow-out, .plate-arrow-in { transition: none; transform: none !important; }
+    .plate-arrow-in { display: none; }
+  }
+  .dots span { animation: dot-bounce 1s ease-in-out infinite; }
+  .dots span:nth-child(2) { animation-delay: .15s; }
+  .dots span:nth-child(3) { animation-delay: .3s; }
+  @media (prefers-reduced-motion: reduce) { .dots span { animation: none; opacity: .6; } }
+}
+@keyframes dot-bounce { 0%, 80%, 100% { opacity: .3; } 40% { opacity: 1; } }
+
+/* Campo "Línea" (builder, login): etiqueta visible, línea inferior, foco rojo. */
+@layer components {
+  .field-line { min-height: 48px; width: 100%; background: transparent; color: var(--fg); border: 0; border-bottom: 2px solid var(--brand-brown); border-radius: 0; padding: 10px 2px; font-size: 1.0625rem; }
+  .field-line:hover { border-bottom-color: var(--brand-brown-light); }
+  .field-line:focus-visible { outline: none; border-bottom-color: var(--brand-red); box-shadow: 0 2px 0 0 var(--brand-red); }
+  .field-line[aria-invalid="true"] { border-bottom-color: var(--brand-red); }
+}

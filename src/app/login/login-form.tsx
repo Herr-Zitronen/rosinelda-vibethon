@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Button } from "@/components/site/button";
 
 export function LoginForm({ next }: { next?: string }) {
   const router = useRouter();
@@ -25,20 +25,21 @@ export function LoginForm({ next }: { next?: string }) {
     }
   }
 
+  const errId = "login-error";
   return (
-    <form onSubmit={onSubmit} className="mt-6 space-y-4">
+    <form onSubmit={onSubmit} noValidate className="mt-6 space-y-6">
       <div>
-        <label htmlFor="email" className="mb-1 block text-[15px] font-semibold">Correo</label>
-        <input id="email" name="email" type="email" inputMode="email" autoComplete="username" spellCheck={false} required className="h-12 w-full rounded-xl border border-border bg-surface px-4 text-fg" />
+        <label htmlFor="email" className="block font-display text-label font-bold uppercase tracking-wide">Correo</label>
+        <input id="email" name="email" type="email" inputMode="email" autoComplete="username" spellCheck={false} required aria-invalid={error ? true : undefined} aria-describedby={`email-help${error ? ` ${errId}` : ""}`} className="field-line" />
+        <p id="email-help" className="mt-1 text-sm text-fg-muted">El correo con el que te dieron acceso.</p>
       </div>
       <div>
-        <label htmlFor="password" className="mb-1 block text-[15px] font-semibold">Contraseña</label>
-        <input id="password" name="password" type="password" autoComplete="current-password" required className="h-12 w-full rounded-xl border border-border bg-surface px-4 text-fg" />
+        <label htmlFor="password" className="block font-display text-label font-bold uppercase tracking-wide">Contraseña</label>
+        <input id="password" name="password" type="password" autoComplete="current-password" required aria-invalid={error ? true : undefined} aria-describedby={`password-help${error ? ` ${errId}` : ""}`} className="field-line" />
+        <p id="password-help" className="mt-1 text-sm text-fg-muted">Distingue mayúsculas y minúsculas.</p>
       </div>
-      <p role="alert" className="min-h-5 text-sm font-semibold text-red">{error}</p>
-      <button type="submit" disabled={loading} className="press flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-red font-display text-lg font-bold text-white transition-colors hover:brightness-110 disabled:opacity-70">
-        {loading && <Loader2 className="size-5 animate-spin" aria-hidden />} {loading ? "Ingresando…" : "Ingresar al panel"}
-      </button>
+      <p id={errId} role="alert" className="min-h-5 text-sm font-semibold text-red">{error}</p>
+      <Button type="submit" loading={loading} className="w-full">{loading ? "Ingresando" : "Ingresar al panel"}</Button>
       <details className="rounded-xl bg-surface-2 p-3 text-[13px] text-fg-muted">
         <summary className="cursor-pointer font-semibold">Credenciales de demostración</summary>
         <p className="mt-2">Admin: admin@rosinelda.ec · Rosinelda2026!</p>

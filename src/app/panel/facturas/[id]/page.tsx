@@ -4,6 +4,8 @@ import { getDb } from "@/db/client";
 import { getSession } from "@/server/session";
 import { can } from "@/server/permissions";
 import { getAllSettings } from "@/server/settings";
+import { signReceiptToken } from "@/server/receipt-token";
+import { siteOrigin } from "@/server/site-origin";
 import { getInvoiceDetail } from "../data";
 import { InvoiceView } from "./invoice-view";
 
@@ -17,7 +19,8 @@ export default async function FacturaPage({ params }: { params: Promise<{ id: st
   const d = await getInvoiceDetail(db, id);
   if (!d) notFound();
   const st = await getAllSettings(db);
-  const qr = await QRCode.toDataURL(`ROSINELDA|FACTURA:${d.invoice.numero}|TOTAL:${(d.sale.totalCents / 100).toFixed(2)}`, { margin: 1, width: 160 });
+  const origin = await siteOrigin();
+  const qr = await QRCode.toDataURL(`${origin}/comprobante/${signReceiptToken(d.invoice.id)}`, { margin: 1, width: 160 });
   const ser = (x: Date | null) => (x ? x.getTime() : null);
   return (
     <InvoiceView

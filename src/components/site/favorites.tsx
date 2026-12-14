@@ -16,7 +16,7 @@ export function Favorites({ items, ivaRateBp, colors = {} }: { items: PublicProd
   return (
     <section id="favoritos" aria-label="Los favoritos de la casa" className={`scroll-mt-20 bg-bg ${SECTION_Y}`}>
       <div className={CONTAINER}>
-        <SectionTitle title="Los favoritos de la casa" />
+        <SectionTitle title="Los favoritos de la casa" label="Favoritos" meta={`${list.length} elegidos`} />
         <ul className="mt-[clamp(40px,6vw,72px)] grid grid-cols-[repeat(auto-fit,minmax(min(100%,250px),1fr))] gap-4">
           {list.map((p, i) => (
             <motion.li
@@ -39,7 +39,6 @@ export function Favorites({ items, ivaRateBp, colors = {} }: { items: PublicProd
             </motion.li>
           ))}
         </ul>
-        <p className="mt-8 text-body text-fg-muted">Precios con IVA incluido.</p>
       </div>
     </section>
   );

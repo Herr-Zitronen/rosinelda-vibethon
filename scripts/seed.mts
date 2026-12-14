@@ -123,6 +123,8 @@ await db.insert(s.settings).values(Object.entries({
   whatsapp: "593990000000",
   email: "hola@rosinelda.ec",
   horario: "Lunes a domingo · 8:00 – 21:00",
+  fundacion: "1988",
+  hitos: JSON.stringify([{"anio":"1988","titulo":"Abre la vitrina en Ibarra","texto":"Una heladería de barrio con helados hechos con cariño, para compartir."},{"anio":"Copas","titulo":"La copa de la casa","texto":"Bolas generosas, fruta y toppings armados al momento frente a ti."},{"anio":"Fruta","titulo":"Frutería","texto":"Fresas con crema, ensaladas y jugos con fruta de la sierra."},{"anio":"Café","titulo":"Cafetería y desayunos","texto":"Café de altura y algo rico para empezar el día."},{"anio":"Hoy","titulo":"El placer de saborear","texto":"La misma receta de siempre, ahora también a un clic de distancia."}]),
   instagram: "https://www.instagram.com/rosinelda.ec",
   facebook: "https://www.facebook.com/rosinelda",
   tiktok: "https://www.tiktok.com/@rosinelda",

@@ -17,10 +17,10 @@ export default function NotFound() {
           </div>
         </div>
         <h1 className="mt-6 font-display text-h2">
-          <span className="sr-only">Error 404. </span>Se nos derritió esta página.
+          <span className="sr-only">Error 404. </span>Esta bola se derritió.
         </h1>
-        <p className="mt-3 max-w-[40ch] text-body">No encontramos lo que buscabas, pero el helado sigue en su punto.</p>
-        <ButtonLink href="/" className="mt-8" color="#7DCBE3" label="Inicio">Volver al inicio</ButtonLink>
+        <p className="mt-3 max-w-[40ch] text-body">Volvamos a la carta.</p>
+        <ButtonLink href="/menu" className="mt-8" color="#7DCBE3" label="Carta">Ver la carta</ButtonLink>
       </div>
     </main>
   );

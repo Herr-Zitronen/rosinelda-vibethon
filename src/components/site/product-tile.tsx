@@ -31,7 +31,7 @@ export function ProductTile({
   className,
   onOpen,
 }: {
-  p: PublicProduct;
+  p: PublicProduct & { agotado?: boolean };
   ivaRateBp: number;
   href: string;
   color?: string;
@@ -45,22 +45,26 @@ export function ProductTile({
   onOpen?: (tile: HTMLElement, trigger: HTMLElement) => void;
 }) {
   const cut = cutoutOf(p);
+  const out = !!p.agotado;
   const Icon = affordance === "plus" ? Plus : ArrowUpRight;
   return (
-    <div data-tile className={cn("group relative isolate flex h-full flex-col overflow-hidden", CORNERS[index % CORNERS.length], className)}>
+    <div data-tile className={cn("group relative isolate flex h-full flex-col overflow-hidden", CORNERS[index % CORNERS.length], out && "bg-sky", className)}>
       <div className="relative aspect-[5/4] sm:aspect-square">
         <span
           aria-hidden
           className="absolute inset-[8%] -z-0 scale-0 rounded-full bg-yellow/70 transition-transform duration-[600ms] ease-pop group-hover:scale-100 group-focus-within:scale-100 motion-reduce:transition-none dark:bg-yellow/15"
         />
-        <div className="absolute inset-0 transition-transform duration-500 ease-out-expo group-hover:-translate-y-2 group-focus-within:-translate-y-2 motion-reduce:transition-none">
+        <div className={cn("absolute inset-0 transition-transform duration-500 ease-out-expo group-hover:-translate-y-2 group-focus-within:-translate-y-2 motion-reduce:transition-none", out && "grayscale")}>
           {cut ? (
             <Image src={cut} alt="" fill sizes={sizes} className="object-contain p-5 drop-shadow-[0_14px_14px_rgba(61,32,8,.25)]" />
           ) : (
             <ProductVisual src={p.imagenUrl} alt="" seed={p.id} sizes={sizes} />
           )}
         </div>
-        {sticker && <Sticker className="absolute left-4 top-4 z-[2]">{sticker}</Sticker>}
+        {out && (
+          <span className="absolute left-4 top-4 z-[2] bg-yellow px-3 py-1 font-display text-label uppercase text-brown">Agotado hoy</span>
+        )}
+        {sticker && !out && <Sticker className="absolute left-4 top-4 z-[2]">{sticker}</Sticker>}
       </div>
       <div className="flex items-end justify-between gap-3 px-5 pb-5 pt-1">
         <div className="min-w-0">
@@ -80,7 +84,9 @@ export function ProductTile({
               </TransitionLink>
             )}
           </h3>
-          <p className="mt-1 font-display text-cta tabular-nums text-red dark:text-yellow">{priceLabel(p.precioCents, ivaRateBp)}</p>
+          <p className={cn("mt-1 font-display text-cta tabular-nums", out ? "text-brown" : "text-red dark:text-yellow")}>
+            {out ? "Vuelve pronto" : priceLabel(p.precioCents, ivaRateBp)}
+          </p>
         </div>
         <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-full bg-red text-white transition-colors duration-200 group-hover:bg-brown dark:group-hover:bg-yellow dark:group-hover:text-brown">
           <Icon className="size-6" strokeWidth={2} />
