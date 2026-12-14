@@ -14,14 +14,14 @@ function Cone({ scoop, className = "" }: { scoop: string; className?: string }) 
   return (
     <svg viewBox="0 0 200 260" aria-hidden="true" focusable="false" className={className}>
       <path d="M58 118 100 250 142 118z" fill="#D9C090" />
-      <path d="M58 118 100 250 142 118z" fill="none" stroke="#875C38" strokeWidth="3" />
+      <path d="M58 118 100 250 142 118z" fill="none" stroke="#6D4627" strokeWidth="3" />
       <clipPath id={id}>
         <path d="M58 118 100 250 142 118z" />
       </clipPath>
       <path
         clipPath={`url(#${id})`}
         d="M50 132l100 40M50 160l100 40M50 188l100 40M150 132l-100 40M150 160l-100 40M150 188l-100 40"
-        stroke="#875C38"
+        stroke="#6D4627"
         strokeWidth="2.5"
         opacity=".55"
       />

@@ -5,7 +5,7 @@
 /* Paleta oficial La Rosinelda (Guía visual) */
 :root {
   --brand-brown: #61340e;
-  --brand-brown-light: #875c38;
+  --brand-brown-light: #6d4627;
   --brand-beige: #d9c090;
   --brand-red: #bb1f34;
   --brand-yellow: #fbd356;
@@ -18,7 +18,7 @@
   --surface: #ffffff;
   --surface-2: #ffffff; /* sin tonos derivados: la separación la dan las líneas */
   --fg: var(--ink);
-  --fg-muted: #875c38;
+  --fg-muted: var(--brand-brown-light);
   --border: rgba(217, 192, 144, .75); /* beige oficial, solo como línea */
   --ring: #bb1f34;
 }

@@ -8,6 +8,7 @@ import {
   useEffect,
   useMemo,
   useRef,
+  useState,
   type ComponentProps,
   type MouseEvent,
   type ReactNode,
@@ -22,28 +23,24 @@ type NavOpts = { color?: string; label?: string; cutout?: string };
 type Ctx = { navigate: (href: string, opts?: NavOpts) => void };
 const TransitionCtx = createContext<Ctx | null>(null);
 
-const MAX_BLUR = 14;
+const DEFAULT_VEIL_COLOR = "#FAF5EE";
+const FAILSAFE_MS = 3500;
 
-/** Niebla: el contenido actual se desenfoca bajo un velo claro y el nuevo se revela desde el mismo desenfoque. */
+/** Cortina de marca: velo cálido (o color de categoría) con micro-preview opcional y navegación en paralelo. */
 export function TransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const lenis = useLenis();
   const root = useRef<HTMLDivElement>(null);
-  const fogEl = useRef<HTMLDivElement>(null);
+  const curtainEl = useRef<HTMLDivElement>(null);
+  const previewEl = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
   const waiting = useRef(false);
   const failsafe = useRef<number | null>(null);
   const lenisRef = useRef(lenis);
   lenisRef.current = lenis;
 
-  const setBlur = useCallback((px: number) => {
-    const el = fogEl.current;
-    if (!el) return;
-    const value = `blur(${px.toFixed(2)}px)`;
-    el.style.backdropFilter = value;
-    el.style.setProperty("-webkit-backdrop-filter", value);
-  }, []);
+  const [preview, setPreview] = useState<NavOpts>({ color: DEFAULT_VEIL_COLOR });
 
   const finish = useCallback(() => {
     const el = root.current;
@@ -51,17 +48,17 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       el.style.visibility = "hidden";
       el.style.pointerEvents = "none";
     }
-    setBlur(0);
     busy.current = false;
     waiting.current = false;
     lenisRef.current?.start();
-  }, [setBlur]);
+  }, []);
 
   const reveal = useCallback(() => {
     if (failsafe.current) window.clearTimeout(failsafe.current);
     waiting.current = false;
     lenisRef.current?.scrollTo(0, { immediate: true, force: true });
     window.scrollTo(0, 0);
+
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         ScrollTrigger.refresh();
@@ -69,34 +66,38 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         const shell = document.getElementById("page-shell");
         if (shell) gsap.set(shell, { clearProps: "transform,transformOrigin,willChange" });
 
-        const blur = { v: MAX_BLUR };
         const tl = gsap.timeline({ onComplete: finish });
-        tl.to(fogEl.current, { opacity: 0, duration: 0.6, ease: "sine.inOut" }, 0).to(
-          blur,
-          { v: 0, duration: 0.6, ease: "sine.inOut", onUpdate: () => setBlur(blur.v) },
-          0,
+        if (previewEl.current) {
+          tl.to(previewEl.current, { opacity: 0, y: -12, duration: 0.2, ease: "power2.in" }, 0);
+        }
+        tl.to(
+          curtainEl.current,
+          { yPercent: -100, duration: 0.42, ease: "power3.inOut" },
+          0.06,
         );
         if (main) {
           tl.fromTo(
             main,
-            { opacity: 0, y: 18, filter: `blur(${MAX_BLUR}px)` },
+            { opacity: 0, y: 18 },
             {
               opacity: 1,
               y: 0,
-              filter: "blur(0px)",
-              duration: 0.7,
+              duration: 0.42,
               ease: "power2.out",
-              clearProps: "transform,opacity,filter",
+              clearProps: "transform,opacity",
+              onComplete: () => {
+                main.focus({ preventScroll: true });
+              },
             },
-            0.15,
+            0.14,
           );
         }
       }),
     );
-  }, [finish, setBlur]);
+  }, [finish]);
 
   const navigate = useCallback(
-    (href: string) => {
+    (href: string, opts?: NavOpts) => {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       let url: URL;
       try {
@@ -109,29 +110,33 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         router.push(href);
         return;
       }
+
       busy.current = true;
+      waiting.current = true;
+      setPreview({
+        color: opts?.color || DEFAULT_VEIL_COLOR,
+        label: opts?.label,
+        cutout: opts?.cutout,
+      });
+
       const el = root.current!;
-      gsap.set(fogEl.current, { opacity: 0 });
-      setBlur(0);
+      gsap.set(curtainEl.current, { yPercent: 100 });
+      if (previewEl.current) gsap.set(previewEl.current, { opacity: 0, y: 14 });
       el.style.visibility = "visible";
       el.style.pointerEvents = "auto";
       lenisRef.current?.stop();
 
-      const blur = { v: 0 };
-      const tl = gsap.timeline({
-        onComplete: () => {
-          waiting.current = true;
-          router.push(href);
-          failsafe.current = window.setTimeout(() => waiting.current && reveal(), 8000);
-        },
-      });
-      tl.to(fogEl.current, { opacity: 1, duration: 0.55, ease: "sine.inOut" }, 0).to(
-        blur,
-        { v: MAX_BLUR, duration: 0.55, ease: "sine.inOut", onUpdate: () => setBlur(blur.v) },
-        0,
-      );
+      // Navegación en paralelo mientras entra la cortina.
+      router.push(href);
+      failsafe.current = window.setTimeout(() => waiting.current && reveal(), FAILSAFE_MS);
+
+      const tl = gsap.timeline();
+      tl.to(curtainEl.current, { yPercent: 0, duration: 0.3, ease: "power3.out" }, 0);
+      if (previewEl.current) {
+        tl.to(previewEl.current, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out" }, 0.08);
+      }
     },
-    [reveal, router, setBlur],
+    [reveal, router],
   );
 
   useEffect(() => {
@@ -144,7 +149,8 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
 
   useEffect(
     () => () => {
-      gsap.killTweensOf(fogEl.current);
+      gsap.killTweensOf(curtainEl.current);
+      gsap.killTweensOf(previewEl.current);
       if (failsafe.current) window.clearTimeout(failsafe.current);
     },
     [],
@@ -156,7 +162,29 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     <TransitionCtx.Provider value={value}>
       {children}
       <div ref={root} aria-hidden="true" className="pointer-events-none invisible fixed inset-0 z-[90] overflow-hidden">
-        <div ref={fogEl} className="absolute inset-0 bg-white/55 opacity-0" />
+        <div
+          ref={curtainEl}
+          style={{ backgroundColor: preview.color ?? DEFAULT_VEIL_COLOR }}
+          className="absolute inset-0 flex items-center justify-center will-change-transform"
+        >
+          {(preview.cutout || preview.label) && (
+            <div ref={previewEl} className="flex flex-col items-center gap-4 px-6 text-center opacity-0">
+              {preview.cutout && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={preview.cutout}
+                  alt=""
+                  className="h-28 w-28 object-contain drop-shadow-[0_14px_24px_rgba(54,39,30,0.18)] md:h-36 md:w-36"
+                />
+              )}
+              {preview.label && (
+                <span className="font-display text-2xl tracking-tight text-ink md:text-3xl">
+                  {preview.label}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </TransitionCtx.Provider>
   );
@@ -164,7 +192,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
 
 type LinkProps = Omit<ComponentProps<typeof Link>, "href"> & { href: string; color?: string; label?: string; cutout?: string };
 
-/** Link interno con la transición de niebla. Sin proveedor (p. ej. 404) se comporta como un Link normal. */
+/** Link interno con transición de cortina de marca. Sin proveedor (p. ej. 404) se comporta como un Link normal. */
 export function TransitionLink({ href, color, label, cutout, onClick, ...rest }: LinkProps) {
   const ctx = useContext(TransitionCtx);
   const handle = (e: MouseEvent<HTMLAnchorElement>) => {

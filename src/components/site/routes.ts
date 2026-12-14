@@ -29,7 +29,9 @@ const PAGES: Record<string, { name: string; color: string }> = {
 /** Texto legible sobre un color de página: crema sobre rojo/marrón, marrón sobre el resto. */
 export function inkFor(bg: string): string {
   const b = bg.toLowerCase();
-  return b === COLORS.red.toLowerCase() || b === COLORS.brown.toLowerCase() || b === "#875c38" ? CREAM : COLORS.brown;
+  return b === COLORS.red.toLowerCase() || b === COLORS.brown.toLowerCase() || b === "#6d4627" || b === "#36271e"
+    ? CREAM
+    : COLORS.brown;
 }
 
 export function pageMeta(href: string, override?: { color?: string; label?: string }) {

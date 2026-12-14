@@ -6,11 +6,11 @@ Reglas de detalle (botones, etiquetas, espaciado, copy): [`docs/ui-rules.md`](ui
 ## Marca
 - Logo: `public/brand/rosinelda-logo.svg`, siempre como imagen. El nombre gigante de la portada es tipografía y no reemplaza al logo.
 - Tipos: **Myriad Pro Bold** (`font-display`), para títulos, navegación, botones y precios grandes. **Open Sans** (`font-sans`), para el texto.
-- **Paleta oficial (solo estos 7 HEX, sin derivados):** blanco `#FFFFFF` (fondo principal), marrón `#61340E` (texto y bloques oscuros), café `#875C38`, beige `#D9C090`, rojo `#BB1F34` (acciones y precio), amarillo `#FBD356` (etiquetas) y celeste `#7DCBE3`. Tokens en `src/app/globals.css`.
+- **Paleta oficial (solo estos 7 HEX, sin derivados):** blanco `#FFFFFF` (fondo principal), marrón `#61340E` (texto y acentos de marca), café `#6D4627` (texto secundario y detalles), beige `#D9C090`, rojo `#BB1F34` (acciones y precio), amarillo `#FBD356` (etiquetas) y celeste `#7DCBE3`. Tokens en `src/app/globals.css`.
 - **Reglas de contraste** (se verifican con `node scripts/_contrast.mjs`):
   - Nunca blanco sobre amarillo, celeste o beige; nunca marrón sobre rojo; nunca amarillo como texto sobre blanco; el rojo y el amarillo no se tocan.
-  - Sobre amarillo, celeste y beige el texto va en marrón; sobre rojo, marrón o café, en blanco.
-  - Rojo o café sobre beige solo en texto grande (AA-grande).
+  - Sobre amarillo, celeste y beige el texto va en marrón (`#61340E`), café (`#6D4627`) o café oscuro (`#36271E`); sobre rojo, marrón, café o café oscuro, en blanco.
+  - Rojo sobre beige solo en texto grande (AA-grande).
 
 ## Sistema suizo (vigente desde el 13-dic)
 - **Grilla:** 12 columnas (`.grid-12`), texto alineado a la izquierda y en bandera (nunca justificado), con un máximo de 65ch.
@@ -23,7 +23,7 @@ Reglas de detalle (botones, etiquetas, espaciado, copy): [`docs/ui-rules.md`](ui
   - **Amarillo** (menos del 5%): solo etiquetas.
   - El rojo y el amarillo nunca se tocan.
 - **Bloques:** un bloque oscuro junto a una foto real a sangre, con esquinas rectas. De aquí sale el peso "de prestigio".
-- **Café oscuro** `--ink #36271E` (mismo tono que #61340E, oscurecido): solo en bloques grandes (menú, índice de sabores, footer, bloque de portada y telón de entrada), por pedido explícito, para dar más contraste. Fuera de eso, solo los 7 HEX.
+- **Café oscuro** `--ink #36271E` (mismo tono que #61340E, oscurecido): usado como `--fg`, en botones-placa, bordes de fichas y bloques grandes (menú, índice de sabores, footer, bloque de portada y telón de entrada), por pedido explícito, para dar más contraste. Fuera de eso, solo los 7 HEX.
 - **Bandas:** el celeste y el beige siempre se separan con blanco.
 - **Sin modo oscuro:** el sitio y el panel van solo en claro.
 - **Grano:** marcado (opacidad .18), **por elemento**: `.grain` es ruido oscuro para fondos claros y `.grain-dark` es ruido claro para bloques oscuros. Sin modo de mezcla, porque `soft-light` no se ve sobre café. Nunca es una capa fija a pantalla completa ni va sobre fotos o texto pequeño.
