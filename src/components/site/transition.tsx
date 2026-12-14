@@ -13,34 +13,37 @@ import {
   type ReactNode,
 } from "react";
 import gsap from "gsap";
-import { CustomEase } from "gsap/CustomEase";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLenis } from "./motion/smooth-scroll";
-import { pageMeta } from "./routes";
 
-gsap.registerPlugin(ScrollTrigger, CustomEase);
+gsap.registerPlugin(ScrollTrigger);
 
 type NavOpts = { color?: string; label?: string; cutout?: string };
 type Ctx = { navigate: (href: string, opts?: NavOpts) => void };
 const TransitionCtx = createContext<Ctx | null>(null);
 
-CustomEase.create("tel-io", ".87,0,.13,1");
-CustomEase.create("tel-out", ".22,1,.36,1");
+const MAX_BLUR = 14;
 
+/** Niebla: el contenido actual se desenfoca bajo un velo claro y el nuevo se revela desde el mismo desenfoque. */
 export function TransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const lenis = useLenis();
   const root = useRef<HTMLDivElement>(null);
-  const scrimEl = useRef<HTMLDivElement>(null);
-  const sheetEl = useRef<HTMLDivElement>(null);
-  const nameEl = useRef<HTMLSpanElement>(null);
-  const lineEl = useRef<HTMLDivElement>(null);
+  const fogEl = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
   const waiting = useRef(false);
   const failsafe = useRef<number | null>(null);
   const lenisRef = useRef(lenis);
   lenisRef.current = lenis;
+
+  const setBlur = useCallback((px: number) => {
+    const el = fogEl.current;
+    if (!el) return;
+    const value = `blur(${px.toFixed(2)}px)`;
+    el.style.backdropFilter = value;
+    el.style.setProperty("-webkit-backdrop-filter", value);
+  }, []);
 
   const finish = useCallback(() => {
     const el = root.current;
@@ -48,10 +51,11 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       el.style.visibility = "hidden";
       el.style.pointerEvents = "none";
     }
+    setBlur(0);
     busy.current = false;
     waiting.current = false;
     lenisRef.current?.start();
-  }, []);
+  }, [setBlur]);
 
   const reveal = useCallback(() => {
     if (failsafe.current) window.clearTimeout(failsafe.current);
@@ -64,21 +68,35 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         const main = document.getElementById("contenido");
         const shell = document.getElementById("page-shell");
         if (shell) gsap.set(shell, { clearProps: "transform,transformOrigin,willChange" });
+
+        const blur = { v: MAX_BLUR };
         const tl = gsap.timeline({ onComplete: finish });
-        tl.to(nameEl.current, { y: -12, opacity: 0, duration: 0.25, ease: "tel-out" }, 0)
-          .to(lineEl.current, { opacity: 0, duration: 0.2 }, 0)
-          .to(scrimEl.current, { opacity: 0, duration: 0.2 }, 0)
-          .to(sheetEl.current, { borderTopLeftRadius: 0, borderTopRightRadius: 0, duration: 0.3, ease: "tel-out" }, 0.2)
-          .to(sheetEl.current, { opacity: 0, duration: 0.35, ease: "power1.out" }, 0.25);
+        tl.to(fogEl.current, { opacity: 0, duration: 0.6, ease: "sine.inOut" }, 0).to(
+          blur,
+          { v: 0, duration: 0.6, ease: "sine.inOut", onUpdate: () => setBlur(blur.v) },
+          0,
+        );
         if (main) {
-          gsap.fromTo(main, { y: 16 }, { y: 0, duration: 0.6, delay: 0.2, ease: "tel-out", clearProps: "transform" });
+          tl.fromTo(
+            main,
+            { opacity: 0, y: 18, filter: `blur(${MAX_BLUR}px)` },
+            {
+              opacity: 1,
+              y: 0,
+              filter: "blur(0px)",
+              duration: 0.7,
+              ease: "power2.out",
+              clearProps: "transform,opacity,filter",
+            },
+            0.15,
+          );
         }
       }),
     );
-  }, [finish]);
+  }, [finish, setBlur]);
 
   const navigate = useCallback(
-    (href: string, opts?: NavOpts) => {
+    (href: string) => {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       let url: URL;
       try {
@@ -92,18 +110,14 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         return;
       }
       busy.current = true;
-      const meta = pageMeta(href, opts);
       const el = root.current!;
-      const wide = window.matchMedia("(min-width: 768px)").matches;
-      const radius = wide ? 48 : 32;
-      nameEl.current!.textContent = meta.name;
-      gsap.set(scrimEl.current, { opacity: 0 });
-      gsap.set(sheetEl.current, { y: 0, yPercent: 100, opacity: 1, borderTopLeftRadius: radius, borderTopRightRadius: radius });
-      gsap.set(nameEl.current, { yPercent: 100, y: 0, opacity: 1 });
-      gsap.set(lineEl.current, { scaleX: 0, opacity: 1 });
+      gsap.set(fogEl.current, { opacity: 0 });
+      setBlur(0);
       el.style.visibility = "visible";
       el.style.pointerEvents = "auto";
       lenisRef.current?.stop();
+
+      const blur = { v: 0 };
       const tl = gsap.timeline({
         onComplete: () => {
           waiting.current = true;
@@ -111,12 +125,13 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
           failsafe.current = window.setTimeout(() => waiting.current && reveal(), 8000);
         },
       });
-      tl.to(scrimEl.current, { opacity: 0.55, duration: 0.65, ease: "tel-io" }, 0)
-        .to(sheetEl.current, { yPercent: 0, duration: 0.65, ease: "tel-io" }, 0)
-        .to(nameEl.current, { yPercent: 0, duration: 0.45, ease: "tel-out" }, 0.25)
-        .to(lineEl.current, { scaleX: 1, duration: 0.45, ease: "tel-out" }, 0.35);
+      tl.to(fogEl.current, { opacity: 1, duration: 0.55, ease: "sine.inOut" }, 0).to(
+        blur,
+        { v: MAX_BLUR, duration: 0.55, ease: "sine.inOut", onUpdate: () => setBlur(blur.v) },
+        0,
+      );
     },
-    [reveal, router],
+    [reveal, router, setBlur],
   );
 
   useEffect(() => {
@@ -129,7 +144,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
 
   useEffect(
     () => () => {
-      gsap.killTweensOf([scrimEl.current, sheetEl.current, nameEl.current, lineEl.current]);
+      gsap.killTweensOf(fogEl.current);
       if (failsafe.current) window.clearTimeout(failsafe.current);
     },
     [],
@@ -141,18 +156,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     <TransitionCtx.Provider value={value}>
       {children}
       <div ref={root} aria-hidden="true" className="pointer-events-none invisible fixed inset-0 z-[90] overflow-hidden">
-        <div ref={scrimEl} className="absolute inset-0 bg-ink opacity-0" />
-        <div
-          ref={sheetEl}
-          className="absolute inset-0 grid place-items-center rounded-t-[32px] bg-white px-4 text-center text-ink shadow-[0_-24px_80px_rgba(58,33,19,0.35)] md:rounded-t-[48px]"
-        >
-          <div className="flex flex-col items-center gap-4">
-            <span className="block overflow-hidden pb-2">
-              <span ref={nameEl} className="block font-display text-[clamp(2rem,5vw,3.75rem)] font-bold leading-[1.1]" />
-            </span>
-            <div ref={lineEl} className="h-0.5 w-24 origin-left bg-ink" style={{ transform: "scaleX(0)" }} />
-          </div>
-        </div>
+        <div ref={fogEl} className="absolute inset-0 bg-white/55 opacity-0" />
       </div>
     </TransitionCtx.Provider>
   );
@@ -160,7 +164,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
 
 type LinkProps = Omit<ComponentProps<typeof Link>, "href"> & { href: string; color?: string; label?: string; cutout?: string };
 
-/** Link interno con el telón de transición. Sin proveedor (p. ej. 404) se comporta como un Link normal. */
+/** Link interno con la transición de niebla. Sin proveedor (p. ej. 404) se comporta como un Link normal. */
 export function TransitionLink({ href, color, label, cutout, onClick, ...rest }: LinkProps) {
   const ctx = useContext(TransitionCtx);
   const handle = (e: MouseEvent<HTMLAnchorElement>) => {
