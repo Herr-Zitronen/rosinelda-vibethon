@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import { IconArrowUpRight } from "./icons";
 import { CONTAINER, SECTION_Y } from "./layout";
 import { COLORS, CREAM } from "./routes";
 import { SectionHeading } from "./motion/split-heading";
@@ -19,7 +19,7 @@ export function Explore({ cards }: { cards: ExploreCard[] }) {
   return (
     <section aria-labelledby="explora-titulo" className={`bg-bg ${SECTION_Y}`}>
       <div className={CONTAINER}>
-        <SectionHeading id="explora-titulo" text="Explora" className="font-display text-h2 text-brown dark:text-fg" />
+        <SectionHeading id="explora-titulo" text="Explora" className="font-display text-h2 text-brown" />
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 sm:gap-6">
           {cards.map((c) => (
             <li key={c.href}>
@@ -35,11 +35,11 @@ export function Explore({ cards }: { cards: ExploreCard[] }) {
                   <span className="mt-3 block max-w-[22ch] text-body">{c.text}</span>
                 </span>
                 <span
-                  className="relative z-[2] grid size-12 place-items-center rounded-full"
+                  className="relative z-[2] grid size-12 place-items-center"
                   style={{ background: c.ink, color: c.color }}
                   aria-hidden
                 >
-                  <ArrowUpRight className="size-6 transition-transform duration-300 ease-out-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5" strokeWidth={1.75} />
+                  <IconArrowUpRight className="size-6 transition-transform duration-300 ease-out-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </span>
                 {c.image && (
                   <span aria-hidden className="pointer-events-none absolute -bottom-6 -right-4 z-[2] block aspect-square w-[58%] max-w-[360px] rotate-[8deg] transition-transform duration-500 ease-out-expo group-hover:-rotate-[4deg] group-hover:scale-110 group-focus-visible:-rotate-[4deg] group-focus-visible:scale-110 motion-reduce:transition-none">

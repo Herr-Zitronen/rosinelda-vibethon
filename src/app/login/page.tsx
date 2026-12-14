@@ -21,7 +21,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <Image src="/brand/rosinelda-logo.svg" alt="" width={240} height={250} priority />
           </div>
         </div>
-        <p className="absolute left-10 top-10 max-w-[14rem] font-display text-2xl font-bold text-white">Helados, frutas y café desde 1988.</p>
+        <p className="absolute left-10 top-10 max-w-[14rem] font-display text-2xl font-bold text-white">Helados, frutas y café en Ibarra.</p>
       </section>
 
       <section className="relative flex min-h-dvh items-center justify-center p-6 sm:p-10">

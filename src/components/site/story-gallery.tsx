@@ -4,7 +4,7 @@ import { z } from "zod";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { IconChevronLeft, IconChevronRight } from "./icons";
 import type { PublicProduct } from "@/server/public";
 import { CONTAINER } from "./layout";
 import { SectionTitle } from "./kit";
@@ -19,9 +19,9 @@ const hitosSchema = z
   .min(1)
   .max(8);
 
-/** Secuencia neutra: solo 1988 (fundación) y «Hoy» llevan fecha; el resto se rotula por tema. */
+/** Secuencia neutra: solo «Hoy» lleva fecha; el resto se rotula por tema. */
 const DEFAULT_HITOS: Hito[] = [
-  { anio: "1988", titulo: "Abre la vitrina en Ibarra", texto: "Una heladería de barrio con helados hechos con cariño, para compartir." },
+  { anio: "Inicio", titulo: "Abre la vitrina en Ibarra", texto: "Una heladería de barrio con helados hechos con cariño, para compartir." },
   { anio: "Copas", titulo: "La copa de la casa", texto: "Bolas generosas, fruta y toppings armados al momento frente a ti." },
   { anio: "Fruta", titulo: "Frutería", texto: "Fresas con crema, ensaladas y jugos con fruta de la sierra." },
   { anio: "Café", titulo: "Cafetería y desayunos", texto: "Café de altura y algo rico para empezar el día." },
@@ -104,16 +104,16 @@ export function StoryGallery({ products, settings }: { products: PublicProduct[]
       id="historia"
       ref={section}
       aria-label="Nuestra historia"
-      className="group relative flex scroll-mt-20 flex-col justify-center overflow-hidden bg-beige py-[clamp(72px,10vw,140px)] text-brown data-[pinned]:min-h-screen data-[pinned]:py-10 dark:bg-surface-2 dark:text-fg"
+      className="group relative flex scroll-mt-20 flex-col justify-center overflow-hidden bg-beige py-[clamp(72px,10vw,140px)] text-brown data-[pinned]:min-h-screen data-[pinned]:py-10"
     >
       <div className={`${CONTAINER} flex flex-wrap items-end justify-between gap-6`}>
-        <SectionTitle title="De 1988 a hoy">Una heladería de barrio que creció junto a Ibarra. Así se ha ido armando {nombre}.</SectionTitle>
+        <SectionTitle title="Nuestra historia">Una heladería de barrio que creció junto a Ibarra. Así se ha ido armando {nombre}.</SectionTitle>
         <div className="flex gap-2 group-data-[pinned]:hidden">
-          <button type="button" onClick={() => go(-1)} disabled={index === 0} aria-label="Hito anterior" className="grid size-12 place-items-center rounded-full bg-brown text-white transition active:scale-95 disabled:opacity-40 dark:bg-yellow dark:text-brown">
-            <ChevronLeft className="size-6" strokeWidth={1.75} aria-hidden />
+          <button type="button" onClick={() => go(-1)} disabled={index === 0} aria-label="Hito anterior" className="grid size-12 place-items-center border-2 border-brown bg-brown text-white transition hover:bg-brown-light active:scale-95 disabled:opacity-40">
+            <IconChevronLeft className="size-6" />
           </button>
-          <button type="button" onClick={() => go(1)} disabled={index >= hitos.length - 1} aria-label="Hito siguiente" className="grid size-12 place-items-center rounded-full bg-brown text-white transition active:scale-95 disabled:opacity-40 dark:bg-yellow dark:text-brown">
-            <ChevronRight className="size-6" strokeWidth={1.75} aria-hidden />
+          <button type="button" onClick={() => go(1)} disabled={index >= hitos.length - 1} aria-label="Hito siguiente" className="grid size-12 place-items-center border-2 border-brown bg-brown text-white transition hover:bg-brown-light active:scale-95 disabled:opacity-40">
+            <IconChevronRight className="size-6" />
           </button>
         </div>
       </div>
@@ -132,14 +132,14 @@ export function StoryGallery({ products, settings }: { products: PublicProduct[]
             <div
               key={i}
               role="listitem"
-              className="w-[min(78vw,420px)] shrink-0 snap-start overflow-hidden rounded-[28px] bg-surface-2"
+              className="w-[min(78vw,420px)] shrink-0 snap-start overflow-hidden border-2 border-brown bg-surface"
             >
               <div className="relative aspect-[4/3] overflow-hidden bg-beige/40">
                 {p ? <ProductVisual src={p.imagenUrl} alt="" seed={p.id} sizes="(min-width:861px) 420px, 78vw" /> : <ProductVisual src={null} alt="" seed={i} sizes="420px" />}
               </div>
               <div className="px-6 pb-7 pt-5">
-                <p className="font-display text-[clamp(2.5rem,4vw,3.5rem)] leading-none text-red dark:text-yellow">{h.anio}</p>
-                <h3 className="mt-2 font-display text-2xl leading-tight text-brown dark:text-fg">{h.titulo}</h3>
+                <p className="font-display text-[clamp(2.5rem,4vw,3.5rem)] leading-none text-brown">{h.anio}</p>
+                <h3 className="mt-2 font-display text-2xl leading-tight text-brown">{h.titulo}</h3>
                 {h.texto && <p className="mt-2 text-base leading-relaxed text-fg-muted">{h.texto}</p>}
               </div>
             </div>
@@ -148,8 +148,8 @@ export function StoryGallery({ products, settings }: { products: PublicProduct[]
       </div>
 
       <div className={`${CONTAINER} hidden group-data-[pinned]:block`} aria-hidden>
-        <span className="block h-1 overflow-hidden rounded-full bg-brown/15 dark:bg-white/15">
-          <span ref={bar} className="block h-full origin-left scale-x-0 rounded-full bg-red" />
+        <span className="block h-1 overflow-hidden bg-brown/15">
+          <span ref={bar} className="block h-full origin-left scale-x-0 bg-brown" />
         </span>
       </div>
     </section>

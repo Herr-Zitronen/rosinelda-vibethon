@@ -58,18 +58,17 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             )}
             {product.descripcion && <p className="mt-6 max-w-[44ch] text-body">{product.descripcion}</p>}
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <p className="px-6 py-3 font-display text-[clamp(1.75rem,3.4vw,2.75rem)] leading-none tabular-nums" style={{ background: ink, color }}>
+              <p className="price-plate text-[clamp(1.75rem,3.4vw,2.75rem)]">
                 {priceLabel(product.precioCents, data.ivaRateBp)}
               </p>
               {agotado ? (
-                <span aria-disabled="true" className="inline-flex min-h-11 cursor-not-allowed items-center rounded-full border-2 border-current px-6 py-3 font-display text-cta opacity-80">
+                <span aria-disabled="true" className="inline-flex min-h-12 cursor-not-allowed items-center border-2 border-current px-6 py-3 font-display text-cta opacity-80">
                   Vuelve pronto
                 </span>
               ) : (
                 <ButtonLink href="/arma-tu-helado" variant={ink === CREAM ? "light" : "primary"}>Arma el tuyo</ButtonLink>
               )}
             </div>
-            <p className="mt-3 text-label opacity-80">Precios con IVA.</p>
           </div>
           <div className="relative mx-auto aspect-square w-[min(88vw,640px)] md:w-full">
             {cut ? (

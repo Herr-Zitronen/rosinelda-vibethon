@@ -307,7 +307,7 @@ export function PosClient({
             title="No hay productos que coincidan"
             hint="Prueba con otro nombre o vuelve a ver todas las categorías."
             action={
-              <button type="button" onClick={() => { setQuery(""); setCatId(null); }} className="press h-11 rounded-xl bg-red px-5 font-display font-bold text-white">
+              <button type="button" onClick={() => { setQuery(""); setCatId(null); }} className="press h-11 rounded-xl bg-brown px-5 font-display font-bold text-white">
                 Ver todos los productos
               </button>
             }

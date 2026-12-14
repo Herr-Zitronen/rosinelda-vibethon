@@ -12,7 +12,8 @@
   --brand-sky: #7dcbe3;
   --brand-white: #ffffff;
 
-  --blk: #61340e; /* marrón oficial: bloques oscuros (el alias se conserva) */
+  --ink: #2a1608; /* marrón casi negro: solo para bloques oscuros grandes */
+  --blk: var(--ink);
   --bg: #ffffff; /* fondo principal oficial */
   --surface: #ffffff;
   --surface-2: #ffffff; /* sin tonos derivados: la separación la dan las líneas */
@@ -21,18 +22,10 @@
   --border: rgba(217, 192, 144, .75); /* beige oficial, solo como línea */
   --ring: #bb1f34;
 }
-.dark {
-  --bg: #61340e;
-  --surface: #61340e;
-  --surface-2: #61340e;
-  --fg: #ffffff;
-  --fg-muted: #d9c090;
-  --border: rgba(217, 192, 144, .4);
-  --ring: #fbd356;
-}
 
 @theme inline {
   --color-blk: var(--blk);
+  --color-ink: var(--ink);
   --color-brown: var(--brand-brown);
   --color-cream: var(--brand-white); /* alias histórico: ahora es el blanco oficial */
   --color-brown-light: var(--brand-brown-light);
@@ -63,7 +56,6 @@
 @utility text-label { font-size: .8125rem; line-height: 1.2; }
 
 html { color-scheme: light; }
-html.dark { color-scheme: dark; }
 body {
   background: var(--bg);
   color: var(--fg);
@@ -105,7 +97,7 @@ h1, h2, h3, h4, .font-display, button, nav { font-family: var(--font-display); }
   .grain { isolation: isolate; }
   .grain::after {
     content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-    opacity: .11; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.2 -.6'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); background-size: 160px 160px;
+    opacity: .18; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.2 -.6'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); background-size: 160px 160px;
   }
   .grain-dark::after { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 2.2 -.6'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); }
 }
@@ -132,27 +124,46 @@ h1, h2, h3, h4, .font-display, button, nav { font-family: var(--font-display); }
 /* Máscaras de SplitText: aire vertical para que no recorten acentos ni colas de letras. */
 .sh-char-mask, .sh-word-mask { padding-block: .14em; margin-block: -.14em; }
 
-/* Botón Placa (button.tsx): placa dura marrón que se levanta al hover y se hunde al presionar. */
+/* Botón "Sello" (button.tsx): placa dura marrón que se levanta al hover, se hunde al presionar y mancha de café donde se toca. */
 @layer components {
-  .plate { box-shadow: 4px 4px 0 var(--brand-brown); transition: transform .2s cubic-bezier(.215,.61,.355,1), box-shadow .2s cubic-bezier(.215,.61,.355,1), background-color .2s; }
+  .plate { position: relative; overflow: hidden; background: var(--brand-brown); color: #fff; border: 2px solid var(--brand-brown); box-shadow: 4px 4px 0 var(--brand-brown); transition: transform .2s cubic-bezier(.215,.61,.355,1), box-shadow .2s cubic-bezier(.215,.61,.355,1); }
+  .plate-sec { background: #fff; color: var(--brand-brown); }
+  .plate > * { position: relative; z-index: 1; }
+  .plate::before { content: ""; position: absolute; z-index: 0; left: var(--x, 50%); top: var(--y, 50%); width: 480px; height: 480px; margin: -240px 0 0 -240px; border-radius: 50%; background: var(--brand-brown-light); transform: scale(0); opacity: 0; pointer-events: none; }
+  .plate-sec::before { background: var(--brand-beige); }
+  .plate.ink::before { animation: plate-ink .6s cubic-bezier(.22,1,.36,1) forwards; }
   .plate:hover:not(:disabled):not([aria-disabled="true"]), .plate:focus-visible { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--brand-brown); }
   .plate:active:not(:disabled):not([aria-disabled="true"]) { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--brand-brown); transition-duration: .08s; }
+  .plate:focus-visible { outline: 3px solid var(--brand-red); outline-offset: 4px; }
   .plate[aria-busy="true"] { cursor: progress; }
-  .plate-arrow-out { transition: transform .35s cubic-bezier(.22,1,.36,1); }
-  .plate-arrow-in { transform: translateX(-160%); transition: transform .35s cubic-bezier(.22,1,.36,1); }
-  .plate:hover .plate-arrow-out, .plate:focus-visible .plate-arrow-out { transform: translateX(160%); }
-  .plate:hover .plate-arrow-in, .plate:focus-visible .plate-arrow-in { transform: translateX(0); }
+  .plate-arrow { transition: transform .25s cubic-bezier(.22,1,.36,1); }
+  .plate:hover .plate-arrow, .plate:focus-visible .plate-arrow { transform: translateX(4px); }
   @media (prefers-reduced-motion: reduce) {
     .plate, .plate:hover, .plate:focus-visible, .plate:active { transform: none !important; }
-    .plate-arrow-out, .plate-arrow-in { transition: none; transform: none !important; }
-    .plate-arrow-in { display: none; }
+    .plate-arrow { transition: none; transform: none !important; }
+    .plate.ink::before { animation: none; }
   }
   .dots span { animation: dot-bounce 1s ease-in-out infinite; }
   .dots span:nth-child(2) { animation-delay: .15s; }
   .dots span:nth-child(3) { animation-delay: .3s; }
   @media (prefers-reduced-motion: reduce) { .dots span { animation: none; opacity: .6; } }
 }
+@keyframes plate-ink { 0% { transform: scale(0); opacity: .95; } 70% { transform: scale(1); opacity: .95; } 100% { transform: scale(1); opacity: 0; } }
 @keyframes dot-bounce { 0%, 80%, 100% { opacity: .3; } 40% { opacity: 1; } }
+
+/* Precio en placa: la cifra roja sobre blanco con borde y sombra dura marrones. */
+@layer components {
+  .price-plate { display: inline-block; background: #fff; color: var(--brand-red); border: 2px solid var(--brand-brown); box-shadow: 3px 3px 0 var(--brand-brown); padding: .2em .55em; font-family: var(--font-display); font-variant-numeric: tabular-nums; line-height: 1; font-weight: 700; }
+}
+
+/* Baldosa de producto: el recorte sale de su marco sobre un fondo beige que crece desde abajo. */
+@layer components {
+  .tile-bg { transform: scaleY(0); transform-origin: bottom; transition: transform .5s var(--ease-out-expo); }
+  .tile-cut { transition: transform .6s var(--ease-pop); }
+  .tile-frame:hover .tile-bg, .tile-frame:focus-within .tile-bg { transform: scaleY(1); }
+  .tile-frame:hover .tile-cut, .tile-frame:focus-within .tile-cut { transform: translateY(-12%) scale(1.06); }
+  @media (prefers-reduced-motion: reduce) { .tile-bg, .tile-cut { transition: none; } .tile-frame:hover .tile-cut, .tile-frame:focus-within .tile-cut { transform: none; } }
+}
 
 /* Campo "Línea" (builder, login): etiqueta visible, línea inferior, foco rojo. */
 @layer components {
@@ -161,3 +172,6 @@ h1, h2, h3, h4, .font-display, button, nav { font-family: var(--font-display); }
   .field-line:focus-visible { outline: none; border-bottom-color: var(--brand-red); box-shadow: 0 2px 0 0 var(--brand-red); }
   .field-line[aria-invalid="true"] { border-bottom-color: var(--brand-red); }
 }
+
+/* Ticket del POS como pieza de papel (borde inferior cortado). */
+.ticket-paper { clip-path: polygon(0 0,100% 0,100% calc(100% - 10px),95% 100%,90% calc(100% - 10px),85% 100%,80% calc(100% - 10px),75% 100%,70% calc(100% - 10px),65% 100%,60% calc(100% - 10px),55% 100%,50% calc(100% - 10px),45% 100%,40% calc(100% - 10px),35% 100%,30% calc(100% - 10px),25% 100%,20% calc(100% - 10px),15% 100%,10% calc(100% - 10px),5% 100%,0 calc(100% - 10px)); }

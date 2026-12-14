@@ -23,7 +23,10 @@ Reglas de detalle (botones, etiquetas, espaciado, copy): [`docs/ui-rules.md`](ui
   - **Amarillo** (menos del 5%): solo etiquetas.
   - El rojo y el amarillo nunca se tocan.
 - **Bloques:** un bloque oscuro junto a una foto real a sangre, con esquinas rectas. De aquí sale el peso "de prestigio".
-- **Grano:** sutil (opacidad .11), **por elemento**: `.grain` es ruido oscuro para fondos claros y `.grain-dark` es ruido claro para bloques oscuros. Sin modo de mezcla, porque `soft-light` no se ve sobre café. Nunca es una capa fija a pantalla completa ni va sobre fotos o texto pequeño.
+- **Marrón casi negro** `--ink #2A1608` (mismo tono que #61340E, oscurecido): solo en bloques grandes (menú, índice de sabores, footer, bloque de portada y telón de entrada), por pedido explícito, para dar más contraste. Fuera de eso, solo los 7 HEX.
+- **Bandas:** el celeste y el beige siempre se separan con blanco.
+- **Sin modo oscuro:** el sitio y el panel van solo en claro.
+- **Grano:** marcado (opacidad .18), **por elemento**: `.grain` es ruido oscuro para fondos claros y `.grain-dark` es ruido claro para bloques oscuros. Sin modo de mezcla, porque `soft-light` no se ve sobre café. Nunca es una capa fija a pantalla completa ni va sobre fotos o texto pequeño.
 
 ## Color por página (acento)
 El cuerpo de todas las páginas es blanco. El color de cada página o sabor solo aparece en el encabezado de página (`PageBand`), en las bandas y en la cortina de goteo.
@@ -45,15 +48,15 @@ La transición entre páginas (goteo) usa el color de la página destino.
 - Display: `clamp(2.75rem, 7vw, 7rem)`, interlineado .95 y tracking -0.02em. Lleva `text-balance`.
 - H2: `clamp(2rem, 4.5vw, 4rem)`. H3: 1.5–2.25rem.
 - Cuerpo: 17–18px con interlineado 1.6 y un máximo de 65ch. Ningún texto baja de 13px.
-- Precios: Myriad rojo con `tabular-nums` junto al nombre, siempre con IVA (`priceLabel`). La nota «Precios con IVA» aparece una sola vez, en la cabecera de `/menu`; no se repite por producto.
+- Precios: cifra roja `tabular-nums` dentro de una plaquita blanca con borde marrón, junto al nombre; el precio ya incluye IVA (`priceLabel`). La nota «Precios incluyen IVA.» aparece una sola vez, al pie de `/menu`. El desglose del IVA va en el carrito, el ticket y la factura.
 - `SectionTitle`: regla superior de 2px marrón, etiqueta pequeña a la izquierda y un dato real (`meta`) a la derecha, y debajo el título con máscara por líneas. La etiqueta solo se usa cuando dice algo.
 - Campos «Línea» (`.field-line`, login y formularios): etiqueta visible arriba, ayuda debajo, línea inferior de 2px, foco rojo, objetivo de 48px y errores en línea con `aria-describedby`.
 - Microcopy cálido de Ibarra, sin datos inventados. Ej. 404: «Esta bola se derritió. Volvamos a la carta.»
 
 ## Botones
 - **Placa (único estilo):** rectángulo con borde de 2px marrón, Myriad en mayúsculas y placa dura `4px 4px 0` marrón. Alto mínimo de 48px (`src/components/site/button.tsx`, clase `.plate`).
-  - Primario: fondo rojo y texto blanco. Secundario: fondo blanco y texto marrón.
-  - Hover: se levanta (-2px, -2px, placa de 6px) y la flecha sale por la derecha mientras otra entra desde la izquierda, con máscara.
+  - Primario: fondo marrón y texto blanco. Secundario: fondo blanco y texto marrón. El rojo no se usa en botones; queda solo para el precio.
+  - **Sello.** Hover: se levanta (-2px, -2px, placa de 6px) y la flecha avanza 4px. Al presionar, deja una mancha de tinta café que se expande desde el punto del clic.
   - Presionado: se hunde (4px, 4px, sin placa). Carga: `loading` pone `aria-busy` y tres puntos animados. Deshabilitado: opacidad .5. Foco: contorno rojo de 3px.
   - Con reduced motion no hay desplazamientos.
   - Sin botones tipo píldora (`rounded-full`) para acciones.
@@ -64,20 +67,22 @@ La transición entre páginas (goteo) usa el color de la página destino.
 - Solo se animan `transform`, `opacity`, `clip-path` y colores de fondo.
 - Curvas: entradas con `cubic-bezier(.22,1,.36,1)` (o `expo.out`) de 600 a 1100 ms; microinteracciones de 150 a 250 ms; resorte con `back.out(1.4)` o `cubic-bezier(.34,1.45,.64,1)`.
 - Con `prefers-reduced-motion` se muestran los estados finales, sin pin, sin entrada y sin cortina.
-- **Entrada (portada):** solo en la primera visita de la sesión (`HeroIntroGate` + `sessionStorage`). La bola del cono se llena, «ROSINELDA» crece hasta su lugar y queda detrás de la copa. Si el JS falla, se retira sola a los 6 s.
+- **Entrada «Telón con nombre»:** solo en la primera visita de la sesión (`HeroIntroGate` + `sessionStorage`). Un telón casi negro sube, «ROSINELDA» aparece por líneas y la copa cae con rebote; dura 1,3 s. No hay dibujos de conos.
+- **Portada «Capas que suben»:** la copa sube suave al hacer scroll, sin escalar ni girar; tres recortes reales a distintas profundidades, un riel con 3 favoritos y un bloque en la esquina.
+- **Progreso:** en /sabores, /menu e /historia, una copa en la esquina pasa de gris a color con el scroll (`scroll-cup.tsx`).
 - **Cortina de goteo:** cubre en unos 0,6 s, navega y revela en unos 0,7 s. Atrás y adelante del navegador no se animan.
 
 - Tokens: `src/components/site/motion/tokens.ts` (`EASE`, `GSAP_EASE` y `DUR`) y sus equivalentes CSS (`ease-out-expo`, `ease-out-soft` y `ease-pop`). Ninguna curva ni duración se escribe a mano.
 - Títulos de página: `SplitHeading` (SplitText con máscara, por letra en escritorio y por palabra en el celular).
 
 ## Productos
-- `ProductTile`: sin marco de tarjeta, con una esquina de 40px que rota según la posición. Al pasar el mouse, un disco amarillo crece detrás y la imagen sube; la caja no se mueve. Todo el tile es un solo enlace.
-- `Sticker`: etiqueta plana amarilla con texto marrón, sin rotación; se sella una vez al entrar en pantalla (escala .8 a 1, `back.out`) y con reduced motion queda estática. Máximo una por tarjeta y solo si el dato existe (`destacado`, `etiqueta` de la promoción).
+- `ProductTile`: al pasar el mouse o con el foco, el recorte sale de su marco (sube y crece levemente) sobre un fondo beige que sube desde abajo. Todo el tile es un solo enlace.
+- `Sticker`: etiqueta plana amarilla con texto marrón, sin rotación. Se sella una vez al entrar en pantalla y luego se desplaza ±12px con el scroll (parallax). Con reduced motion queda estática. Máximo una por tarjeta y solo si el dato existe (`destacado`, `etiqueta` de la promoción).
 
 ## Navegación
 - **Escritorio:**
-  - Arriba van el logo, el tema, «Pedir» (B1) y «Menú».
-  - **Menú (M4 + M1):** al abrirlo, la página (`<main>` y el footer) se corre a un lado y debajo aparece un índice oscuro, rayado y numerado del 01 al 06. La copa de vista previa cambia al pasar el mouse por cada enlace.
+  - Arriba van el logo, «Pedir» y «Menú». No hay selector de tema. Los iconos son trazos propios (`icons.tsx`), no de una librería.
+  - **Menú (M4 + M1):** al abrirlo, la página (`<main>` y el footer) se corre un 78% (88% en el celular), sin escalar, y debajo aparece un índice oscuro, rayado y numerado del 01 al 06. La copa de vista previa cambia al pasar el mouse por cada enlace.
   - El header, el dock y el overlay de la transición quedan fuera del elemento que se mueve.
   - Al abrir se detiene Lenis. Esc cierra, el foco queda atrapado en el menú y el botón lleva `aria-expanded`.
   - Con reduced motion, el índice aparece sin el deslizamiento.
@@ -86,8 +91,8 @@ La transición entre páginas (goteo) usa el color de la página destino.
 ## Secciones (Swiss)
 - **Banda (B1):** dos filas de sabores que aceleran y se inclinan (±8° como máximo) según la velocidad del scroll.
 - **Índice de sabores (B2):** una lista gigante sobre oscuro con la copa que sigue al cursor; en táctil, la copa aparece en la fila tocada.
-- **Títulos (E1):** suben línea por línea detrás de una máscara.
-- **Cifras (E2):** cuentan sobre un bloque oscuro. Productos y sabores salen de la BD; el año sale de la constante `FOUNDED`.
+- **Títulos (E1):** suben línea por línea detrás de una máscara, en todos los tamaños de pantalla (`SplitHeading`).
+- **Sin cifras ni año:** no hay contadores ni año de fundación, porque no hay un dato verificado.
 - **De grilla a detalle (E3):** el tile crece con Flip hasta una tarjeta dentro de la página (un dialog que devuelve el foco), y «Ver detalle» lleva a `/menu/[slug]`.
 
 ## Imágenes

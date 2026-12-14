@@ -7,7 +7,6 @@ import { useEffect, useState } from "react";
 import {
   ShoppingCart, LayoutDashboard, IceCreamCone, Boxes, Receipt, Megaphone, Settings, LogOut, Menu, X, ChefHat, PanelLeftClose, PanelLeftOpen, Globe,
 } from "lucide-react";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/cn";
 import type { Role } from "@/server/permissions";
 
@@ -85,7 +84,6 @@ export function Sidebar({ rol, nombre }: { rol: Role; nombre: string }) {
         </div>
       )}
       <div className={cn("flex items-center gap-2", compact ? "flex-col" : "px-2")}>
-        <ThemeToggle className="border-white/20 bg-white/10 text-white hover:bg-white/20" />
         <button type="button" onClick={logout} className="grid size-11 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Cerrar sesión" title="Cerrar sesión">
           <LogOut className="size-5" aria-hidden />
         </button>
@@ -101,7 +99,6 @@ export function Sidebar({ rol, nombre }: { rol: Role; nombre: string }) {
           <Menu className="size-6" aria-hidden />
         </button>
         <Image src="/brand/rosinelda-logo.svg" alt="La Rosinelda" width={44} height={46} className="rounded-full bg-white p-0.5" priority />
-        <ThemeToggle className="border-white/20 bg-white/10 text-white hover:bg-white/20" />
       </header>
 
       {/* Drawer móvil */}

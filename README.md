@@ -1,6 +1,6 @@
 # La Rosinelda · Gestión y sitio promocional
 
-Aplicación web para **La Rosinelda**, heladería, frutería y cafetería de Ibarra (desde 1988). Es una sola app responsiva con dos caras:
+Aplicación web para **La Rosinelda**, heladería, frutería y cafetería de Ibarra. Es una sola app responsiva con dos caras:
 
 - **Gestión**: punto de venta táctil, pago simulado, facturación con numeración secuencial, inventario por recetas, panel de gestión y acceso por rol.
 - **Promoción**: sitio público con el menú, las promociones y los datos de contacto, alimentado en vivo desde la base de datos.
@@ -56,7 +56,7 @@ El sitio público cuenta la historia de la heladería mientras se hace scroll. T
 
 1. **Portada.** La Copa Rosinelda recortada flota sobre celeste. Al hacer scroll gira y se acerca, otras tres copas orbitan a distinta velocidad y el titular aparece línea por línea. Un divisor SVG que "gotea" da paso a la siguiente sección.
 2. **Sabores fijados.** La sección se queda fija y cada sabor de la base tiñe el fondo y la bola del cono con su color (mora rojo, maracuyá amarillo, coco celeste, chocolate marrón).
-3. **1988 → hoy.** Galería horizontal con la historia del local.
+3. **Nuestra historia.** Galería horizontal con la historia del local.
 4. **Favoritos.** Tarjetas con inclinación 3D que siguen al mouse, con el producto recortado y el precio con IVA.
 5. **Arma tu helado.** Las bolas elegidas caen con un resorte y se apilan en el cono, con el precio en vivo.
 6. **Marquesina**, promociones con revelado por `clip-path`, mapa y horarios, y un pie de página marrón con borde que gotea.

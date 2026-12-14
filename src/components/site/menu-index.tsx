@@ -104,10 +104,10 @@ export function MenuIndex({
         n.style.top = `${parseFloat(cs.top) + y}px`;
       });
       const wide = window.matchMedia("(min-width: 768px)").matches;
-      gsap.set(shell, { transformOrigin: `100% ${y + window.innerHeight / 2}px`, willChange: "transform" });
-      // Borde visible: la mitad café del hero se funde con el índice si no.
-      shell.style.boxShadow = "0 0 0 1px rgba(255,244,227,.4), 40px 0 90px rgba(0,0,0,.55)";
-      gsap.to(shell, { xPercent: wide ? -58 : -100, scale: wide ? 0.9 : 1, duration: 0.9, ease: "expo.out" });
+      gsap.set(shell, { willChange: "transform" });
+      shell.style.boxShadow = "20px 0 40px rgba(0,0,0,.35)";
+      // La página se corre a la izquierda y deja el índice entero a la vista (sin escala).
+      gsap.to(shell, { xPercent: wide ? -78 : -88, duration: 0.9, ease: "expo.out" });
       gsap.fromTo(".mi-in", { yPercent: 110 }, { yPercent: 0, duration: 1, ease: "expo.out", stagger: 0.06, delay: 0.2 });
       gsap.fromTo(".mi-fade", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out", delay: 0.4, stagger: 0.08 });
     }, el);
@@ -142,7 +142,7 @@ export function MenuIndex({
         return;
       }
       const s = st.shell;
-      gsap.to(s, { xPercent: 0, scale: 1, duration: 0.55, ease: "power3.inOut", onComplete: () => release(true) });
+      gsap.to(s, { xPercent: 0, duration: 0.55, ease: "power3.inOut", onComplete: () => release(true) });
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -159,12 +159,12 @@ export function MenuIndex({
       id="menu-index"
       aria-label="Menú principal"
       inert={!open}
-      className={`grain grain-dark fixed inset-0 bg-blk text-[#FFFFFF] ${open ? "visible" : "invisible"} ${reduced ? "z-[45]" : "z-0"}`}
+      className={`fixed inset-y-0 right-0 w-[78%] bg-[#2A1608] text-[#FFFFFF] max-md:w-[88%] ${open ? "visible" : "invisible"} ${reduced ? "z-[45]" : "z-0"}`}
       style={reduced && !open ? { opacity: 0 } : undefined}
     >
       <div className="relative z-[2] flex h-full flex-col overflow-y-auto pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-[5.5rem] md:pb-8 md:pt-[6.5rem]">
-        <div className="grid-12 min-h-0 flex-1 px-4 sm:px-[4vw]">
-          <ul className="col-span-4 self-center md:col-[6/span_7] lg:col-[6/span_4]">
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 px-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:px-8">
+          <ul className="self-center">
             {links.map((l, i) => {
               const on = isActive(pathname, l.href);
               return (
@@ -176,21 +176,19 @@ export function MenuIndex({
                       onClick={() => l.href === pathname && onCloseRef.current()}
                       onPointerEnter={() => setActive(i)}
                       onFocus={() => setActive(i)}
-                      className="group/row flex min-h-14 items-baseline gap-4 py-2 font-display text-h3 leading-tight"
+                      className={`relative isolate flex min-h-14 items-baseline gap-4 px-2 py-2 font-display text-h3 leading-tight text-[#FFFFFF] outline-offset-[-3px] before:absolute before:inset-0 before:-z-10 before:origin-bottom before:scale-y-0 before:bg-[#FFFFFF] before:transition-transform before:duration-[450ms] before:ease-out-expo hover:text-[#61340E] hover:before:scale-y-100 focus-visible:text-[#61340E] focus-visible:before:scale-y-100 motion-reduce:before:transition-none ${on ? "text-sky" : ""}`}
                     >
                       <span aria-hidden className="w-7 shrink-0 font-sans text-label tabular-nums opacity-60">
                         {String(i + 1).padStart(2, "0")}
                       </span>
-                      <span className={`transition-[transform,color] duration-300 ease-out-expo group-hover/row:translate-x-2 group-focus-visible/row:translate-x-2 group-hover/row:text-yellow group-focus-visible/row:text-yellow ${on ? "text-yellow" : ""}`}>
-                        {l.label}
-                      </span>
+                      <span>{l.label}</span>
                     </TransitionLink>
                   </span>
                 </li>
               );
             })}
           </ul>
-          <div aria-hidden className="relative hidden lg:col-[10/span_3] lg:block">
+          <div aria-hidden className="relative hidden md:block">
             {seen &&
               links.map((l, i) => {
                 const src = previews[l.href];
@@ -201,7 +199,7 @@ export function MenuIndex({
                     src={src}
                     alt=""
                     fill
-                    sizes="22vw"
+                    sizes="26vw"
                     className={`object-contain drop-shadow-[0_24px_24px_rgba(0,0,0,.45)] transition-[opacity,transform] duration-500 ease-pop motion-reduce:transition-none ${
                       i === active ? "translate-y-0 scale-100 opacity-100" : "translate-y-3 scale-90 opacity-0"
                     }`}
@@ -210,8 +208,8 @@ export function MenuIndex({
               })}
           </div>
         </div>
-        <div className="mi-fade grid-12 mt-6 px-4 text-sm leading-relaxed sm:px-[4vw]">
-          <div className="col-span-4 flex flex-wrap items-end justify-between gap-x-10 gap-y-4 border-t border-[#FFFFFF]/25 pt-5 md:col-[6/span_7]">
+        <div className="mi-fade mt-6 px-4 text-sm leading-relaxed md:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4 border-t border-[#FFFFFF]/25 pt-5">
             <div className="space-y-1">
               {settings.direccion && <p>{settings.direccion}</p>}
               {settings.horario && <p className="text-[#FFFFFF]/85">{settings.horario}</p>}

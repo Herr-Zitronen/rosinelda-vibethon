@@ -8,6 +8,9 @@ import type { PublicProduct } from "@/server/public";
 import { priceLabel } from "./price";
 import { ButtonLink } from "./button";
 import { COLORS } from "./routes";
+import { TransitionLink } from "./transition";
+import { slugify } from "@/lib/slug";
+import { GSAP_EASE } from "./motion/tokens";
 import { LiveStrip } from "./live-strip";
 import { openStatus, type OpenRange } from "@/lib/open-hours";
 
@@ -55,6 +58,8 @@ function Name({ className }: { className?: string }) {
   );
 }
 
+const cutOf = (p: PublicProduct) => (p.imagenRecorteUrl ?? p.imagenUrl)!;
+
 export function Hero({
   slogan,
   products,
@@ -75,8 +80,17 @@ export function Hero({
   const root = useRef<HTMLElement>(null);
   const introRef = useRef<HTMLDivElement>(null);
   const withCut = products.filter((p) => p.imagenRecorteUrl);
-  const pool = (withCut.length ? withCut : products.filter((p) => p.imagenUrl)).slice(0, 1);
+  const pool = withCut.length ? withCut : products.filter((p) => p.imagenUrl);
   const current = pool[0];
+  const favorites = (pool.filter((p) => p.destacado).length >= 3 ? pool.filter((p) => p.destacado) : pool).slice(0, 3);
+  const sides = (pool.length >= 7 ? pool.slice(4, 7) : pool.slice(1, 4)).filter((p) => p.id !== current?.id);
+  // Posición y velocidad de cada capa lateral (profundidad distinta).
+  const SIDE_POS = [
+    "left-[6vw] top-[34%] w-[17vw] h-[26%]",
+    "right-[7vw] top-[24%] w-[15vw] h-[24%]",
+    "left-[21vw] bottom-[16%] w-[12vw] h-[20%]",
+  ];
+  const SIDE_RISE = ["-55vh", "-95vh", "-28vh"];
 
   useGSAP(
     () => {
@@ -84,92 +98,73 @@ export function Hero({
       const html = document.documentElement;
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      // ---- Entrada: la bola se llena, el nombre crece y se queda detrás de la copa ----
+      // ---- Entrada "Telón con nombre": telón café, el nombre sube, el telón se levanta y la copa cae ----
       const intro = introRef.current ?? undefined;
       const iq = gsap.utils.selector(introRef);
       const block = (e: Event) => e.preventDefault();
       const blockKeys = (e: KeyboardEvent) => {
         if ([" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) e.preventDefault();
       };
+      let safety: number | undefined;
       const finish = () => {
         html.dataset.intro = "done";
         html.style.overflow = "";
         window.removeEventListener("wheel", block);
         window.removeEventListener("touchmove", block);
         window.removeEventListener("keydown", blockKeys);
+        if (safety) window.clearTimeout(safety);
         try {
           sessionStorage.setItem(INTRO_KEY, "1");
         } catch {}
       };
       if (intro && html.dataset.intro !== "done" && !reduce) {
-        const target = q("[data-name]")[0] as HTMLElement;
-        const flyer = iq("[data-flyer]")[0] as HTMLElement;
         html.style.overflow = "hidden";
         window.addEventListener("wheel", block, { passive: false });
         window.addEventListener("touchmove", block, { passive: false });
         window.addEventListener("keydown", blockKeys);
         window.scrollTo(0, 0);
-        const wide = window.matchMedia("(min-width: 768px)").matches;
-        gsap.set(q("[data-block]"), wide ? { xPercent: 100 } : { yPercent: 100 });
-        gsap.set(q("[data-cup]"), { yPercent: 40, opacity: 0 });
+        safety = window.setTimeout(finish, 3000);
+        gsap.set(q("[data-cup]"), { yPercent: -70, opacity: 0 });
         gsap.set(q("[data-ui]"), { y: 16, opacity: 0 });
-        const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-        tl.from(flyer, { y: 16, opacity: 0, duration: 0.6 }, 0.1)
-          .fromTo(iq("[data-liquid]"), { scaleY: 0 }, { scaleY: 1, duration: 1.15, ease: "power2.inOut" }, 0.15)
-          .to(iq("[data-cone]"), { scale: 0.6, opacity: 0, y: -24, duration: 0.45, ease: "power2.in" }, 1.3)
-          .add(() => {
-            // FLIP: del nombre pequeño al nombre final
-            const a = flyer.getBoundingClientRect();
-            const b = target.getBoundingClientRect();
-            gsap.to(flyer, {
-              x: b.left - a.left,
-              y: b.top - a.top,
-              scale: b.width / a.width,
-              color: getComputedStyle(target).color,
-              duration: 1.05,
-              ease: "power4.inOut",
-              transformOrigin: "0 0",
-            });
-          }, 1.35)
-          .add(() => {
-            finish();
-            gsap.to(q("[data-block]"), { xPercent: 0, yPercent: 0, duration: 1.1, ease: "expo.out" });
-            gsap.to(q("[data-cup]"), { yPercent: 0, opacity: 1, duration: 1.2, ease: "back.out(1.4)" });
-            gsap.to(q("[data-ui]"), { y: 0, opacity: 1, duration: 0.8, stagger: 0.08, delay: 0.25 });
-          }, 2.45);
+        gsap.set(q("[data-side]"), { opacity: 0 });
+        const tl = gsap.timeline({ defaults: { ease: GSAP_EASE.expo } });
+        tl.fromTo(iq("[data-line]"), { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.8, stagger: 0.08 }, 0.1)
+          .to(intro, { yPercent: -100, duration: 0.75, ease: "power3.inOut" }, 0.6)
+          .to(q("[data-cup]"), { yPercent: 0, opacity: 1, duration: 0.9, ease: GSAP_EASE.pop }, 0.85)
+          .to(q("[data-side]"), { opacity: 1, duration: 0.6, ease: GSAP_EASE.soft }, 1.1)
+          .to(q("[data-ui]"), { y: 0, opacity: 1, duration: 0.7, stagger: 0.08 }, 1.1)
+          .add(finish, 1.5);
       } else {
         finish();
       }
 
       if (reduce) return;
-      // ---- Inclinación 3D con el mouse ----
-      const tilt = q("[data-tilt]")[0] as HTMLElement | undefined;
-      const section = root.current;
-      let onMove: ((e: PointerEvent) => void) | undefined;
-      if (tilt && section && window.matchMedia("(pointer: fine)").matches) {
-        const rx = gsap.quickTo(tilt, "rotationX", { duration: 0.8, ease: "power3.out" });
-        const ry = gsap.quickTo(tilt, "rotationY", { duration: 0.8, ease: "power3.out" });
-        onMove = (e) => {
-          const r = section.getBoundingClientRect();
-          ry(((e.clientX - r.left) / r.width - 0.5) * 22);
-          rx(-((e.clientY - r.top) / r.height - 0.5) * 12);
-        };
-        section.addEventListener("pointermove", onMove);
-      }
-      gsap.to(q("[data-bob]"), { y: -10, duration: 2.4, ease: "sine.inOut", yoyo: true, repeat: -1 });
 
-      // ---- Scroll: la copa se acerca y gira; el nombre crece y se desvanece ----
+      // ---- Scroll "Capas que suben": la copa solo sube suave; las capas laterales suben a distinta velocidad ----
       const mm = gsap.matchMedia();
-      mm.add("(min-width: 861px)", () => {
+      mm.add("(min-width: 768px)", () => {
+        const lazy = { ease: "none", immediateRender: false } as const;
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: 0.6 },
+        });
+        tl.fromTo(q("[data-cupwrap]"), { yPercent: 0 }, { yPercent: -22, ...lazy }, 0).fromTo(
+          q("[data-namewrap]"),
+          { yPercent: 0 },
+          { yPercent: 14, ...lazy },
+          0,
+        );
+        q("[data-layer]").forEach((el: Element) => {
+          tl.fromTo(el, { y: 0 }, { y: (el as HTMLElement).dataset.rise ?? "-40vh", ...lazy }, 0);
+        });
+      });
+      mm.add("(max-width: 767px)", () => {
         const lazy = { ease: "none", immediateRender: false } as const;
         gsap
-          .timeline({ scrollTrigger: { trigger: section, start: "top top", end: "+=90%", scrub: 0.6, pin: true } })
-          .fromTo(q("[data-cupwrap]"), { scale: 1, rotate: 0, yPercent: 0 }, { scale: 1.45, rotate: -8, yPercent: -4, ...lazy }, 0)
-          .fromTo(q("[data-namewrap]"), { scale: 1, opacity: 1 }, { scale: 1.25, opacity: 0.25, ...lazy }, 0)
-          .fromTo(q("[data-hud]"), { opacity: 1, y: 0 }, { opacity: 0, y: 30, ...lazy }, 0);
+          .timeline({ scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: 0.6 } })
+          .fromTo(q("[data-cupwrap]"), { yPercent: 0 }, { yPercent: -14, ...lazy }, 0);
       });
       return () => {
-        if (onMove && section) section.removeEventListener("pointermove", onMove);
+        mm.revert();
       };
     },
     { scope: root },
@@ -184,93 +179,106 @@ export function Hero({
         ref={introRef}
         data-intro
         aria-hidden
-        className="rs-intro fixed inset-0 z-[90] grid place-items-center bg-bg text-fg"
+        className="rs-intro fixed inset-0 z-[90] grid place-items-center bg-[#2A1608] text-[#FFFFFF]"
       >
-        <svg data-cone viewBox="0 0 110 130" className="w-[min(120px,28vw)]" aria-hidden focusable="false">
-          <path d="M22 60 55 128 88 60z" fill="#D9C090" stroke="#875C38" strokeWidth="3" />
-          <defs>
-            <clipPath id="rs-scoop">
-              <circle cx="55" cy="44" r="38" />
-            </clipPath>
-          </defs>
-          <circle cx="55" cy="44" r="38" fill="#F3E4C6" />
-          <g clipPath="url(#rs-scoop)">
-            <rect data-liquid x="15" y="6" width="80" height="76" fill={COLORS.red} style={{ transformOrigin: "50% 100%", transformBox: "fill-box" }} />
-          </g>
-        </svg>
-        <div data-flyer className="absolute bottom-[8vh] left-1/2 w-[min(46vw,420px)] -translate-x-1/2 text-fg">
-          <Name className="block h-auto w-full" />
-        </div>
-      </div>
-    <section ref={root} id="inicio" aria-labelledby="hero-titulo" className="relative h-svh min-h-[620px] overflow-hidden bg-bg text-fg">
-      <h1 id="hero-titulo" className="sr-only">
-        La Rosinelda{lines.length ? `: ${lines.join(" ")}` : ""}
-      </h1>
-
-      {/* Bloque oscuro a sangre, esquinas rectas */}
-      <div
-        data-block
-        aria-hidden
-        className="grain grain-dark absolute z-0 bg-blk max-md:inset-x-0 max-md:bottom-0 max-md:h-[50%] md:inset-y-0 md:right-0 md:w-[58%]"
-      />
-
-      {/* Nombre gigante detrás de la copa: marrón sobre crema y crema sobre el bloque */}
-      <div data-namewrap className="absolute inset-x-[4vw] top-[24%] z-[1] md:top-1/2 md:-translate-y-[58%]">
-        <div data-name className="relative">
-          <Name className="block h-auto w-full text-fg md:[clip-path:inset(0_58.7%_0_0)]" />
-          <Name className="absolute inset-0 block h-auto w-full text-[#FFFFFF] [clip-path:inset(0_0_0_41.3%)] max-md:hidden" />
+        <div className="font-display text-[clamp(72px,20vw,260px)] font-bold uppercase leading-[0.85] tracking-tight">
+          <span className="block overflow-hidden pb-[0.06em]">
+            <span data-line className="block">ROSI</span>
+          </span>
+          <span className="block overflow-hidden pb-[0.06em]">
+            <span data-line className="block">NELDA</span>
+          </span>
         </div>
       </div>
 
-      {/* Copa */}
-      <div data-cupwrap className="absolute inset-x-0 bottom-[34%] top-[14%] z-[2] [perspective:900px] md:inset-x-auto md:bottom-[8%] md:left-[26%] md:top-[10%] md:w-[48%]">
-        <div data-cup className="relative h-full w-full">
-          <div data-bob className="relative h-full w-full">
-            <div data-tilt className="relative h-full w-full [transform-style:preserve-3d]">
-              {current && (current.imagenRecorteUrl ?? current.imagenUrl) && (
-                <Image
-                  src={(current.imagenRecorteUrl ?? current.imagenUrl)!}
-                  alt={current.nombre}
-                  fill
-                  sizes="(max-width: 860px) 90vw, 48vw"
-                  priority
-                  fetchPriority="high"
-                  className={`object-contain drop-shadow-[0_34px_28px_rgba(0,0,0,.35)] ${current.imagenRecorteUrl ? "" : "scale-75 rounded-full object-cover"}`}
-                />
-              )}
-            </div>
+      <section ref={root} id="inicio" aria-labelledby="hero-titulo" className="relative h-svh min-h-[620px] overflow-hidden bg-bg text-fg">
+        <h1 id="hero-titulo" className="sr-only">
+          La Rosinelda{lines.length ? `: ${lines.join(" ")}` : ""}
+        </h1>
+
+        {horario && (
+          <div className="absolute inset-x-0 top-[76px] z-[6] md:top-[88px]">
+            <LiveStrip range={horario} initial={openStatus(horario, Date.now())} helado={heladoDelDia} />
+          </div>
+        )}
+
+        {/* Nombre gigante detrás de la copa */}
+        <div data-namewrap className="absolute inset-x-[3vw] top-[26%] z-[1] md:top-[22%]">
+          <div data-name>
+            <Name className="block h-auto w-full text-fg" />
           </div>
         </div>
-      </div>
 
-      {horario && (
-        <div className="absolute left-[max(4vw,16px)] top-[88px] z-[4] md:top-24">
-          <LiveStrip range={horario} initial={openStatus(horario, Date.now())} helado={heladoDelDia} />
-        </div>
-      )}
+        {/* Capas laterales: recortes reales a distintas profundidades (solo desde tablet) */}
+        {sides.map((p, i) => (
+          <div key={p.id} data-side aria-hidden className={`absolute z-[2] max-md:hidden ${SIDE_POS[i]}`}>
+            <div data-layer data-rise={SIDE_RISE[i]} className="relative h-full w-full">
+              <Image
+                src={cutOf(p)}
+                alt=""
+                fill
+                sizes="17vw"
+                className={`object-contain drop-shadow-[0_22px_18px_rgba(0,0,0,.28)] ${p.imagenRecorteUrl ? "" : "rounded-full object-cover"}`}
+              />
+            </div>
+          </div>
+        ))}
 
-      {/* Datos del producto + acción */}
-      <div
-        data-hud
-        className="absolute inset-x-0 bottom-0 z-[4] flex flex-wrap items-end justify-between gap-x-8 gap-y-5 px-[max(4vw,16px)] pb-[max(28px,env(safe-area-inset-bottom))] max-md:pb-28"
-      >
-        <div data-ui className="min-w-0 max-md:text-[#FFFFFF] md:max-w-[34vw]">
-          {lines.length > 0 && <p className="mb-2 text-body font-semibold">{lines.join(" ")}</p>}
-          {current && (
-            <p className="font-display text-h3 leading-none">
-              {current.nombre}
-              <span className="ml-4 align-baseline font-display tabular-nums">{priceLabel(current.precioCents, ivaRateBp)}</span>
-            </p>
-          )}
+        {/* Copa al frente */}
+        <div data-cupwrap className="absolute inset-x-0 bottom-[30%] top-[22%] z-[3] mx-auto w-[min(78vw,420px)] md:bottom-[9%] md:top-[19%] md:w-[min(44vw,560px)]">
+          <div data-cup className="relative h-full w-full">
+            {current && (
+              <Image
+                src={cutOf(current)}
+                alt={current.nombre}
+                fill
+                sizes="(max-width: 767px) 78vw, 44vw"
+                priority
+                fetchPriority="high"
+                className={`object-contain drop-shadow-[0_34px_28px_rgba(0,0,0,.35)] ${current.imagenRecorteUrl ? "" : "scale-75 rounded-full object-cover"}`}
+              />
+            )}
+          </div>
         </div>
-        <div data-ui className="md:pr-[1vw]">
+
+        {/* Riel inferior izquierdo: tres favoritos reales */}
+        {favorites.length > 0 && (
+          <ul
+            aria-label="Favoritos de la casa"
+            className="absolute bottom-[max(16px,env(safe-area-inset-bottom))] left-[max(4vw,16px)] z-[5] flex gap-3 max-md:hidden"
+          >
+            {favorites.map((p) => (
+              <li key={p.id} data-ui>
+                <TransitionLink
+                  href={`/menu/${slugify(p.nombre)}`}
+                  color={COLORS.yellow}
+                  label={p.nombre}
+                  className="flex min-h-14 items-center gap-3 border-2 border-brown bg-white py-1 pl-1 pr-4 text-brown transition-colors duration-200 hover:bg-beige focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-red"
+                >
+                  <span className="relative block size-12 shrink-0">
+                    <Image src={cutOf(p)} alt="" fill sizes="48px" className="object-contain" />
+                  </span>
+                  <span className="flex flex-col leading-tight">
+                    <span className="font-display text-body font-bold">{p.nombre}</span>
+                    <span className="text-label font-semibold tabular-nums text-brown-light">{priceLabel(p.precioCents, ivaRateBp)}</span>
+                  </span>
+                </TransitionLink>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {/* Bloque inferior derecho: eslogan y acción */}
+        <div
+          data-ui
+          className="absolute bottom-[88px] md:bottom-0 right-0 z-[6] flex w-full flex-col items-start gap-4 bg-[#2A1608] px-[max(4vw,16px)] py-5 pb-[max(20px,env(safe-area-inset-bottom))] text-[#FFFFFF] md:w-[min(380px,40vw)] md:px-6"
+        >
+          {lines.length > 0 && <p className="font-display text-h3 font-bold leading-tight">{lines.join(" ")}</p>}
           <ButtonLink href="/menu" color={COLORS.yellow} label="Menú">
-            Ver el menú
+            Ver la carta
           </ButtonLink>
         </div>
-      </div>
-
-    </section>
+      </section>
     </>
   );
 }

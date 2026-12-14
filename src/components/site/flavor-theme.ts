@@ -1,18 +1,18 @@
-/** Colores por sabor. Los fondos son siempre de la paleta oficial; la bola puede ser del color real del sabor. */
+/** Colores por sabor. Solo colores de la paleta oficial; el rojo se reserva al precio. */
 export type FlavorTheme = { bg: string; scoop: string; ink: string };
 
 const RULES: { match: RegExp; theme: FlavorTheme }[] = [
-  { match: /mora|zarzamora/, theme: { bg: "#BB1F34", scoop: "#6b1d4a", ink: "#FFFFFF" } },
-  { match: /fresa|frutilla/, theme: { bg: "#BB1F34", scoop: "#f28aa0", ink: "#FFFFFF" } },
-  { match: /maracuy|naranjilla|mango|naranja/, theme: { bg: "#FBD356", scoop: "#f4a51c", ink: "#61340E" } },
-  { match: /coco|vainilla|leche|crema/, theme: { bg: "#7DCBE3", scoop: "#fffaf0", ink: "#61340E" } },
-  { match: /chocolate|cacao|moca|caf[eé]/, theme: { bg: "#61340E", scoop: "#3a1d06", ink: "#FFF8EC" } },
+  { match: /mora|zarzamora/, theme: { bg: "#61340E", scoop: "#875C38", ink: "#FFFFFF" } },
+  { match: /fresa|frutilla/, theme: { bg: "#D9C090", scoop: "#FFFFFF", ink: "#61340E" } },
+  { match: /maracuy|naranjilla|mango|naranja/, theme: { bg: "#FBD356", scoop: "#875C38", ink: "#61340E" } },
+  { match: /coco|vainilla|leche|crema/, theme: { bg: "#7DCBE3", scoop: "#FFFFFF", ink: "#61340E" } },
+  { match: /chocolate|cacao|moca|caf[eé]/, theme: { bg: "#875C38", scoop: "#61340E", ink: "#FFFFFF" } },
   { match: /ron|pasas|nuez|caramelo|dulce/, theme: { bg: "#D9C090", scoop: "#875C38", ink: "#61340E" } },
 ];
 const FALLBACK: FlavorTheme[] = [
-  { bg: "#D9C090", scoop: "#f6e7c4", ink: "#61340E" },
-  { bg: "#7DCBE3", scoop: "#ffffff", ink: "#61340E" },
-  { bg: "#FBD356", scoop: "#f4a51c", ink: "#61340E" },
+  { bg: "#D9C090", scoop: "#FFFFFF", ink: "#61340E" },
+  { bg: "#7DCBE3", scoop: "#FFFFFF", ink: "#61340E" },
+  { bg: "#FBD356", scoop: "#875C38", ink: "#61340E" },
 ];
 
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");

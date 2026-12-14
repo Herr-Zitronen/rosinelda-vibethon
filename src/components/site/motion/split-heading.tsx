@@ -29,18 +29,17 @@ export function SplitHeading({ id, text, className, delay = 0.3 }: { id?: string
         return;
       }
       const split = SplitText.create(el, {
-        type: desktop ? "chars,words" : "words",
-        mask: desktop ? "chars" : "words",
-        charsClass: "sh-char",
-        wordsClass: "sh-word",
+        type: "lines",
+        mask: "lines",
+        linesClass: "sh-line",
         autoSplit: true,
         onSplit: (self) => {
           el.classList.remove("split-pending");
-          return gsap.from(desktop ? self.chars : self.words, {
+          return gsap.from(self.lines, {
             yPercent: 115,
             duration: DUR.enter,
             ease: GSAP_EASE.expo,
-            stagger: desktop ? 0.025 : 0.08,
+            stagger: 0.1,
             delay,
           });
         },

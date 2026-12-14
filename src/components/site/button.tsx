@@ -1,19 +1,31 @@
 "use client";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
+import type { PointerEvent } from "react";
+import { IconArrowRight } from "./icons";
 import { cn } from "@/lib/cn";
 import { TransitionLink } from "./transition";
 
 type Variant = "primary" | "light" | "outline";
 
-/** Botón "Placa": rectángulo con borde y placa dura marrón (ver .plate en globals.css). */
+/** Botón "Sello": placa marrón con sombra dura y mancha de café al presionar (ver .plate en globals.css). */
 const BASE =
-  "plate group/btn relative inline-flex min-h-12 select-none items-center justify-center gap-3 border-2 border-brown px-6 py-2 font-display text-cta font-bold uppercase leading-none tracking-wide focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-red aria-disabled:cursor-not-allowed aria-disabled:opacity-50 disabled:cursor-not-allowed disabled:opacity-50";
+  "plate group/btn inline-flex min-h-12 select-none items-center justify-center gap-3 px-6 py-2 font-display text-cta font-bold uppercase leading-none tracking-wide aria-disabled:cursor-not-allowed aria-disabled:opacity-50 disabled:cursor-not-allowed disabled:opacity-50";
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-red text-white hover:bg-[#a31b2e]",
-  light: "bg-white text-brown hover:bg-beige",
-  outline: "bg-white text-brown hover:bg-beige",
+  primary: "",
+  light: "plate-sec",
+  outline: "plate-sec",
 };
+
+/** Mancha de tinta: ubica el punto de contacto y reinicia la animación. */
+function stain(e: PointerEvent<HTMLElement>) {
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty("--x", `${e.clientX - r.left}px`);
+  el.style.setProperty("--y", `${e.clientY - r.top}px`);
+  el.classList.remove("ink");
+  void el.offsetWidth;
+  el.classList.add("ink");
+}
 
 function Dots() {
   return (
@@ -32,10 +44,7 @@ function Inner({ children, loading }: { children: ReactNode; loading?: boolean }
       {loading ? (
         <Dots />
       ) : (
-        <span aria-hidden className="relative block size-5 shrink-0 overflow-hidden">
-          <ArrowRight className="plate-arrow-out absolute inset-0 size-5" strokeWidth={2.5} />
-          <ArrowRight className="plate-arrow-in absolute inset-0 size-5" strokeWidth={2.5} />
-        </span>
+        <IconArrowRight className="plate-arrow size-5 shrink-0" />
       )}
     </>
   );
@@ -55,6 +64,7 @@ export function Button({
       className={cn(BASE, VARIANTS[variant], className)}
       disabled={disabled}
       aria-busy={loading || undefined}
+      onPointerDown={stain}
       aria-disabled={loading || undefined}
       {...rest}
       onClick={loading ? (e) => e.preventDefault() : rest.onClick}
@@ -87,13 +97,13 @@ export function ButtonLink({
   const cls = cn(BASE, VARIANTS[variant], className);
   if (external || !href.startsWith("/")) {
     return (
-      <a href={href} className={cls} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} {...rest}>
+      <a href={href} className={cls} onPointerDown={stain} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} {...rest}>
         <Inner>{children}</Inner>
       </a>
     );
   }
   return (
-    <TransitionLink href={href} color={color} label={label} className={cls} {...rest}>
+    <TransitionLink href={href} color={color} label={label} className={cls} onPointerDown={stain} {...rest}>
       <Inner>{children}</Inner>
     </TransitionLink>
   );

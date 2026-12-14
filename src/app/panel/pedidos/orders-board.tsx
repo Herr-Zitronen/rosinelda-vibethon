@@ -115,7 +115,7 @@ export function OrdersBoard() {
                               {o.items.map((i, k) => <li key={k}><span className="font-bold">{i.cantidad}×</span> {i.nombre}</li>)}
                             </ul>
                             {next && (
-                              <button type="button" onClick={() => move(o, next.to)} className="mt-3 min-h-11 w-full rounded-xl bg-red px-4 font-semibold text-white">{next.label}</button>
+                              <button type="button" onClick={() => move(o, next.to)} className="mt-3 min-h-11 w-full rounded-xl bg-brown px-4 font-semibold text-white">{next.label}</button>
                             )}
                           </motion.li>
                         );

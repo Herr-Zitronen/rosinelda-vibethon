@@ -23,7 +23,7 @@ export async function api<T = unknown>(url: string, method: string, body?: unkno
 export const inputCls =
   "min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm text-fg placeholder:text-fg-muted/60 disabled:opacity-60";
 export const btnPrimary =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-red px-4 text-sm font-semibold text-white hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center gap-2 border-2 border-brown bg-brown px-4 text-sm font-bold text-white shadow-[4px_4px_0_var(--brand-brown)] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_var(--brand-brown)] active:translate-x-1 active:translate-y-1 active:shadow-none focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-red disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-[4px_4px_0_var(--brand-brown)] disabled:hover:translate-x-0 disabled:hover:translate-y-0";
 export const btnGhost =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm font-semibold text-fg hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-60";
 

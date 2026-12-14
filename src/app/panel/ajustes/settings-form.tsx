@@ -27,7 +27,7 @@ const ATTRS: Record<string, React.InputHTMLAttributes<HTMLInputElement>> = {
   whatsapp: { type: "tel", inputMode: "tel", autoComplete: "off" },
   email: { type: "email", inputMode: "email", autoComplete: "off", spellCheck: false },
   ruc: { inputMode: "numeric", autoComplete: "off" },
-  fundacion: { inputMode: "numeric", autoComplete: "off", maxLength: 4, placeholder: "1988" },
+  fundacion: { inputMode: "numeric", autoComplete: "off", maxLength: 4, placeholder: "AAAA" },
 };
 
 export function SettingsForm({ values, ivaPercent }: { values: Record<string, string>; ivaPercent: string }) {
@@ -43,7 +43,7 @@ export function SettingsForm({ values, ivaPercent }: { values: Record<string, st
     setErr(null);
     const t = iva.trim().replace(",", ".");
     if (!/^\d+(\.\d{1,2})?$/.test(t) || Number(t) > 100) return setErr("El IVA debe ser un porcentaje entre 0 y 100 con máximo 2 decimales");
-    if (v.fundacion.trim() && !/^\d{4}$/.test(v.fundacion.trim())) return setErr("El año de fundación debe tener 4 dígitos (por ejemplo 1988)");
+    if (v.fundacion.trim() && !/^\d{4}$/.test(v.fundacion.trim())) return setErr("El año de fundación debe tener 4 dígitos (AAAA)");
     setBusy(true);
     try {
       await api("/api/settings", "PATCH", { ivaPercent: Number(t), ...v });

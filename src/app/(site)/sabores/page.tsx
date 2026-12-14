@@ -7,16 +7,19 @@ import { CONTAINER, SECTION_Y } from "@/components/site/layout";
 import { PageBand } from "@/components/site/page-band";
 import { COLORS } from "@/components/site/routes";
 import { getSiteData } from "@/lib/site-data";
+import { ScrollCup } from "@/components/site/scroll-cup";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Sabores", description: "Todos los sabores de helado artesanal de La Rosinelda." };
 
 export default async function SaboresPage() {
-  const { flavors, ivaRateBp } = await getSiteData();
+  const { categories, flavors, ivaRateBp } = await getSiteData();
+  const cup = categories.flatMap((c) => c.products).find((p) => p.imagenRecorteUrl)?.imagenRecorteUrl ?? null;
   const first = flavors[0] ? flavorTheme(flavors[0].nombre, 0).bg : COLORS.red;
 
   return (
     <>
+      <ScrollCup src={cup} />
       <PageBand color={COLORS.red} title="Sabores" dripTo={flavors.length > 1 ? first : "var(--bg)"}>
         Helado artesanal hecho con fruta de la sierra. Cada bola, un sabor distinto.
       </PageBand>

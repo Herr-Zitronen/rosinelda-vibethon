@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import gsap from "gsap";
-import { X } from "lucide-react";
+import { IconX } from "./icons";
 import { cn } from "@/lib/cn";
 import type { PublicCategory, PublicProduct } from "@/server/public";
 import { ButtonLink } from "./button";
@@ -85,7 +85,6 @@ export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; 
   return (
     <section id="menu" aria-label="Carta" className="scroll-mt-24 bg-surface-2 pb-16 pt-4 sm:pb-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <p className="mb-4 text-label font-bold uppercase tracking-wide text-fg-muted">Precios con IVA</p>
         <div role="tablist" aria-label="Categorías del menú" className="-mx-4 mb-8 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0">
           {categories.map((c) => {
             const on = c.id === cat.id;
@@ -99,10 +98,10 @@ export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; 
                 onClick={() => setActive(c.id)}
                 className={cn(
                   "relative min-h-11 shrink-0 border-2 px-5 font-display text-base font-bold uppercase tracking-wide transition-colors",
-                  on ? "border-brown text-white" : "border-border bg-surface text-brown hover:border-brown-light dark:text-fg",
+                  on ? "border-brown text-white" : "border-border bg-surface text-brown hover:border-brown-light",
                 )}
               >
-                {on && <motion.span layoutId="menu-pill" className="absolute inset-0 -z-0 bg-red" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}
+                {on && <motion.span layoutId="menu-pill" className="absolute inset-0 -z-0 bg-brown" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}
                 <span className="relative">{c.nombre}</span>
               </button>
             );
@@ -142,6 +141,7 @@ export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; 
             </motion.ul>
           </AnimatePresence>
         </div>
+        <p className="mt-10 text-center text-label text-fg-muted">Precios incluyen IVA.</p>
       </div>
 
       <dialog
@@ -156,7 +156,7 @@ export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; 
           const r = e.currentTarget.getBoundingClientRect();
           if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) requestClose();
         }}
-        className="m-auto w-[min(92vw,56rem)] max-h-[90dvh] overflow-y-auto overscroll-contain rounded-none bg-surface p-0 text-brown backdrop:bg-blk/70 dark:text-fg"
+        className="m-auto w-[min(92vw,56rem)] max-h-[90dvh] overflow-y-auto overscroll-contain rounded-none bg-surface p-0 text-brown backdrop:bg-blk/70"
       >
         {sel && (
           <div ref={body} className="grid gap-6 p-6 sm:grid-cols-2 sm:p-10">
@@ -172,7 +172,7 @@ export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; 
                 {sel.p.nombre}
               </h2>
               {sel.p.descripcion && <p className="max-w-[48ch] text-body text-fg-muted">{sel.p.descripcion}</p>}
-              <p className="font-display text-h3 tabular-nums text-red">{priceLabel(sel.p.precioCents, ivaRateBp)}</p>
+              <p><span className="price-plate text-h3">{priceLabel(sel.p.precioCents, ivaRateBp)}</span></p>
               <div>
                 <ButtonLink href={`/menu/${slugify(sel.p.nombre)}`} color={sel.color} label={sel.p.nombre} onClick={finish}>
                   Ver detalle
@@ -185,7 +185,7 @@ export function Menu({ categories, ivaRateBp }: { categories: PublicCategory[]; 
               aria-label="Cerrar"
               className="absolute right-3 top-3 grid size-11 place-items-center bg-brown text-white hover:bg-brown-light focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-red"
             >
-              <X className="size-5" aria-hidden />
+              <IconX className="size-5" />
             </button>
           </div>
         )}

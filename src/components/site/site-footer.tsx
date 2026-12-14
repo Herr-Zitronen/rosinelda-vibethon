@@ -1,13 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { IconArrowUpRight } from "./icons";
 import { Socials } from "./socials";
-import { parseFundacion } from "@/lib/site-data";
 import { type NavLink } from "./routes";
 import { TransitionLink } from "./transition";
 
 const CTA_BASE =
-  "group/cta relative grid size-32 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-cream p-4 text-center font-display text-cta leading-tight text-cream transition-transform duration-200 active:scale-[.97] sm:size-36";
+  "group/cta relative grid size-32 shrink-0 place-items-center overflow-hidden border-2 border-cream p-4 text-center font-display text-cta leading-tight text-cream transition-transform duration-200 active:scale-[.97] sm:size-36";
 
 /** Pie: panel marrón inset con la pila de enlaces gigante y un círculo de acción que se llena desde abajo. */
 export function SiteFooter({ settings, links }: { settings: Record<string, string>; links: NavLink[] }) {
@@ -15,10 +14,10 @@ export function SiteFooter({ settings, links }: { settings: Record<string, strin
   const wa = settings.whatsapp ? `https://wa.me/${settings.whatsapp.replace(/\D/g, "")}` : null;
   const ctaInner = (label: string) => (
     <>
-      <span aria-hidden className="absolute inset-0 translate-y-full rounded-full bg-cream transition-transform duration-500 ease-out-soft group-hover/cta:translate-y-0 group-focus-visible/cta:translate-y-0 motion-reduce:transition-none" />
+      <span aria-hidden className="absolute inset-0 translate-y-full bg-cream transition-transform duration-500 ease-out-soft group-hover/cta:translate-y-0 group-focus-visible/cta:translate-y-0 motion-reduce:transition-none" />
       <span className="relative flex flex-col items-center gap-1 transition-colors duration-500 group-hover/cta:text-brown group-focus-visible/cta:text-brown">
         {label}
-        <ArrowUpRight className="size-6" strokeWidth={2} aria-hidden />
+        <IconArrowUpRight className="size-6" />
       </span>
     </>
   );
@@ -41,7 +40,7 @@ export function SiteFooter({ settings, links }: { settings: Record<string, strin
             </nav>
           </div>
           <div className="flex flex-col items-start gap-8 lg:order-1">
-            <span className="grid size-28 place-items-center rounded-full bg-white p-3">
+            <span className="grid size-28 place-items-center bg-white p-3">
               <Image src="/brand/rosinelda-logo.svg" alt={nombre} width={80} height={83} style={{ height: "auto" }} />
             </span>
             {settings.slogan && <p className="max-w-[26ch] font-display text-h3 text-yellow">{settings.slogan}</p>}
@@ -61,7 +60,7 @@ export function SiteFooter({ settings, links }: { settings: Record<string, strin
         </div>
         <div className="border-t border-cream/15">
           <div className="flex flex-wrap items-center justify-between gap-2 px-6 py-4 text-label text-cream/80 sm:px-[clamp(24px,5vw,72px)]">
-            <p>© {new Date().getFullYear()} {nombre} · Ibarra, Ecuador{parseFundacion(settings.fundacion) ? ` · Desde ${parseFundacion(settings.fundacion)}` : ""}</p>
+            <p>© {new Date().getFullYear()} {nombre} · Ibarra, Ecuador</p>
             <Link href="/login" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-yellow">Acceso personal</Link>
           </div>
         </div>

@@ -99,8 +99,10 @@ export function FlavorsPinned({ flavors, ivaRateBp }: { flavors: PublicProduct[]
       >
         <div className="mx-auto grid h-full max-w-[1240px] grid-cols-2 items-center px-[max(5vw,16px)]">
           <div>
-            <p aria-live="polite" className="mb-1 font-sans text-sm font-semibold opacity-90">
-              Sabor {idx + 1} de {n} · {priceLabel(f.precioCents, ivaRateBp)} por bola, IVA incluido
+            <p aria-live="polite" className="mb-1 flex items-center gap-3 font-sans text-sm font-semibold">
+              <span className="opacity-90">Sabor {idx + 1} de {n}</span>
+              <span className="price-plate text-base">{priceLabel(f.precioCents, ivaRateBp)}</span>
+              <span className="opacity-90">por bola</span>
             </p>
             <div className="overflow-hidden pb-[0.08em]">
               <h2 data-fname className={`mb-[18px] mt-2.5 leading-[.85] tracking-[-0.02em] ${sizeFor(show(f.nombre))}`}>
@@ -142,8 +144,8 @@ export function FlavorsPinned({ flavors, ivaRateBp }: { flavors: PublicProduct[]
                 </p>
                 <h3 className="mt-1 text-[clamp(2.5rem,12vw,3.5rem)] leading-[.9] tracking-[-0.02em]">{show(p.nombre)}</h3>
                 {p.descripcion && <p className="mt-3 text-base">{p.descripcion}</p>}
-                <p className="mt-4 rounded-full px-4 py-1.5 font-display text-lg tabular-nums" style={{ backgroundColor: th.ink, color: th.bg }}>
-                  {priceLabel(p.precioCents, ivaRateBp)} por bola
+                <p className="mt-4 flex items-center gap-2 font-display text-lg">
+                  <span className="price-plate">{priceLabel(p.precioCents, ivaRateBp)}</span> por bola
                 </p>
               </li>
             );

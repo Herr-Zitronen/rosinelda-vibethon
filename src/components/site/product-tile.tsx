@@ -1,8 +1,8 @@
 import Image from "next/image";
-import { ArrowUpRight, Plus } from "lucide-react";
 import type { PublicProduct } from "@/server/public";
 import { cn } from "@/lib/cn";
 import { cutoutOf } from "./kit";
+import { IconArrowUpRight, IconPlus } from "./icons";
 import { priceLabel } from "./price";
 import { ProductVisual } from "./product-visual";
 import { Sticker } from "./sticker";
@@ -16,7 +16,7 @@ const OVERLAY =
 
 /**
  * Baldosa de producto sin marco: recorte, nombre y precio, y un círculo como pista de acción.
- * Hover: un disco de color detrás y la imagen sube (se mueve el interior, no la baldosa).
+ * Hover o foco: el recorte sale de su marco (sube 12 % y crece) sobre un fondo beige que crece desde abajo.
  * Todo el bloque es un solo enlace (el nombre se estira sobre la baldosa).
  */
 export function ProductTile({
@@ -46,17 +46,14 @@ export function ProductTile({
 }) {
   const cut = cutoutOf(p);
   const out = !!p.agotado;
-  const Icon = affordance === "plus" ? Plus : ArrowUpRight;
+  const Icon = affordance === "plus" ? IconPlus : IconArrowUpRight;
   return (
-    <div data-tile className={cn("group relative isolate flex h-full flex-col overflow-hidden", CORNERS[index % CORNERS.length], out && "bg-sky", className)}>
+    <div data-tile className={cn("group tile-frame relative isolate flex h-full flex-col", out && "bg-sky", className)}>
       <div className="relative aspect-[5/4] sm:aspect-square">
-        <span
-          aria-hidden
-          className="absolute inset-[8%] -z-0 scale-0 rounded-full bg-yellow/70 transition-transform duration-[600ms] ease-pop group-hover:scale-100 group-focus-within:scale-100 motion-reduce:transition-none dark:bg-yellow/15"
-        />
-        <div className={cn("absolute inset-0 transition-transform duration-500 ease-out-expo group-hover:-translate-y-2 group-focus-within:-translate-y-2 motion-reduce:transition-none", out && "grayscale")}>
+        <span aria-hidden className={cn("tile-bg absolute inset-0 -z-0 bg-beige", CORNERS[index % CORNERS.length])} />
+        <div className={cn("tile-cut absolute inset-0", out && "grayscale")}>
           {cut ? (
-            <Image src={cut} alt="" fill sizes={sizes} className="object-contain p-5 drop-shadow-[0_14px_14px_rgba(61,32,8,.25)]" />
+            <Image src={cut} alt="" fill sizes={sizes} className="object-contain p-5 drop-shadow-[0_14px_14px_rgba(97,52,14,.25)]" />
           ) : (
             <ProductVisual src={p.imagenUrl} alt="" seed={p.id} sizes={sizes} />
           )}
@@ -68,7 +65,7 @@ export function ProductTile({
       </div>
       <div className="flex items-end justify-between gap-3 px-5 pb-5 pt-1">
         <div className="min-w-0">
-          <h3 className="text-h3 text-brown dark:text-fg">
+          <h3 className="text-h3 text-brown">
             {onOpen ? (
               <button
                 type="button"
@@ -84,12 +81,12 @@ export function ProductTile({
               </TransitionLink>
             )}
           </h3>
-          <p className={cn("mt-1 font-display text-cta tabular-nums", out ? "text-brown" : "text-red dark:text-yellow")}>
-            {out ? "Vuelve pronto" : priceLabel(p.precioCents, ivaRateBp)}
+          <p className="mt-2 font-display text-cta">
+            {out ? <span className="text-brown">Vuelve pronto</span> : <span className="price-plate">{priceLabel(p.precioCents, ivaRateBp)}</span>}
           </p>
         </div>
-        <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-full bg-red text-white transition-colors duration-200 group-hover:bg-brown dark:group-hover:bg-yellow dark:group-hover:text-brown">
-          <Icon className="size-6" strokeWidth={2} />
+        <span aria-hidden className="grid size-12 shrink-0 place-items-center border-2 border-brown bg-white text-brown transition-colors duration-200 group-hover:bg-brown group-hover:text-white">
+          <Icon className="size-6" />
         </span>
       </div>
     </div>
